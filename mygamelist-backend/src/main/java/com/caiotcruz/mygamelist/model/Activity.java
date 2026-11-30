@@ -15,6 +15,13 @@ import java.util.List;
 @Table(name = "tb_activities")
 public class Activity {
 
+    @Column(name = "is_private", nullable = false)
+    private boolean privateEntry = false;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 32)
+    private com.caiotcruz.mygamelist.model.enums.GamePlatform platform;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

@@ -1,0 +1,3 @@
+BEGIN;
+ALTER TABLE tb_users ADD COLUMN IF NOT EXISTS displayed_platforms varchar(255) NOT NULL DEFAULT '';
+COMMIT;

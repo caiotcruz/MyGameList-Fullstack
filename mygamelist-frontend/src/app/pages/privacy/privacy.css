@@ -12,3 +12,5 @@
 .blocked-row {flex-wrap:wrap;}.blocked-row span {flex:1 1 160px;}
 .moderation-report {min-width:0;overflow-wrap:anywhere;}
 @media(max-width:768px){:host{padding:24px 16px 110px;}.privacy-card{padding:20px;}.privacy-page h1{font-size:1.8rem;}.privacy-card>button{width:100%;}}
+
+.privacy-page,.privacy-card{min-width:0;}.privacy-page h1,.privacy-card h2,.blocked-row span{overflow-wrap:anywhere;}@media(max-width:360px){:host{padding-inline:12px;}.privacy-card{padding:16px;}}

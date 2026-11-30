@@ -22,6 +22,7 @@
         </p>
 
         <div class="combo-details">
+          <app-platform-badge [platform]="item.platform"></app-platform-badge>
           <span class="mini-tag status" *ngIf="hasAction(item, 'CHANGED_STATUS')">
             {{ formatStatus(item.statusDetail) }}
           </span>

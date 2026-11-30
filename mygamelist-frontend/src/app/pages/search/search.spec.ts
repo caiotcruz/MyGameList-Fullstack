@@ -59,4 +59,52 @@ describe('Search', () => {
   it('should create' , () => {
     expect(component).toBeTruthy();
   });
+  it('forwards filters and resets pagination without requiring a title', async()=>{
+    const http=TestBed.inject(HttpTestingController);
+    component.currentPage=4;component.genre='puzzle';component.minMetacritic=80;component.ordering='-metacritic';
+    component.filtersChanged();
+    await new Promise(resolve=>setTimeout(resolve,350));
+    const request=http.expectOne(r=>r.url.endsWith('/games/search'));
+    expect(request.request.params.get('query')).toBe('');
+    expect(request.request.params.get('page')).toBe('1');
+    expect(request.request.params.get('genre')).toBe('puzzle');
+    expect(request.request.params.get('minMetacritic')).toBe('80');
+    expect(request.request.params.get('ordering')).toBe('-metacritic');
+    request.flush(Array.from({length:16},(_,id)=>({id,name:'Game'})));
+    component.carregarMais();await new Promise(resolve=>setTimeout(resolve,350));
+    const more=http.expectOne(r=>r.url.endsWith('/games/search'));
+    expect(more.request.params.get('page')).toBe('2');expect(more.request.params.get('genre')).toBe('puzzle');
+    more.flush([]);expect(component.hasMore).toBe(false);
+  });
+  it('cancels obsolete filters and distinguishes errors from empty results', async()=>{
+    const http=TestBed.inject(HttpTestingController);
+    component.genre='puzzle';component.filtersChanged();await new Promise(resolve=>setTimeout(resolve,350));
+    const old=http.expectOne(r=>r.url.endsWith('/games/search'));
+    component.genre='action';component.filtersChanged();expect(old.cancelled).toBe(true);
+    await new Promise(resolve=>setTimeout(resolve,350));
+    http.expectOne(r=>r.url.endsWith('/games/search')).flush({message:'Catálogo indisponível'},{status:503,statusText:'Unavailable'});
+    expect(component.searchError).toBeTruthy();expect(component.games).toEqual([]);
+    component.clearFilters();expect(component.hasSearch).toBe(false);
+  });
+
+  it('keeps filter edits isolated until Apply and discards cancelled edits',async()=>{
+    const dialog={showModal:()=>{},close:()=>{}} as HTMLDialogElement;
+    component.genre='puzzle';component.openFilters(dialog);component.draftFilters.genre='action';
+    expect(component.genre).toBe('puzzle');
+    component.openFilters(dialog);expect(component.draftFilters.genre).toBe('puzzle');
+    component.draftFilters.minMetacritic=80;component.applyFilters(dialog);
+    expect(component.genre).toBe('puzzle');expect(component.activeFilterCount).toBe(2);
+    await new Promise(resolve=>setTimeout(resolve,350));
+    const request=TestBed.inject(HttpTestingController).expectOne(r=>r.url.endsWith('/games/search'));
+    expect(request.request.params.get('minMetacritic')).toBe('80');request.flush([]);
+  });
+
+  it('forwards console without a title and clears it with the other filters',async()=>{
+    component.console='NINTENDO';component.filtersChanged();expect(component.hasSearch).toBe(true);expect(component.activeFilterCount).toBe(1);
+    await new Promise(resolve=>setTimeout(resolve,350));
+    const request=TestBed.inject(HttpTestingController).expectOne(r=>r.url.endsWith('/games/search'));
+    expect(request.request.params.get('console')).toBe('NINTENDO');request.flush([]);
+    component.clearFilters();expect(component.console).toBe('');expect(component.activeFilterCount).toBe(0);expect(component.hasSearch).toBe(false);
+  });
+
 });

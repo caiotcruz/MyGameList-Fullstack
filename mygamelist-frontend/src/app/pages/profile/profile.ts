@@ -1,3 +1,6 @@
+import { GAME_PLATFORMS, GamePlatform } from '../../shared/game-platforms';
+import { PlatformBadge } from '../../components/platform-badge/platform-badge';
+import { AchievementHint } from '../../components/achievement-hint/achievement-hint';
 import { TEXT_LIMITS } from '../../shared/text-limits';
 import { ThemeService, THEMES, ThemeId } from '../../services/theme';
 import { SafetyActions } from '../../components/safety-actions/safety-actions';
@@ -22,7 +25,7 @@ interface ChartBar {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [SafetyActions, CommonModule, GameList, FormsModule, RouterModule],
+  imports: [PlatformBadge, AchievementHint, SafetyActions, CommonModule, GameList, FormsModule, RouterModule],
   templateUrl: './profile.html',
   styleUrl: './profile.css'
 })
@@ -30,6 +33,11 @@ export class Profile implements OnInit, OnDestroy {
   readonly limits = TEXT_LIMITS;
   theme = inject(ThemeService);
   readonly themes = THEMES;
+  readonly platformChoices=GAME_PLATFORMS;
+  displayedPlatforms:GamePlatform[]=[];
+  toggleDisplayedPlatform(platform:GamePlatform,checked:boolean){
+    this.editData.displayedPlatforms=checked ? [...new Set([...this.editData.displayedPlatforms,platform])] : this.editData.displayedPlatforms.filter(p=>p!==platform);
+  }
 
   feedback=inject(Feedback);
 
@@ -53,7 +61,7 @@ export class Profile implements OnInit, OnDestroy {
   isRotatingAvatar: boolean = false;
   isMyProfile: boolean = false;
   isEditingProfile = false;
-  editData = { name: '', bio: '', profilePicture: '', rotatingAvatar: false, theme: 'TEAL' as ThemeId };
+  editData = { name: '', bio: '', profilePicture: '', rotatingAvatar: false, theme: 'TEAL' as ThemeId, displayedPlatforms: [] as GamePlatform[] };
 
   statsData: {
     followersCount: number;
@@ -121,6 +129,7 @@ export class Profile implements OnInit, OnDestroy {
           if(requestedUserId!==this.userId)return;
           this.userName = res.user.name;
           this.userBio = res.user.bio;
+          this.displayedPlatforms = res.user.displayedPlatforms || [];
           this.userAvatar = res.user.profilePicture;
           this.isRotatingAvatar = res.user.rotatingAvatar;
           this.userLevel = res.user.level ?? 1;
@@ -143,7 +152,7 @@ export class Profile implements OnInit, OnDestroy {
           if(requestedUserId!==this.userId)return;
           this.profileError=errorMessage(err);
           this.userName='Perfil indisponível';
-          this.userGames=[];this.achievements=[];this.favoriteGame=null;
+          this.displayedPlatforms=[];this.userGames=[];this.achievements=[];this.favoriteGame=null;
           this.cdr.detectChanges();
         }
       });
@@ -200,7 +209,8 @@ export class Profile implements OnInit, OnDestroy {
       bio: this.userBio || '',
       profilePicture: this.userAvatar || '',
       rotatingAvatar: this.isRotatingAvatar || false,
-      theme: this.theme.selected()
+      theme: this.theme.selected(),
+      displayedPlatforms: [...this.displayedPlatforms]
     };
     this.isEditingProfile = true;
   }
@@ -213,6 +223,7 @@ export class Profile implements OnInit, OnDestroy {
       next: (userAtualizado: any) => {
         this.userName = userAtualizado.name;
         this.userBio = userAtualizado.bio;
+        this.displayedPlatforms = userAtualizado.displayedPlatforms || [];
         this.userAvatar = userAtualizado.profilePicture;
         this.isRotatingAvatar = userAtualizado.rotatingAvatar;
         this.theme.setSaved(userAtualizado.theme);

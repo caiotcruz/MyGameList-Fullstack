@@ -44,7 +44,7 @@ export class Messages implements OnInit, OnDestroy {
 
   private pollInterval: any;
   private destroy$=new Subject<void>();
-  canSend=false;threadError="";
+  canSend=false;threadError="";listError="";
   private drafts=new Map<number,string>();
   onBlocked(){this.thread=[];this.fecharThread();this.carregarLista();}
 
@@ -78,16 +78,17 @@ export class Messages implements OnInit, OnDestroy {
   }
 
   carregarLista(silent = false) {
-    if (!silent) this.isLoadingList = true;
+    if (!silent) { this.isLoadingList = true;this.listError=''; }
 
-    this.messageService.getConversations().subscribe({
+    this.messageService.getConversations().pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         this.conversations = res;
         this.isLoadingList = false;
-        this.carregarContatos();
+        if(!silent)this.carregarContatos();
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: (err) => {
+        if(err.status!==401)this.listError=errorMessage(err);
         this.isLoadingList = false;
         this.cdr.detectChanges();
       }
@@ -95,11 +96,12 @@ export class Messages implements OnInit, OnDestroy {
   }
 
   carregarContatos() {
-    this.messageService.getContacts().subscribe({
+    this.messageService.getContacts().pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         this.contacts = res;
         this.cdr.detectChanges();
-      }
+      },
+      error: (err) => { this.contacts=[]; if(err.status!==401)this.listError=errorMessage(err); this.cdr.detectChanges(); }
     });
   }
 
@@ -198,7 +200,7 @@ export class Messages implements OnInit, OnDestroy {
     const recipient=this.activeUserId;
     this.isSending = true;
 
-    this.messageService.sendMessage(this.activeUserId, content).subscribe({
+    this.messageService.sendMessage(this.activeUserId, content).pipe(takeUntil(this.destroy$)).subscribe({
       next: (msg) => {
         this.drafts.delete(recipient);
         if(recipient!==this.activeUserId){this.isSending=false;return;}

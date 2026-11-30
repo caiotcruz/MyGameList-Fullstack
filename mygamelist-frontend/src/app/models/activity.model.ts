@@ -27,6 +27,7 @@ export interface GroupedActivity {
   game: ActivityGame;
   types: ActivityType[];
   statusDetail: string | null;
+  platform?: import("../shared/game-platforms").GamePlatform | null;
   ratingValue: number | null;
   reviewText: string | null;
   likesCount: number;

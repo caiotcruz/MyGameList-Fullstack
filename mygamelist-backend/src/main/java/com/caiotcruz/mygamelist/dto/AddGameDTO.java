@@ -11,5 +11,12 @@ public record AddGameDTO(
     @Min(0) @Max(10) Integer score,
     @jakarta.validation.constraints.Size(max = TextLimits.REVIEW) String review,
     Boolean isFavorite,
-    Boolean isSpoiler
-) {}
+    Boolean isSpoiler,
+    Boolean isHidden,
+    com.caiotcruz.mygamelist.model.enums.GamePlatform platform,
+    Boolean updatePlatform
+) {
+    public AddGameDTO(Long rawgId, GameStatus status, Integer score, String review, Boolean isFavorite, Boolean isSpoiler) {
+        this(rawgId, status, score, review, isFavorite, isSpoiler, null, null, false);
+    }
+}

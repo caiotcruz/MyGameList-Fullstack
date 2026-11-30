@@ -5,7 +5,7 @@ import jakarta.validation.*;
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy=PasswordInput.Validator.class)
 public @interface PasswordInput {
-    String message() default "A senha precisa de 12 caracteres ou mais e no máximo 72 bytes UTF-8.";
+    String message() default "A senha precisa de 6 caracteres ou mais e no máximo 72 bytes UTF-8.";
     Class<?>[] groups() default {};Class<? extends Payload>[] payload() default {};
     boolean creation() default true;
     class Validator implements ConstraintValidator<PasswordInput,String> {

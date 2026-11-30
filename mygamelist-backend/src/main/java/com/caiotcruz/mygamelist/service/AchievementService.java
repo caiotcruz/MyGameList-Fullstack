@@ -17,7 +17,10 @@ public class AchievementService {
         this.games = games; this.follows = follows;
     }
     public List<AchievementDTO> forUser(User user) {
-        List<UserGameList> entries = games.findByUserId(user.getId());
+        return forUser(user, true);
+    }
+    public List<AchievementDTO> forUser(User user, boolean includeHidden) {
+        List<UserGameList> entries = includeHidden ? games.findByUserId(user.getId()) : games.findByUserIdAndHiddenFalse(user.getId());
         long total = entries.size();
         long completed = entries.stream().filter(e -> e.getStatus() == GameStatus.COMPLETED || e.getStatus() == GameStatus.PLATINUM).count();
         long platinum = entries.stream().filter(e -> e.getStatus() == GameStatus.PLATINUM).count();

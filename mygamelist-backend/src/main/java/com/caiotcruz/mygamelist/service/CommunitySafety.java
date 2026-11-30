@@ -25,6 +25,13 @@ public class CommunitySafety {
  public boolean blocked(Long a,Long b){return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM tb_user_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?))",Boolean.class,a,b,b,a));}
  public void requireVisible(Long a,Long b){if(blocked(a,b))throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Conteúdo indisponível devido a um bloqueio.");}
  public void requireProfile(Long id){requireVisible(me().getId(),id);}
+ public boolean isPublicActivity(Long id){
+  return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM tb_activities a JOIN tb_user_game_list e ON e.user_id=a.user_id AND e.game_id=a.game_id WHERE a.id=? AND a.is_private=false AND e.is_hidden=false)",Boolean.class,id));
+ }
+ public void requirePublicActivity(Long id){if(!isPublicActivity(id))throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Conteúdo indisponível.");}
+ public void requirePublicReview(Long id){
+  if(!Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM tb_user_game_list WHERE id=? AND is_hidden=false)",Boolean.class,id)))throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Review indisponível.");
+ }
  public boolean canSend(User sender,User recipient){
   if(sender.getId().equals(recipient.getId())||blocked(sender.getId(),recipient.getId()))return false;
   return switch(recipient.getMessagePolicy()){

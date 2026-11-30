@@ -434,3 +434,9 @@
   }
 }
 .thread-input-row textarea{min-width:0;resize:vertical;max-height:220px;min-height:64px;line-height:1.5;box-sizing:border-box;}.message-bubble p{white-space:pre-wrap;overflow-wrap:anywhere;}.message-counter{padding:0 20px 10px;margin:0;}.thread-input-row button{flex-shrink:0;}
+
+.messages-page{height:100dvh;}.thread-panel,.thread-user,.thread-scroll{min-width:0;min-height:0;}.thread-user-name{overflow-wrap:anywhere;}.message-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:28px;}.message-time{margin:0 0 0 auto;white-space:nowrap;}.message-actions{display:block;flex-shrink:0;}
+@media(max-width:1100px) and (min-width:901px){.conversations-panel{width:280px;}.message-bubble{max-width:80%;}}
+@media(max-width:900px){.messages-page{height:calc(100dvh - 75px);padding:12px;gap:12px;}.conversations-panel{max-height:none;flex:1;min-height:0;}.thread-panel{display:none;min-height:0;}.has-active-thread .conversations-panel{display:none;}.has-active-thread .thread-panel{display:flex;}.thread-header{padding:12px;}.thread-scroll{padding:12px;}.message-bubble{max-width:88%;padding:10px 12px;}.thread-input-row{padding:10px;}.panel-header{padding:18px;}}
+
+@media(min-width:769px) and (max-width:900px){.messages-page{height:100dvh;padding-left:100px;}}

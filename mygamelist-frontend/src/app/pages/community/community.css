@@ -542,3 +542,7 @@
     flex-shrink: 0;
   }
 }
+
+.community-header>*,.user-search-box,.user-info{min-width:0;}.page-title,.page-subtitle{overflow-wrap:anywhere;}@media(min-width:769px) and (max-width:900px){.community-page-wrapper{padding-left:110px;}}@media(max-width:480px){.premium-suggestion-card{padding:14px;}.suggestions-premium-grid{grid-template-columns:minmax(0,1fr);}.community-header>*,.user-search-box{width:100%;min-width:0;}}
+
+.input-glow-container,.input-glow-container:focus-within{background:#050505;}

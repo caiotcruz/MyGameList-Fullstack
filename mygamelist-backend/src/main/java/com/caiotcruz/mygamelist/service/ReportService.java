@@ -27,9 +27,9 @@ public class ReportService {
   }else{
    String sql=switch(request.targetType()){
     case USER -> "SELECT id AS owner,name AS text FROM tb_users WHERE id=?";
-    case ACTIVITY -> "SELECT user_id AS owner,detail AS text FROM tb_activities WHERE id=?";
-    case COMMENT -> "SELECT user_id AS owner,text FROM tb_comments WHERE id=?";
-    case REVIEW -> "SELECT user_id AS owner,review AS text FROM tb_user_game_list WHERE id=? AND review IS NOT NULL AND LENGTH(review)>0";
+    case ACTIVITY -> "SELECT a.user_id AS owner,a.detail AS text FROM tb_activities a WHERE a.id=? AND a.is_private=false AND EXISTS(SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false)";
+    case COMMENT -> "SELECT c.user_id AS owner,c.text FROM tb_comments c JOIN tb_activities a ON a.id=c.activity_id WHERE c.id=? AND a.is_private=false AND EXISTS(SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false)";
+    case REVIEW -> "SELECT user_id AS owner,review AS text FROM tb_user_game_list WHERE id=? AND is_hidden=false AND review IS NOT NULL AND LENGTH(review)>0";
     default -> throw new IllegalArgumentException();
    };rows=db.queryForList(sql,request.targetId());
   }

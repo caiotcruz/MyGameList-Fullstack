@@ -1,9 +1,10 @@
-<div class="messages-page">
+<div class="messages-page" [class.has-active-thread]="activeUserId !== null">
   <aside class="conversations-panel">
     <div class="panel-header">
       <h2>Mensagens</h2><a class="safety-link" routerLink="/privacy">Privacidade</a>
     </div>
 
+    <p class="form-error" role="alert" *ngIf="listError">{{listError}}</p>
     <div class="conversations-list" *ngIf="conversations.length > 0">
       <div class="conversation-item"
            *ngFor="let c of conversations"
@@ -86,8 +87,10 @@
 
         <div class="message-bubble" *ngFor="let msg of thread; trackBy: trackByMessageId" [class.mine]="msg.mine">
           <p>{{ msg.content }}</p>
-          <app-safety-actions *ngIf="!msg.mine" targetType="MESSAGE" [targetId]="msg.id" [ownerId]="msg.senderId" />
+          <div class="message-footer">
+          <app-safety-actions class="message-actions" *ngIf="!msg.mine" targetType="MESSAGE" [targetId]="msg.id" [ownerId]="msg.senderId" />
           <span class="message-time">{{ msg.sentAt | date:'HH:mm' }}</span>
+          </div>
         </div>
       </div>
 

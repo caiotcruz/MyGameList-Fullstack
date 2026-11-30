@@ -16,7 +16,7 @@
           [(ngModel)]="searchQuery" 
           (input)="onSearchInput($event)" 
           placeholder="Buscar exploradores..."
-          autofocus>
+          aria-label="Pesquisar">
         
         <div *ngIf="isLoading" class="loader-neon-tiny"></div>
       </div>

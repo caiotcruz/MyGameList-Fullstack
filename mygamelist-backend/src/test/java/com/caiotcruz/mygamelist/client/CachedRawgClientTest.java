@@ -23,4 +23,29 @@ class CachedRawgClientTest {
   var client=new CachedRawgClient(delegate,redis,JsonMapper.builder().build(),new SimpleMeterRegistry());
   assertSame(expected,client.searchGames("key","test",10,1));
  }
+ @Test void filteredCacheSeparatesGenreScoreOrderingAndPage() {
+  var delegate=mock(RawgClient.class);var redis=mock(StringRedisTemplate.class);
+  ValueOperations<String,String> values=mock(ValueOperations.class);when(redis.opsForValue()).thenReturn(values);
+  when(values.get(anyString())).thenReturn("{\"count\":0,\"results\":[]}");
+  var client=new CachedRawgClient(delegate,redis,JsonMapper.builder().build(),new SimpleMeterRegistry());
+  client.filteredSearchGames("secret",null,16,1,"puzzle","80,100","-metacritic");
+  client.filteredSearchGames("secret",null,16,1,"action","80,100","-metacritic");
+  client.filteredSearchGames("secret",null,16,1,"puzzle","90,100","-metacritic");
+  client.filteredSearchGames("secret",null,16,1,"puzzle","80,100","-released");
+  client.filteredSearchGames("secret",null,16,2,"puzzle","80,100","-metacritic");
+  var keys=org.mockito.ArgumentCaptor.forClass(String.class);verify(values,times(5)).get(keys.capture());
+  assertEquals(5,new java.util.HashSet<>(keys.getAllValues()).size());verifyNoInteractions(delegate);
+ }
+ @Test void consolesUseDistinctCacheKeys(){
+  var delegate=mock(RawgClient.class);var redis=mock(StringRedisTemplate.class);
+  ValueOperations<String,String> values=mock(ValueOperations.class);when(redis.opsForValue()).thenReturn(values);
+  when(values.get(anyString())).thenReturn("{\"count\":0,\"results\":[]}");
+  var client=new CachedRawgClient(delegate,redis,JsonMapper.builder().build(),new SimpleMeterRegistry());
+  client.searchByConsole("secret","game",16,1,null,null,null,"2");
+  client.searchByConsole("secret","game",16,1,null,null,null,"7");
+  client.searchByConsole("secret","game",16,2,null,null,null,"7");
+  var keys=org.mockito.ArgumentCaptor.forClass(String.class);verify(values,times(3)).get(keys.capture());
+  assertEquals(3,new java.util.HashSet<>(keys.getAllValues()).size());verifyNoInteractions(delegate);
+ }
+
 }

@@ -10,6 +10,8 @@ export interface ExternalGameProgress {
   syncedAt: string;
 }
 export interface LibraryEntry {
+  hidden?: boolean;
+  platform?: import("./game-platforms").GamePlatform | null;
   id: number;
   game: { title: string; rawgId: number; coverUrl?: string; background_image?: string };
   status: string;
@@ -22,7 +24,7 @@ export interface LibraryEntry {
 }
 export type LibrarySort = 'default'|'title'|'status'|'score'|'updatedAt'|'playtime';
 export interface LibraryViewOptions {
-  query: string; status: string; favoritesOnly: boolean;
+  query: string; status: string; favoritesOnly: boolean; platform?: string;
   sort: LibrarySort; direction: 'asc'|'desc';
 }
 const statusOrder = ['PLAYING','PLAN_TO_PLAY','COMPLETED','PLATINUM','DROPPED'];
@@ -37,6 +39,7 @@ function playtime(entry: LibraryEntry): number | null {
 export function selectLibrary(entries: readonly LibraryEntry[], options: LibraryViewOptions): LibraryEntry[] {
   const query=normalizeGameTitle(options.query);
   const filtered=entries.filter(e => (!query || normalizeGameTitle(e.game.title).includes(query))
+    && (!options.platform || (options.platform==='UNSPECIFIED' ? e.platform==null : e.platform===options.platform))
     && (!options.status || e.status===options.status) && (!options.favoritesOnly || e.favorite));
   const direction=options.direction==='asc'?1:-1;
   return filtered.sort((a,b)=>{

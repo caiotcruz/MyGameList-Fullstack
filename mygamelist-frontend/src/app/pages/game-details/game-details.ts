@@ -1,3 +1,5 @@
+import { GameEntryOptions } from '../../components/game-entry-options/game-entry-options';
+import { PlatformBadge } from '../../components/platform-badge/platform-badge';
 import { TEXT_LIMITS, reviewLimitError } from '../../shared/text-limits';
 import { ReviewDrafts } from '../../services/review-drafts';
 import { SafetyActions } from '../../components/safety-actions/safety-actions';
@@ -21,7 +23,7 @@ interface ChartBar {
 @Component({
   selector: 'app-game-details',
   standalone: true,
-  imports: [SafetyActions, CommonModule, RouterModule, FormsModule],
+  imports: [GameEntryOptions, PlatformBadge, SafetyActions, CommonModule, RouterModule, FormsModule],
   templateUrl: './game-details.html',
   styleUrl: './game-details.css'
 })
@@ -226,7 +228,10 @@ export class GameDetails implements OnInit {
       status: this.data.userStatus || 'PLAN_TO_PLAY',
       score: this.data.userScore || 0,
       review: this.data.myReview || '',
-      isSpoiler: this.data.myReviewSpoiler
+      isSpoiler: this.data.myReviewSpoiler,
+      isHidden: !!this.data.myHidden,
+      platform: this.data.myPlatform ?? null,
+      updatePlatform: true
     };
 
     const recovered=this.drafts.restore(this.editingGame.rawgId);

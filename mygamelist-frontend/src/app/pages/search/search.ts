@@ -1,3 +1,5 @@
+import { CATALOG_CONSOLES } from '../../shared/game-platforms';
+import { GameEntryOptions } from '../../components/game-entry-options/game-entry-options';
 import { TEXT_LIMITS, reviewLimitError } from '../../shared/text-limits';
 import { Feedback, errorMessage } from '../../services/feedback';
 import { ReviewDrafts } from '../../services/review-drafts';
@@ -8,14 +10,14 @@ import { CommonModule } from '@angular/common';
 import { GameService, RecommendationResponse } from '../../services/game';
 import { CommunityService } from '../../services/community';
 import { UserService } from '../../services/user';
-import { catchError, of, Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
+import { catchError, of, Subject, timer } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
 import { RouterModule, Router } from '@angular/router';
 
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [FormsModule, CommonModule, RouterModule],
+  imports: [GameEntryOptions, FormsModule, CommonModule, RouterModule],
   templateUrl: './search.html',
   styleUrl: './search.css'
 })
@@ -44,6 +46,29 @@ export class Search implements OnInit {
   };
 
   query = '';
+  genre = '';
+  minMetacritic: number | null = null;
+  ordering = '';
+  console = '';
+  readonly consoles=CATALOG_CONSOLES;
+  draftFilters: {genre:string;minMetacritic:number|null;ordering:string;console:string} = {genre:'',minMetacritic:null,ordering:'',console:''};
+  get activeFilterCount(){return Number(!!this.genre)+Number(this.minMetacritic!==null)+Number(!!this.ordering)+Number(!!this.console);}
+  openFilters(dialog:HTMLDialogElement){this.draftFilters={genre:this.genre,minMetacritic:this.minMetacritic,ordering:this.ordering,console:this.console};dialog.showModal();}
+  applyFilters(dialog:HTMLDialogElement){Object.assign(this,this.draftFilters);dialog.close();this.queueSearch(1);}
+  resetDraftFilters(){this.draftFilters={genre:'',minMetacritic:null,ordering:'',console:''};}
+  searchError = '';
+  hasMore = false;
+  get hasSearch(): boolean { return !!(this.query.trim() || this.genre || this.minMetacritic != null || this.ordering || this.console); }
+  filtersChanged() { this.queueSearch(1); }
+  clearFilters() { this.genre='';this.minMetacritic=null;this.ordering='';this.console='';this.queueSearch(1); }
+  private queueSearch(page: number) {
+    this.searchError='';
+    if(page===1){this.games=[];this.currentPage=1;this.hasMore=false;}
+    this.isLoading=this.hasSearch;
+    this.searchSubject.next({query:this.query.trim(),page,genre:this.genre,minMetacritic:this.minMetacritic,ordering:this.ordering,console:this.console,active:this.hasSearch});
+    this.cdr.markForCheck();
+  }
+
   games: any[] = [];
   trendingGames: any[] = [];
   displayTrendingGames: any[] = [];
@@ -52,7 +77,7 @@ export class Search implements OnInit {
   isSaving = false;
 
   userGameIds: Set<number> = new Set();
-  private searchSubject = new Subject<string>();
+  private searchSubject = new Subject<{query:string;page:number;genre:string;minMetacritic:number|null;ordering:string;console:string;active:boolean}>();
 
   isModalOpen = false;
   editingGame: any = {};
@@ -63,23 +88,21 @@ export class Search implements OnInit {
     this.carregarRecomendacoes();
 
     this.searchSubject.pipe(
-      debounceTime(300),
-      distinctUntilChanged(),
-      switchMap(termo => {
-          if (!termo.trim()) {
-            return of([]);
-          }
-
-          this.isLoading = true;
-          return this.gameService.searchGames(termo, 1).pipe(catchError(() => {
-            this.isLoading = false;
-            return of([]);
-          }));
-        })
-    ).subscribe(resultados => {
-        this.games = resultados;
-        this.isLoading = false;
-        this.cdr.detectChanges();
+      switchMap(params => {
+        if (!params.active) return of({params,results:[] as any[],error:''});
+        return timer(300).pipe(switchMap(() => this.gameService.searchGames(params.query,params.page,params)),
+          // Carry the request snapshot so pagination never mixes different filters.
+          map(results => ({params,results,error:''})),
+          catchError(error => of({params,results:[] as any[],error:errorMessage(error)})));
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(({params,results,error}) => {
+      this.searchError=error;this.isLoading=false;
+      if(!error){
+        this.games=params.page===1?results:[...new Map([...this.games,...results].map(game=>[game.id,game])).values()];
+        this.currentPage=params.page;this.hasMore=results.length===16 && params.page<100;
+      }
+      this.cdr.detectChanges();
     });
   }
 
@@ -131,25 +154,13 @@ export class Search implements OnInit {
   }
 
   onSearchInput(event: Event) {
-    const elemento = event.target as HTMLInputElement;
-    this.searchSubject.next(elemento.value);
+    this.query=(event.target as HTMLInputElement).value;
+    this.queueSearch(1);
   }
 
   carregarMais() {
-    this.currentPage++;
-    this.isLoading = true;
-
-    this.gameService.searchGames(this.query, this.currentPage).subscribe({
-      next: (novosResultados) => {
-        this.games.push(...novosResultados);
-        this.isLoading = false;
-        this.cdr.detectChanges();
-      },
-      error: () => {
-        this.isLoading = false;
-        this.cdr.detectChanges();
-      }
-    });
+    if(this.isLoading || !this.hasMore)return;
+    this.queueSearch(this.currentPage+1);
   }
 
   estaNaLista(gameId: number): boolean {
@@ -166,7 +177,10 @@ export class Search implements OnInit {
       status: 'PLAN_TO_PLAY',
       score: 0,
       review: '',
-      isSpoiler: false
+      isSpoiler: false,
+      isHidden: false,
+      platform: null,
+      updatePlatform: true
     };
     const recovered=this.drafts.restore(this.editingGame.rawgId);
     this.draftRestored=!!recovered;

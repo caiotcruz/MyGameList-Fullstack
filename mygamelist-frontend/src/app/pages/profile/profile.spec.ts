@@ -24,4 +24,12 @@ describe('Profile', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+  it('does not expose pending platform edits until saved',()=>{
+    component.displayedPlatforms=['STEAM'];component.abrirEdicao();
+    component.toggleDisplayedPlatform('NINTENDO',true);component.toggleDisplayedPlatform('STEAM',false);
+    expect(component.editData.displayedPlatforms).toEqual(['NINTENDO']);expect(component.displayedPlatforms).toEqual(['STEAM']);
+    component.abrirEdicao();expect(component.editData.displayedPlatforms).toEqual(['STEAM']);
+    component.toggleDisplayedPlatform('STEAM',false);expect(component.editData.displayedPlatforms).toEqual([]);
+  });
+
 });

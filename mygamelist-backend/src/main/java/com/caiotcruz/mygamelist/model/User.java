@@ -55,6 +55,11 @@ public class User implements UserDetails {
     @Column(nullable=false, columnDefinition="varchar(16) default 'TEAL'")
     private com.caiotcruz.mygamelist.model.enums.ThemePreference theme = com.caiotcruz.mygamelist.model.enums.ThemePreference.TEAL;
 
+    @Convert(converter = PlatformSetConverter.class)
+    @Column(name = "displayed_platforms", nullable = false, length = 255)
+    private java.util.Set<com.caiotcruz.mygamelist.model.enums.GamePlatform> displayedPlatforms =
+            java.util.EnumSet.noneOf(com.caiotcruz.mygamelist.model.enums.GamePlatform.class);
+
     private boolean rotatingAvatar = false;
 
     @Override

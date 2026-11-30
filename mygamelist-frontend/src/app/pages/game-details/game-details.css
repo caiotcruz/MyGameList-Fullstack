@@ -1482,3 +1482,11 @@ css
 .rev-footer>app-safety-actions{order:3;margin-left:auto;}.rev-footer{gap:12px;flex-wrap:wrap;}
 
 .stats-grid-container{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}.accent-dropped .stat-value,.accent-dropped .stat-icon-badge{color:#ef9e8c;}
+
+.hero-content>*,.stats-grid-container>*,.review-card-glass{min-width:0;}.game-title-main,.rev-text{overflow-wrap:anywhere;}@media(max-width:480px){.game-title-main{font-size:clamp(1.6rem,8vw,2.2rem);}.hero-actions-row,.review-header{flex-wrap:wrap;}.user-status-glass{max-width:100%;}.stats-grid-container{grid-template-columns:minmax(0,1fr);}}
+
+.platform-community{margin:24px 0;}.platform-community h2{margin:0 0 10px;font-size:1.1rem;color:#eee;}
+.platform-community p,.platform-community small{color:#aaa;line-height:1.6;font-size:.85rem;}.platform-community small{display:block;margin-top:16px;}
+.platform-counts{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;}
+.platform-counts li{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px;border:1px solid #292929;border-radius:14px;background:#050505;}
+.platform-counts li>span{font-size:.8rem;color:#aaa;}.platform-counts strong{font-size:1rem;color:#fff;}

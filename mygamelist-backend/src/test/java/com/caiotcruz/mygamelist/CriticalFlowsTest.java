@@ -125,4 +125,84 @@ class CriticalFlowsTest {
   assertEquals(400,call(alice,"PUT","/users/me",Map.of("theme","ARBITRARY")).status);
   assertEquals(ThemePreference.TEAL,users.findById(bob.getId()).orElseThrow().getTheme());
  }
+ @Test void hiddenEntriesArePrivateAcrossPublicSurfacesAndKeepOwnerAccess()throws Exception{
+  ok(call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"status","COMPLETED","score",9,"review","Private journal fixture","isHidden",true,"platform","STEAM","updatePlatform",true,"isFavorite",true)));
+  long entry=lists.findByUserId(alice.getId()).get(0).getId();
+  var own=call(alice,"GET","/community/users/"+alice.getId()+"/list",null);ok(own);assertTrue(own.body.contains("Private journal fixture"));assertTrue(own.body.contains("STEAM"));
+  var publicList=call(bob,"GET","/community/users/"+alice.getId()+"/list",null);ok(publicList);assertEquals(0,json.readTree(publicList.body).size());
+  var hub=call(bob,"GET","/games/"+game1.getRawgId()+"/hub",null);ok(hub);
+  assertFalse(hub.body.contains("Private journal fixture"));assertEquals(0,json.readTree(hub.body).path("totalPlayers").asInt());assertEquals(0,json.readTree(hub.body).path("latestReviews").size());
+  var mine=call(alice,"GET","/games/"+game1.getRawgId()+"/hub",null);ok(mine);assertTrue(json.readTree(mine.body).path("myHidden").asBoolean());assertEquals("STEAM",json.readTree(mine.body).path("myPlatform").asText());
+  var achievements=call(bob,"GET","/community/users/"+alice.getId()+"/achievements",null);ok(achievements);assertEquals(0,json.readTree(achievements.body).size());
+  assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM tb_activities WHERE user_id=?",Integer.class,alice.getId()));
+  assertEquals(404,call(bob,"POST","/reviews/"+entry+"/vote",Map.of("type","LIKE")).status);
+  assertEquals(404,call(bob,"POST","/safety/reports",Map.of("targetType","REVIEW","targetId",entry,"reason","SPAM","details","")).status);
+  assertEquals(300,xp(alice));
+ }
+ @Test void hidingExistingEntryRevokesFeedInteractionsAndNotificationsWithoutResurrectingOldPosts()throws Exception{
+  ok(add(alice,game1,false));long entry=lists.findByUserId(alice.getId()).get(0).getId();
+  long activity=db.queryForObject("SELECT MAX(id) FROM tb_activities WHERE user_id=?",Long.class,alice.getId());
+  ok(call(bob,"POST","/community/activities/"+activity+"/like",null));
+  ok(call(bob,"POST","/community/activities/"+activity+"/comments",Map.of("text","Public comment fixture")));
+  long comment=db.queryForObject("SELECT MAX(id) FROM tb_comments WHERE activity_id=?",Long.class,activity);
+  long experience=xp(alice);
+  var before=call(alice,"GET","/community/activities",null);ok(before);assertTrue(before.body.contains("Uma review de teste"));
+  ok(call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"isHidden",true)));
+  assertEquals(experience,xp(alice));
+  var feed=call(alice,"GET","/community/activities",null);ok(feed);assertFalse(feed.body.contains("Uma review de teste"));
+  assertEquals(404,call(bob,"POST","/community/activities/"+activity+"/like",null).status);
+  assertEquals(404,call(bob,"POST","/community/activities/"+activity+"/comments",Map.of("text","denied")).status);
+  assertEquals(404,call(bob,"POST","/reviews/"+entry+"/vote",Map.of("type","LIKE")).status);
+  assertEquals(404,call(charlie,"POST","/safety/reports",Map.of("targetType","COMMENT","targetId",comment,"reason","SPAM","details","")).status);
+  assertEquals(404,call(charlie,"POST","/safety/reports",Map.of("targetType","ACTIVITY","targetId",activity,"reason","SPAM","details","")).status);
+  var inbox=call(alice,"GET","/notifications",null);ok(inbox);assertEquals(0,json.readTree(inbox.body).size());
+  assertTrue(notifications.findByUserOrderByCreatedAtDesc(alice).size()>0);
+  ok(call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"isHidden",false)));
+  var restoredList=call(bob,"GET","/community/users/"+alice.getId()+"/list",null);ok(restoredList);assertTrue(restoredList.body.contains("Uma review de teste"));
+  var after=call(alice,"GET","/community/activities",null);ok(after);assertFalse(after.body.contains("Uma review de teste"));
+  assertEquals(404,call(bob,"POST","/community/activities/"+activity+"/like",null).status);
+ }
+ @Test void platformCanBeNullClearedAndPreservedByFavoriteOnlyUpdates()throws Exception{
+  ok(call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"status","PLAYING","platform","BATTLE_NET")));
+  ok(call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"isFavorite",true)));
+  assertEquals(GamePlatform.BATTLE_NET,lists.findByUserId(alice.getId()).get(0).getPlatform());
+  var feed=call(alice,"GET","/community/activities",null);ok(feed);assertTrue(feed.body.contains("BATTLE_NET"));
+  Map<String,Object> body=new HashMap<>();body.put("rawgId",game1.getRawgId());body.put("platform",null);body.put("updatePlatform",true);
+  ok(call(alice,"POST","/my-games",body));assertNull(lists.findByUserId(alice.getId()).get(0).getPlatform());
+  assertEquals(400,call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"platform","INVALID")).status);
+  assertNull(lists.findByUserId(alice.getId()).get(0).getPlatform());
+  ok(add(alice,game2,false));assertNull(lists.findByUserAndGame(alice,game2).orElseThrow().getPlatform());
+ }
+ @Test void concurrentHidingAndLikesCannotLeavePublicActivity()throws Exception{
+  ok(add(alice,game1,false));long activity=db.queryForObject("SELECT MAX(id) FROM tb_activities WHERE user_id=?",Long.class,alice.getId());
+  var tasks=new ArrayList<Callable<Result>>();
+  tasks.add(()->call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"isHidden",true)));
+  for(int i=0;i<6;i++)tasks.add(()->call(bob,"POST","/community/activities/"+activity+"/like",null));
+  for(var result:parallel(tasks))assertTrue(result.status==200 || result.status==404,result.body);
+  assertEquals(404,call(bob,"POST","/community/activities/"+activity+"/like",null).status);
+  var feed=call(alice,"GET","/community/activities",null);ok(feed);assertEquals(0,json.readTree(feed.body).path("items").size());
+ }
+
+ @Test void publicPlatformCountsExcludeHiddenAndUnspecifiedEntries()throws Exception{
+  ok(call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"status","PLAN_TO_PLAY","platform","STEAM")));
+  ok(call(bob,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"status","COMPLETED","platform","STEAM","isHidden",true)));
+  ok(add(charlie,game1,false));
+  var response=call(charlie,"GET","/games/"+game1.getRawgId()+"/hub",null);ok(response);
+  var counts=json.readTree(response.body).path("platformCounts");assertEquals(1,counts.size());
+  assertEquals("STEAM",counts.get(0).path("platform").asText());assertEquals(1,counts.get(0).path("users").asInt());
+  ok(call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"isHidden",true)));
+  var hidden=call(charlie,"GET","/games/"+game1.getRawgId()+"/hub",null);ok(hidden);assertEquals(0,json.readTree(hidden.body).path("platformCounts").size());
+ }
+ @Test void profilePlatformSelectionIsExplicitPersistsAndCanBeCleared()throws Exception{
+  ok(call(alice,"PUT","/users/me",Map.of("displayedPlatforms",List.of("STEAM","NINTENDO"))));
+  var viewed=call(bob,"GET","/users/"+alice.getId(),null);ok(viewed);assertEquals(2,json.readTree(viewed.body).path("displayedPlatforms").size());
+  ok(call(alice,"PUT","/users/me",Map.of("bio","A profile")));
+  assertEquals(2,users.findById(alice.getId()).orElseThrow().getDisplayedPlatforms().size());
+  assertTrue(users.findById(bob.getId()).orElseThrow().getDisplayedPlatforms().isEmpty());
+  assertEquals(400,call(alice,"PUT","/users/me",Map.of("displayedPlatforms",List.of("INVALID"))).status);
+  assertEquals(2,users.findById(alice.getId()).orElseThrow().getDisplayedPlatforms().size());
+  ok(call(alice,"PUT","/users/me",Map.of("displayedPlatforms",List.of())));
+  assertTrue(users.findById(alice.getId()).orElseThrow().getDisplayedPlatforms().isEmpty());
+ }
+
 }

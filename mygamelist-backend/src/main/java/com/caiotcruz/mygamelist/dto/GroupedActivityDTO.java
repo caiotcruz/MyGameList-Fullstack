@@ -18,7 +18,8 @@ public record GroupedActivityDTO(
         boolean reviewSpoiler,
         int likesCount,
         boolean likedByMe,
-        List<CommentDTO> comments
+        List<CommentDTO> comments,
+        com.caiotcruz.mygamelist.model.enums.GamePlatform platform
 ) {
     public static GroupedActivityDTO from(List<Activity> group, Long currentUserId) {
         Activity primary = group.stream().max(java.util.Comparator.comparing(Activity::getId)).orElseThrow();
@@ -50,7 +51,7 @@ public record GroupedActivityDTO(
                 primary.getId(), primary.getTimestamp(),
                 ActivityUserDTO.from(primary.getUser()), ActivityGameDTO.from(primary.getGame()),
                 types, statusDetail, ratingValue, reviewText, reviewSpoiler,
-                primary.getLikes().size(), likedByMe, comments
+                primary.getLikes().size(), likedByMe, comments, primary.getPlatform()
         );
     }
 }

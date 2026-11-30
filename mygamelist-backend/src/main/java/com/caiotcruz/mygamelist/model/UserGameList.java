@@ -13,6 +13,13 @@ import java.time.LocalDateTime;
 })
 public class UserGameList {
 
+    @Column(name = "is_hidden", nullable = false)
+    private boolean hidden = false;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 32)
+    private com.caiotcruz.mygamelist.model.enums.GamePlatform platform;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

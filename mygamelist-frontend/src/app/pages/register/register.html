@@ -35,7 +35,7 @@
       type="password" autocomplete="new-password" maxlength="72"
       [(ngModel)]="password"
       (input)="errorMessage = ''"
-      placeholder="Mínimo 12 caracteres"
+      placeholder="Mínimo 6 caracteres"
       (keyup.enter)="onRegister()"
       [disabled]="isLoading">
   </div>

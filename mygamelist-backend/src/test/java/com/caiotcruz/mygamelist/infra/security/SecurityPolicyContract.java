@@ -3,7 +3,8 @@ public class SecurityPolicyContract {
  static void check(boolean condition){if(!condition)throw new AssertionError();}
  public static void main(String[] args){run();System.out.println("8 pure security contracts passed");}
  public static void run(){
-  check(!RequestLimits.validPassword("123456",true));
+  check(!RequestLimits.validPassword("12345",true));
+  check(RequestLimits.validPassword("123456",true));
   check(RequestLimits.validPassword("uma frase longa e memoravel",true));
   check(RequestLimits.validPassword("é".repeat(36),true));
   check(!RequestLimits.validPassword("é".repeat(37),true));

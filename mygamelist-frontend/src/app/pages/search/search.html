@@ -7,17 +7,22 @@
           <span class="fa-solid fa-magnifying-glass"></span>
         </span>
         <input
-          type="text"
+          type="text" maxlength="200"
           [(ngModel)]="query"
           (input)="onSearchInput($event)"
           placeholder="Qual será sua próxima aventura?"
-          autofocus>
-        <div *ngIf="isLoading" class="loader-neon"></div>
+          aria-label="Pesquisar">
+        <button type="button" class="open-filters" aria-haspopup="dialog" (click)="openFilters(filtersDialog)" aria-label="Abrir filtros de jogos">
+          <span class="fa-solid fa-sliders" aria-hidden="true"></span><span class="filter-button-label">Filtros</span>
+          <span class="filter-count" *ngIf="activeFilterCount">{{activeFilterCount}}</span>
+        </button>
       </div>
     </div>
+
+    <button type="button" class="active-filters-summary" *ngIf="activeFilterCount" (click)="clearFilters()">{{activeFilterCount}} filtro(s) ativo(s) · Limpar</button>
   </header>
 
-  <section class="trending-carousel-section" *ngIf="!query.trim() && games.length === 0 && displayTrendingGames.length > 0">
+  <section class="trending-carousel-section" *ngIf="!hasSearch && games.length === 0 && displayTrendingGames.length > 0">
     <div class="section-title-box">
       <span class="pill-tag-neon"><span class="fa-solid fa-fire text-orange"></span> Em alta · últimos 30 dias</span>
       <h2>Principais Escolhas da Comunidade</h2>
@@ -55,7 +60,7 @@
   </section>
 
   <section class="trending-carousel-section recommendations-section" aria-labelledby="recommendations-title"
-      *ngIf="!query.trim() && (recommendations || recommendationsLoading || recommendationsError)">
+      *ngIf="!hasSearch && (recommendations || recommendationsLoading || recommendationsError)">
     <div class="section-title-box">
       <span class="pill-tag-neon"><span class="fa-solid fa-compass"></span> Para o seu próximo jogo</span>
       <h2 id="recommendations-title">Escolhas para você</h2>
@@ -94,6 +99,7 @@
     </ng-container>
   </section>
 
+  <p class="form-error" role="alert" *ngIf="searchError">{{searchError}}</p>
   <main class="results-grid" *ngIf="games.length > 0">
     <div class="game-card-bento" *ngFor="let game of games">
       <div class="card-visual" [routerLink]="['/game', game.id]">
@@ -126,21 +132,21 @@
     </div>
   </main>
 
-  <div class="search-feedback" *ngIf="isLoading && games.length === 0 && query">
+  <div class="search-feedback" *ngIf="isLoading && games.length === 0 && hasSearch">
     <div class="pulse-loader"></div>
     <p>Rastreando banco de dados...</p>
   </div>
 
-  <div class="search-feedback" *ngIf="!isLoading && games.length === 0 && query">
+  <div class="search-feedback" *ngIf="!isLoading && !searchError && games.length === 0 && hasSearch">
     <div class="empty-void">
       <span class="fa-solid fa-satellite-dish"></span>
     </div>
-    <p>Nenhum sinal de "{{ query }}" no radar.</p>
+    <p>Nenhum jogo encontrado com esses filtros.</p>
   </div>
 
-  <footer class="load-more-footer" *ngIf="games.length > 0 && !isLoading">
-    <button class="btn-glass-more" (click)="carregarMais()">
-      Explorar mais resultados
+  <footer class="load-more-footer" *ngIf="games.length > 0 && hasMore">
+    <button class="btn-glass-more" (click)="carregarMais()" [disabled]="isLoading">
+      {{isLoading ? 'Carregando…' : 'Explorar mais resultados'}}
     </button>
   </footer>
 
@@ -184,6 +190,8 @@
         </label>
       </div>
 
+      <app-game-entry-options [(hidden)]="editingGame.isHidden" [(platform)]="editingGame.platform"
+        (hiddenChange)="preserveDraft()" (platformChange)="editingGame.updatePlatform=true; preserveDraft()"></app-game-entry-options>
       <p class="draft-note">{{draftRestored?'Rascunho recuperado nesta aba.':'Seu rascunho é preservado nesta aba por até 24 horas.'}}</p>
       <p class="form-error" role="alert" *ngIf="saveError">{{saveError}}</p>
       <button type="button" class="safety-link" [disabled]="isSaving" (click)="discardDraft()">Descartar rascunho</button>
@@ -196,3 +204,33 @@
     </div>
   </div>
 </div>
+
+<dialog #filtersDialog class="catalog-filter-dialog" aria-labelledby="catalog-filter-title" (click)="$event.target === filtersDialog && filtersDialog.close()">
+  <div class="filter-dialog-header"><h2 id="catalog-filter-title">Filtrar jogos</h2><button type="button" (click)="filtersDialog.close()" aria-label="Fechar filtros">×</button></div>
+    <div class="catalog-filters" aria-label="Filtros de jogos">
+      <label>Gênero<select [(ngModel)]="draftFilters.genre">
+        <option value="">Todos os gêneros</option>
+        <option *ngFor="let item of genreNames | keyvalue" [value]="item.key">{{item.value}}</option>
+      </select></label>
+      <label>Console / sistema<select [(ngModel)]="draftFilters.console">
+        <option value="">Todos os consoles e sistemas</option>
+        <option *ngFor="let item of consoles" [value]="item.id">{{item.label}}</option>
+      </select></label>
+      <label>Metacritic mínimo<select [(ngModel)]="draftFilters.minMetacritic">
+        <option [ngValue]="null">Qualquer nota</option>
+        <option *ngFor="let score of [50,60,70,80,90]" [ngValue]="score">{{score}} / 100</option>
+      </select></label>
+      <label>Ordenar por<select [(ngModel)]="draftFilters.ordering">
+        <option value="">Relevância</option><option value="-metacritic">Maior Metacritic</option>
+        <option value="-released">Mais recentes</option><option value="released">Mais antigos</option>
+        <option value="name">Nome (A–Z)</option><option value="-added">Popularidade na RAWG</option>
+      </select></label>
+
+      <small>A nota é do Metacritic (0–100), não da comunidade. O filtro de nota exclui jogos sem avaliação.</small>
+    </div>
+  <div class="filter-dialog-actions">
+    <button type="button" (click)="resetDraftFilters()">Limpar</button>
+    <button type="button" (click)="filtersDialog.close()">Cancelar</button>
+    <button type="button" class="apply-filters" (click)="applyFilters(filtersDialog)">Aplicar filtros</button>
+  </div>
+</dialog>

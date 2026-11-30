@@ -1,4 +1,7 @@
+import { GAME_PLATFORMS } from '../../shared/game-platforms';
 import { LibraryEntry, LibrarySort, selectLibrary } from '../../shared/library-view';
+import { GameEntryOptions } from '../../components/game-entry-options/game-entry-options';
+import { PlatformBadge } from '../../components/platform-badge/platform-badge';
 import { TEXT_LIMITS, reviewLimitError } from '../../shared/text-limits';
 import { Feedback, errorMessage } from '../../services/feedback';
 import { ReviewDrafts } from '../../services/review-drafts';
@@ -11,7 +14,7 @@ import { RouterModule, Router } from '@angular/router';
 @Component({
   selector: 'app-game-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [GameEntryOptions, PlatformBadge, CommonModule, FormsModule, RouterModule],
   templateUrl: './game-list.html',
   styleUrl: './game-list.css'
 })
@@ -44,6 +47,8 @@ export class GameList implements OnChanges {
 
   query = '';
   statusFilter = '';
+  platformFilter = '';
+  readonly platforms=GAME_PLATFORMS;
   favoritesOnly = false;
   filteredGames: LibraryEntry[] = [];
   page = 1;
@@ -57,7 +62,7 @@ export class GameList implements OnChanges {
   }
   updateView(resetPage=true) {
     this.filteredGames=selectLibrary(this.games,{
-      query:this.query,status:this.statusFilter,favoritesOnly:this.favoritesOnly,
+      query:this.query,status:this.statusFilter,platform:this.platformFilter,favoritesOnly:this.favoritesOnly,
       sort:(this.sortColumn || 'default') as LibrarySort,direction:this.sortDirection
     });
     this.page=resetPage?1:Math.min(this.page,this.pages);
@@ -74,7 +79,7 @@ export class GameList implements OnChanges {
     else {this.sortColumn=coluna;this.sortDirection=['score','updatedAt','playtime'].includes(coluna)?'desc':'asc';}
     this.updateView();
   }
-  clearFilters(){this.query='';this.statusFilter='';this.favoritesOnly=false;this.updateView();}
+  clearFilters(){this.query='';this.statusFilter='';this.platformFilter='';this.favoritesOnly=false;this.updateView();}
 
   getSortIcon(coluna: string): string {
     if (this.sortColumn !== coluna) return '↕';
@@ -118,7 +123,10 @@ export class GameList implements OnChanges {
       status: item.status,
       score: item.score,
       review: item.review,
-      isSpoiler: temSpoiler
+      isSpoiler: temSpoiler,
+      isHidden: !!item.hidden,
+      platform: item.platform ?? null,
+      updatePlatform: true
     };
     const recovered=this.drafts.restore(this.editingGame.rawgId);
     this.draftRestored=!!recovered;

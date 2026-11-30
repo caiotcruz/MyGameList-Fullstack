@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 
@@ -35,6 +35,9 @@ export interface GameHubData {
   isFavorite: boolean;
   myReview: string | null;
   myReviewSpoiler: boolean;
+  myHidden: boolean;
+  myPlatform: import("../shared/game-platforms").GamePlatform | null;
+  platformCounts?: {platform: import("../shared/game-platforms").GamePlatform;users:number}[];
   latestReviews: GameReview[];
   scoreDistribution?: { [key: string]: number };
 }
@@ -107,8 +110,13 @@ export class GameService {
     };
   }
 
-  searchGames(query: string, page: number = 1) {
-    return this.http.get<any[]>(`${this.apiUrl}/games/search?query=${encodeURIComponent(query)}&page=${page}`);
+  searchGames(query: string, page: number = 1, filters: {genre?: string; minMetacritic?: number | null; ordering?: string; console?: string} = {}) {
+    let params = new HttpParams().set('query', query).set('page', page);
+    if (filters.genre) params = params.set('genre', filters.genre);
+    if (filters.minMetacritic != null) params = params.set('minMetacritic', filters.minMetacritic);
+    if (filters.ordering) params = params.set('ordering', filters.ordering);
+    if (filters.console) params = params.set('console', filters.console);
+    return this.http.get<any[]>(`${this.apiUrl}/games/search`, {params});
   }
 
   getGameHub(rawgId: string) {

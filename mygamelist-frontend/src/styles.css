@@ -79,3 +79,18 @@ body .modal-blur .modal-glass-card textarea{min-height:180px;line-height:1.65;}
 [data-theme="ocean"]{--mgl-accent:#58dddc;--mgl-accent-strong:#126978;--mgl-accent-rgb:47,186,196;--mgl-accent-secondary:#739cff;}
 [data-theme="hacker"]{--mgl-accent:#87f59b;--mgl-accent-strong:#246b36;--mgl-accent-rgb:85,221,114;}
 .theme-picker .theme-swatch{flex-shrink:0;width:24px;height:24px;border:1px solid #ffffff30;}
+
+/* Small message action, anchored opposite the timestamp, with a usable touch target. */
+.message-actions .safety-actions{margin:0;}.message-actions .safety-more{min-width:28px;min-height:28px;font-size:18px;letter-spacing:1px;padding:0;color:#b4c0c7;}
+.message-actions .safety-actions-menu{position:absolute;bottom:100%;left:0;z-index:10;min-width:130px;}
+/* Intrinsic sizing prevents long titles and controls from forcing viewport overflow. */
+*,*::before,*::after{box-sizing:border-box;}img,video{max-width:100%;}app-root{display:block;min-width:0;}input,textarea,select{max-width:100%;}
+@media(max-width:600px){input,textarea,select{font-size:16px;}dialog{max-width:calc(100vw - 24px);} .feedback-toast{bottom:85px;}.blocked-row{flex-wrap:wrap;}.theme-picker{min-width:0;}.theme-picker label{max-width:100%;}}
+
+/* Form surfaces follow the add-to-list modal, independently of the selected accent theme. */
+:root{--mgl-field-bg:#050505;--mgl-field-focus-bg:#0a0a0a;--mgl-field-border:#292929;--mgl-modal-bg:#111;}
+:is(.modal-glass-card,.safety-dialog,.catalog-filter-dialog){background-color:var(--mgl-modal-bg)!important;border-color:var(--mgl-field-border)!important;}
+:is(.modal-glass-card,.safety-dialog,.catalog-filter-dialog,.library-toolbar,.privacy-page) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]),textarea,select){background-color:var(--mgl-field-bg)!important;border-color:var(--mgl-field-border)!important;color:#eee;}
+:is(.modal-glass-card,.safety-dialog,.catalog-filter-dialog,.library-toolbar,.privacy-page) :is(input,textarea,select):focus-visible{outline:2px solid var(--mgl-accent);outline-offset:2px;background-color:var(--mgl-field-focus-bg)!important;}
+:is(.modal-glass-card,.safety-dialog,.catalog-filter-dialog,.library-toolbar,.privacy-page) option{background:#050505;color:#eee;}
+.safety-actions-menu{background:#111;border-color:#292929;}.privacy-card{background:#111;border-color:#292929;}

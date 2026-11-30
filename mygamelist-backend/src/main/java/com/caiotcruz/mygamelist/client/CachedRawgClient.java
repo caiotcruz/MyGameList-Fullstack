@@ -40,6 +40,17 @@ public class CachedRawgClient implements RawgClient {
    ()->delegate.recommendationCandidates(apiKey,genre,size,page,ordering));
  }
  public RawgSearchResponse searchGames(String apiKey, String query, int pageSize, int page) { return cached("searchGames",new Object[]{query, pageSize, page},RawgSearchResponse.class,300,()->delegate.searchGames(apiKey,query, pageSize, page)); }
+ public RawgParentPlatforms parentPlatforms(String key,int size) {
+  return cached("parentPlatforms",new Object[]{size},RawgParentPlatforms.class,86400,()->delegate.parentPlatforms(key,size));
+ }
+ public RawgSearchResponse searchByConsole(String key,String query,int size,int page,String genres,String metacritic,String ordering,String parentPlatforms) {
+  return cached("searchByConsole",new Object[]{query,size,page,genres,metacritic,ordering,parentPlatforms},RawgSearchResponse.class,300,
+   ()->delegate.searchByConsole(key,query,size,page,genres,metacritic,ordering,parentPlatforms));
+ }
+ public RawgSearchResponse filteredSearchGames(String key,String query,int size,int page,String genres,String metacritic,String ordering) {
+  return cached("filteredSearchGames",new Object[]{query,size,page,genres,metacritic,ordering},RawgSearchResponse.class,300,
+   ()->delegate.filteredSearchGames(key,query,size,page,genres,metacritic,ordering));
+ }
  public GameDetailsDTO getGameDetails(String apiKey, Long id) { return cached("getGameDetailsWithGenres",new Object[]{id},GameDetailsDTO.class,3600,()->delegate.getGameDetails(apiKey,id)); }
  public RawgGameListResponse getAdditions(String apiKey, Long id) { return cached("getAdditions",new Object[]{id},RawgGameListResponse.class,3600,()->delegate.getAdditions(apiKey,id)); }
  public RawgGameListResponse getGameSeries(String apiKey, Long id) { return cached("getGameSeries",new Object[]{id},RawgGameListResponse.class,3600,()->delegate.getGameSeries(apiKey,id)); }

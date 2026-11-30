@@ -1,3 +1,4 @@
+import { PlatformBadge } from '../platform-badge/platform-badge';
 import { TEXT_LIMITS } from '../../shared/text-limits';
 import { SafetyActions } from '../../components/safety-actions/safety-actions';
 import { Feedback, errorMessage } from '../../services/feedback';
@@ -11,7 +12,7 @@ import { RouterModule } from '@angular/router';
 @Component({
   selector: 'app-feed',
   standalone: true,
-  imports: [SafetyActions, CommonModule, DatePipe, FormsModule, RouterModule],
+  imports: [PlatformBadge, SafetyActions, CommonModule, DatePipe, FormsModule, RouterModule],
   templateUrl: './feed.html',
   styleUrl: './feed.css'
 })

@@ -49,6 +49,11 @@ public class UserController {
         }
 
         if (dto.theme() != null) user.setTheme(dto.theme());
+        if (dto.displayedPlatforms() != null) {
+            var selected = java.util.EnumSet.noneOf(com.caiotcruz.mygamelist.model.enums.GamePlatform.class);
+            selected.addAll(dto.displayedPlatforms());
+            user.setDisplayedPlatforms(selected);
+        }
 
         if (dto.bio() != null) {
             user.setBio(dto.bio());

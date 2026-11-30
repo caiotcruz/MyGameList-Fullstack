@@ -68,7 +68,12 @@ public class UserGameListService {
         item.setUpdatedAt(LocalDateTime.now());
         UserGameList savedItem = listRepository.save(item);
 
-        createActivities(user, game, isNew, dto, oldStatus, oldScore, oldReview);
+        if (item.isHidden()) {
+            // Retire previous public snapshots permanently, including after making the entry public again.
+            activityRepository.makePrivate(user.getId(), game.getId());
+        } else {
+            createActivities(user, game, isNew, dto, oldStatus, oldScore, oldReview, item.getPlatform());
+        }
         applyExperienceChanges(user, oldStatus, item.getStatus(), oldReview, item.getReview());
 
         return savedItem;
@@ -93,6 +98,7 @@ public class UserGameListService {
 
         applyExperienceChanges(user, item.getStatus(), null, item.getReview(), null);
 
+        activityRepository.makePrivate(user.getId(), item.getGame().getId());
         reviewVoteRepository.deleteByReview(item);
         listRepository.delete(item);
     }
@@ -140,6 +146,9 @@ public class UserGameListService {
     }
 
     private void updateFields(UserGameList item, AddGameDTO dto) {
+        if (dto.isHidden() != null) item.setHidden(dto.isHidden());
+        // Explicit presence flag allows clearing to null without losing data on favorite-only updates.
+        if (Boolean.TRUE.equals(dto.updatePlatform()) || dto.platform() != null) item.setPlatform(dto.platform());
         if (dto.isFavorite() != null) item.setFavorite(dto.isFavorite());
         if (dto.status() != null) item.setStatus(dto.status());
         if (dto.score() != null) item.setScore(dto.score());
@@ -159,32 +168,32 @@ public class UserGameListService {
     }
 
     private void createActivities(User user, Game game, boolean isNew, AddGameDTO dto, 
-                                GameStatus oldStatus, Integer oldScore, String oldReview) {
+                                GameStatus oldStatus, Integer oldScore, String oldReview, com.caiotcruz.mygamelist.model.enums.GamePlatform platform) {
         String groupId = java.util.UUID.randomUUID().toString();
         boolean isSpoiler = Boolean.TRUE.equals(dto.isSpoiler());
 
         if (isNew) {
-            createActivity(user, game, ActivityType.ADDED_TO_LIST, null, groupId, isSpoiler);
+            createActivity(user, game, ActivityType.ADDED_TO_LIST, null, groupId, isSpoiler, platform);
         } 
 
         boolean statusMudou = dto.status() != null && oldStatus != dto.status();
         if (statusMudou) {
-            createActivity(user, game, ActivityType.CHANGED_STATUS, dto.status().toString(), groupId, isSpoiler);
+            createActivity(user, game, ActivityType.CHANGED_STATUS, dto.status().toString(), groupId, isSpoiler, platform);
         }
 
         if (dto.score() != null && dto.score() > 0) {
             boolean notaMudou = !dto.score().equals(oldScore);
             if (notaMudou) {
-                createActivity(user, game, ActivityType.RATED, String.valueOf(dto.score()), groupId, isSpoiler);
+                createActivity(user, game, ActivityType.RATED, String.valueOf(dto.score()), groupId, isSpoiler, platform);
             }
         }
 
         if (dto.review() != null && !dto.review().isEmpty() && !dto.review().equals(oldReview)) {
-            createActivity(user, game, ActivityType.REVIEWED, dto.review(), groupId, isSpoiler);
+            createActivity(user, game, ActivityType.REVIEWED, dto.review(), groupId, isSpoiler, platform);
         }
     }
 
-    private void createActivity(User user, Game game, ActivityType type, String detail, String groupId, boolean spoiler) {
+    private void createActivity(User user, Game game, ActivityType type, String detail, String groupId, boolean spoiler, com.caiotcruz.mygamelist.model.enums.GamePlatform platform) {
         Activity activity = new Activity();
         activity.setUser(user);
         activity.setGame(game);
@@ -192,6 +201,7 @@ public class UserGameListService {
         activity.setDetail(detail);
         activity.setGroupId(groupId);
         activity.setSpoiler(spoiler);
+        activity.setPlatform(platform);
         activityRepository.save(activity);
     }
 }

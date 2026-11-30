@@ -744,3 +744,38 @@ input[type="number"] {
 .recommendation-track .card-visual-carousel{background:linear-gradient(135deg,var(--mgl-accent-strong),var(--mgl-accent-secondary));}
 @media(max-width:600px){.recommendation-track .carousel-card{flex-basis:210px;}.recommendation-navigation{flex-wrap:wrap;}.recommendation-navigation span{flex-basis:100%;}}
 @media(prefers-reduced-motion:reduce){.carousel-infinite-track{animation:none;}.carousel-track-viewport{overflow-x:auto;}}
+
+.catalog-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:14px;text-align:left;max-width:1000px;margin:20px auto 0;padding:18px;background:#111;border:1px solid #ffffff18;border-radius:18px;}
+.catalog-filters label{display:grid;gap:8px;font-size:.85rem;color:#c8d5dc;min-width:0;}
+.catalog-filters select,.catalog-filters button{width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid #ffffff24;border-radius:10px;background:#050505;color:#eef5f7;font:inherit;}
+.catalog-filters button{align-self:end;cursor:pointer;}.catalog-filters small{grid-column:1/-1;color:#a9bcc7;line-height:1.5;}
+@media(max-width:900px){.catalog-filters{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:480px){.catalog-filters{grid-template-columns:minmax(0,1fr);padding:14px;}.results-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.game-card-bento,.card-content{min-width:0;}.card-content{padding:12px;}.game-title{font-size:.95rem;overflow-wrap:anywhere;}.btn-add-list{font-size:.8rem;}}
+
+.search-header{flex-direction:column;align-items:center;}.catalog-filters{width:100%;}.search-box,.input-container{min-width:0;}.recommendation-navigation{flex-wrap:wrap;}.recommendation-navigation span{min-width:0;overflow-wrap:anywhere;}
+
+@media(min-width:769px) and (max-width:900px){.search-page-wrapper{padding-left:110px;}}
+
+@media(max-width:380px){.results-grid{grid-template-columns:minmax(0,1fr);}}
+
+/* Search remains a single compact bar; the native dialog supplies focus trapping and Escape. */
+.search-header{flex-direction:column;align-items:center;gap:10px;}
+.search-box{max-width:760px;}.input-container input{min-width:0;}
+.input-container:focus-within{transform:none;}
+.open-filters{display:flex;align-items:center;gap:8px;flex-shrink:0;margin:7px;padding:12px;border:1px solid rgba(var(--mgl-accent-rgb),.3);border-radius:12px;background:rgba(var(--mgl-accent-rgb),.1);color:var(--mgl-accent);font:inherit;cursor:pointer;min-height:44px;}
+.filter-count{background:var(--mgl-accent);color:#071517;border-radius:50%;min-width:20px;padding:2px;font-size:.75rem;}
+.active-filters-summary{background:none;border:0;color:#b7c6d8;padding:8px;cursor:pointer;}
+.catalog-filter-dialog{box-sizing:border-box;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 32px);margin:auto;padding:24px;background:#111;color:#eef3fa;border:1px solid #292929;border-radius:20px;overflow:auto;box-shadow:0 24px 90px #0009;}
+.catalog-filter-dialog::backdrop{background:#000c;backdrop-filter:blur(6px);}
+.filter-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:12px;}.filter-dialog-header h2{margin:0;font-size:1.3rem;}
+.filter-dialog-header button{border:0;background:none;color:#d5e0ee;font-size:1.7rem;min-width:44px;min-height:44px;cursor:pointer;}
+.catalog-filter-dialog .catalog-filters{display:grid;grid-template-columns:1fr;max-width:none;padding:20px 0;margin:0;border:0;background:none;gap:18px;}
+.catalog-filter-dialog .catalog-filters small{line-height:1.6;color:#aebbc9;}
+.filter-dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid #292929;padding-top:18px;}
+.filter-dialog-actions button{padding:11px 15px;min-height:44px;border-radius:10px;border:1px solid #292929;background:#161616;color:#e7eef8;font:inherit;cursor:pointer;}
+.filter-dialog-actions .apply-filters{background:var(--mgl-accent);border-color:var(--mgl-accent);color:#071517;font-weight:700;}
+@media(max-width:420px){.filter-button-label{display:none;}.input-container input{font-size:.92rem;padding:16px 9px;}.input-container .icon{margin-left:12px;}.catalog-filter-dialog{padding:16px;}}
+
+.input-container,.input-container:focus-within{background:#050505;}
+.catalog-filters select{border-radius:14px;padding:14px;background:#050505;}
+.catalog-filter-dialog{border-radius:24px;}.catalog-filter-dialog::backdrop{background:#000b;}

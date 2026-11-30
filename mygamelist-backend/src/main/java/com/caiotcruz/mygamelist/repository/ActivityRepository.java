@@ -27,6 +27,8 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
         WHERE (a.user_id = :userId OR a.user_id IN (
             SELECT f.followed_id FROM tb_follows f WHERE f.follower_id = :userId
         ))
+        AND a.is_private = false
+        AND EXISTS (SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false)
         AND NOT EXISTS(SELECT 1 FROM tb_user_blocks b WHERE (b.blocker_id=:userId AND b.blocked_id=a.user_id) OR (b.blocked_id=:userId AND b.blocker_id=a.user_id))
         GROUP BY COALESCE(a.group_id, 'legacy-' || CAST(a.id AS text))
         HAVING MAX(a.id) < :beforeId
@@ -42,12 +44,16 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
           AND (a.user_id = :userId OR a.user_id IN (
               SELECT f.followed_id FROM tb_follows f WHERE f.follower_id = :userId
           ))
+        AND a.is_private = false
+        AND EXISTS (SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false)
         AND NOT EXISTS(SELECT 1 FROM tb_user_blocks b WHERE (b.blocker_id=:userId AND b.blocked_id=a.user_id) OR (b.blocked_id=:userId AND b.blocker_id=a.user_id))
         ORDER BY a.id DESC
         """, nativeQuery = true)
     List<Activity> findVisibleGroupEvents(@Param("userId") Long userId, @Param("keys") List<String> keys);
 
-    List<Activity> findAllByOrderByTimestampDesc();
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    @Query("UPDATE Activity a SET a.privateEntry=true WHERE a.user.id=:userId AND a.game.id=:gameId")
+    void makePrivate(@Param("userId") Long userId, @Param("gameId") Long gameId);
 
     @Query("""
       SELECT new com.caiotcruz.mygamelist.dto.TrendingGameDTO(
@@ -61,6 +67,8 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
       FROM Activity a
       WHERE a.type IN :types
          AND a.timestamp >= :startOfMonth
+         AND a.privateEntry = false
+         AND EXISTS (SELECT e.id FROM UserGameList e WHERE e.user.id=a.user.id AND e.game.id=a.game.id AND e.hidden=false)
       GROUP BY a.game.id, a.game.rawgId, a.game.title, a.game.coverUrl
       ORDER BY COUNT(CASE WHEN a.type = 'ADDED_TO_LIST' THEN 1 END) + (COUNT(CASE WHEN a.type = 'REVIEWED' THEN 1 END) * 2) DESC
    """)

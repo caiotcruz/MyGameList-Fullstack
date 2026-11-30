@@ -50,6 +50,11 @@
           </ng-template>
         </div>
 
+        <div class="profile-platforms" *ngIf="displayedPlatforms.length" aria-label="Plataformas deste jogador">
+          <span class="profile-platforms-label">Minhas plataformas</span>
+          <app-platform-badge *ngFor="let platform of displayedPlatforms" [platform]="platform" contextLabel="Plataforma do jogador: "></app-platform-badge>
+        </div>
+
         <div class="xp-bar-wrapper" *ngIf="isMyProfile">
           <div class="xp-info-labels">
             <span class="xp-title"><span class="fa-solid fa-bolt"></span> Experiência</span>
@@ -122,16 +127,13 @@
     <section class="glass-card achievements-card" aria-labelledby="achievement-heading">
       <span class="label" id="achievement-heading"><span class="fa-solid fa-medal icon-margin" aria-hidden="true"></span> Conquistas</span>
       <ul class="achievement-list" *ngIf="achievements.length; else noAchievements">
-        <li class="achievement-item" *ngFor="let achievement of visibleAchievements" [attr.data-tier]="achievement.tier" tabindex="0" [attr.title]="achievement.description" [attr.aria-label]="achievement.title + (achievement.description ? ': ' + achievement.description : '')">
-          <span class="achievement-symbol" aria-hidden="true"><span class="fa-solid" [ngClass]="achievement.icon"></span></span>
-          <span>{{achievement.title}}</span>
-        </li>
+        <li class="achievement-item" *ngFor="let achievement of visibleAchievements"><app-achievement-hint [title]="achievement.title" [description]="achievement.description || 'Conquista desbloqueada.'" [icon]="achievement.icon" [tier]="achievement.tier"></app-achievement-hint></li>
       </ul>
       <ng-template #noAchievements><p class="achievement-empty">Sua jornada ainda guarda surpresas.</p></ng-template>
       <button type="button" class="achievement-more" *ngIf="achievements.length > achievementPreviewLimit" (click)="achievementsDialog.showModal()">Exibir mais <span aria-hidden="true">↗</span></button>
       <dialog #achievementsDialog class="safety-dialog" aria-labelledby="all-achievements-heading">
         <h2 id="all-achievements-heading">Conquistas reveladas</h2>
-        <ul class="achievement-list"><li class="achievement-item" *ngFor="let achievement of achievements" [attr.data-tier]="achievement.tier" tabindex="0" [attr.title]="achievement.description" [attr.aria-label]="achievement.title + (achievement.description ? ': ' + achievement.description : '')"><span class="achievement-symbol" aria-hidden="true"><span class="fa-solid" [ngClass]="achievement.icon"></span></span><span>{{achievement.title}}</span></li></ul>
+        <ul class="achievement-list"><li class="achievement-item" *ngFor="let achievement of achievements"><app-achievement-hint [title]="achievement.title" [description]="achievement.description || 'Conquista desbloqueada.'" [icon]="achievement.icon" [tier]="achievement.tier"></app-achievement-hint></li></ul>
         <button type="button" class="achievement-more" (click)="achievementsDialog.close()">Fechar</button>
       </dialog>
     </section>
@@ -270,6 +272,16 @@
         <textarea [(ngModel)]="editData.bio" [attr.maxlength]="limits.BIO" rows="4" placeholder="Conte sua história..."></textarea>
         <small class="text-counter">{{editData.bio.length}} / {{limits.BIO}} caracteres</small>
       </div>
+      <fieldset class="profile-platform-picker">
+        <legend>Exibir minhas plataformas</legend>
+        <p>Marque as plataformas que você tem e quer mostrar no perfil. Desmarque todas para não exibir nenhuma.</p>
+        <div class="platform-choice-grid">
+          <label *ngFor="let option of platformChoices" [class.selected]="editData.displayedPlatforms.includes(option.id)">
+            <input type="checkbox" [ngModel]="editData.displayedPlatforms.includes(option.id)" (ngModelChange)="toggleDisplayedPlatform(option.id,$event)">
+            <i [class]="option.icon" aria-hidden="true"></i><span>{{option.label}}</span>
+          </label>
+        </div>
+      </fieldset>
       <fieldset class="theme-picker">
         <legend>Cor da sua interface</legend>
         <p>Aplicada à sua área logada. Páginas públicas mantêm o verde-água padrão.</p>

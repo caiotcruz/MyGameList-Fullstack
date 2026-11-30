@@ -57,6 +57,7 @@ public class SocialService {
 
         locks.lock(currentUser.getId(), activity.getUser().getId());
         safety.requireVisible(currentUser.getId(), activity.getUser().getId());
+        safety.requirePublicActivity(activity.getId());
         boolean isSelfActivity = activity.getUser().getId().equals(currentUser.getId());
 
         Optional<ActivityLike> existingLike = likeRepository.findByUserAndActivity(currentUser, activity);
@@ -87,6 +88,7 @@ public class SocialService {
 
         locks.lock(currentUser.getId(), activity.getUser().getId());
         safety.requireVisible(currentUser.getId(), activity.getUser().getId());
+        safety.requirePublicActivity(activity.getId());
         boolean isSelfActivity = activity.getUser().getId().equals(currentUser.getId());
 
         Comment comment = new Comment(dto.text(), currentUser, activity);

@@ -24,13 +24,14 @@ public class NotificationService {
             return;
         }
 
+        if (activity != null && !safety.isPublicActivity(activity.getId())) return;
         Notification notification = new Notification(recipient, actor, type, activity);
         notificationRepository.save(notification);
     }
 
     public List<Notification> getUserNotifications(User user) {
         var hidden=safety.hiddenIds(user.getId());
-        return notificationRepository.findByUserOrderByCreatedAtDesc(user).stream().filter(n -> n.getActor()==null || !hidden.contains(n.getActor().getId())).toList();
+        return notificationRepository.findVisibleByUser(user).stream().filter(n -> n.getActor()==null || !hidden.contains(n.getActor().getId())).toList();
     }
 
     public long countUnread(User user) {

@@ -25,6 +25,14 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de seguranca.' }
         docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -v ON_ERROR_STOP=1 -f /tmp/005_security.sql
         if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de seguranca.' }
+        docker compose --env-file .env cp scripts/007_game_privacy_platform.sql postgres:/tmp/007_game_privacy_platform.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de privacidade e plataformas.' }
+        docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -v ON_ERROR_STOP=1 -f /tmp/007_game_privacy_platform.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de privacidade e plataformas.' }
+        docker compose --env-file .env cp scripts/008_profile_platforms.sql postgres:/tmp/008_profile_platforms.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de plataformas do perfil.' }
+        docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -v ON_ERROR_STOP=1 -f /tmp/008_profile_platforms.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de plataformas do perfil.' }
     }
     & ./mvnw.cmd spring-boot:run
 } finally { Pop-Location }

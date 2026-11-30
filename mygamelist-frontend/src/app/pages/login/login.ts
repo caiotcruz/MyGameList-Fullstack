@@ -48,7 +48,7 @@ export class Login {
       },
       error: (err) => {
         this.isLoading = false;
-        console.error('Erro no login:', err);
+        // Authentication failures are presented in the form, without logging credentials.
 
         if (err.error && err.error.message) {
           this.errorMessage = err.error.message;

@@ -29,6 +29,23 @@ public interface RawgClient {
         @RequestParam("page") int page
     );
 
+    @GetMapping("/games")
+    RawgSearchResponse filteredSearchGames(
+        @RequestParam("key") String apiKey, @RequestParam("search") String query,
+        @RequestParam("page_size") int pageSize, @RequestParam("page") int page,
+        @RequestParam("genres") String genres, @RequestParam("metacritic") String metacritic,
+        @RequestParam("ordering") String ordering);
+
+    @GetMapping("/platforms/lists/parents")
+    com.caiotcruz.mygamelist.dto.RawgParentPlatforms parentPlatforms(@RequestParam("key") String key, @RequestParam("page_size") int pageSize);
+
+    @GetMapping("/games")
+    RawgSearchResponse searchByConsole(
+        @RequestParam("key") String key, @RequestParam("search") String query,
+        @RequestParam("page_size") int size, @RequestParam("page") int page,
+        @RequestParam("genres") String genres, @RequestParam("metacritic") String metacritic,
+        @RequestParam("ordering") String ordering, @RequestParam("parent_platforms") String parentPlatforms);
+
     @GetMapping("/games/{id}")
     GameDetailsDTO getGameDetails(
         @RequestParam("key") String apiKey,

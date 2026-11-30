@@ -379,3 +379,5 @@ footer {
   }
 }
 .brand-mark{width:32px;height:32px;vertical-align:middle;margin-right:9px;border-radius:9px}
+
+.hero-inner>*,.feature-card{min-width:0;}.hero-left h1{overflow-wrap:anywhere;}@media(max-width:480px){.header-inner{padding:12px;gap:8px;}.grid-container{grid-template-columns:minmax(0,1fr);}.hero-right{max-width:100%;}.mini-profile-vessel{max-width:100%;}}

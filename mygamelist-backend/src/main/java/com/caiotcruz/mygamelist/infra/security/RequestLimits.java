@@ -8,7 +8,7 @@ public final class RequestLimits {
     public static boolean write(String method){return method.equals("POST")||method.equals("PUT")||method.equals("PATCH")||method.equals("DELETE");}
     public static String email(String value){return value==null?null:value.trim().toLowerCase(Locale.ROOT);}
     public static boolean validPassword(String value,boolean creation){
-        return value!=null && value.length()>=(creation?12:1) && value.getBytes(StandardCharsets.UTF_8).length<=72;
+        return value!=null && value.length()>=(creation?6:1) && value.getBytes(StandardCharsets.UTF_8).length<=72;
     }
     public static void boundedQuery(String query,int max){
         if(query==null || query.isBlank() || query.length()>max)throw new IllegalArgumentException("Invalid query");

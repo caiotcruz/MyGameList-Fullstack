@@ -521,3 +521,5 @@
     font-size: 0.7rem;
   }
 }
+
+.main-content,.user-meta,.xp-hero-card,.hub-card,.empty-texts{min-width:0;}.username-title,.game-title-now{overflow-wrap:anywhere;}@media(max-width:480px){.xp-labels{flex-wrap:wrap;gap:4px;}.action-hub-grid{grid-template-columns:minmax(0,1fr);}.empty-playing-card{flex-wrap:wrap;}}

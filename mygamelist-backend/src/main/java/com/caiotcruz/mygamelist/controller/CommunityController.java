@@ -68,7 +68,7 @@ public class CommunityController {
     @GetMapping("/users/{userId}/list")
     public List<UserGameDTO> getUserList(@PathVariable Long userId) {
         safety.requireProfile(userId);
-        return listRepository.findByUserId(userId).stream().map(UserGameDTO::from).toList(); 
+        return (safety.me().getId().equals(userId) ? listRepository.findByUserId(userId) : listRepository.findByUserIdAndHiddenFalse(userId)).stream().map(UserGameDTO::from).toList(); 
     }
 
     public record UnlockedAchievementDTO(String title, String icon, String tier, String description) {}
@@ -79,7 +79,7 @@ public class CommunityController {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
                         org.springframework.http.HttpStatus.NOT_FOUND, "Usuário não encontrado"));
-        return achievementService.forUser(user).stream().filter(AchievementDTO::unlocked)
+        return achievementService.forUser(user, safety.me().getId().equals(userId)).stream().filter(AchievementDTO::unlocked)
                 .map(a -> new UnlockedAchievementDTO(a.title(), a.icon(), a.tier(), a.description())).toList();
     }
 

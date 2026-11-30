@@ -25,4 +25,11 @@ describe('library selection',()=>{
   expect(selectLibrary([games[1],entry],{...options,sort:'playtime',direction:'desc'}).map(e=>e.id)).toEqual([1,2]);
   expect(entry.score).toBeNull();
  });
+ it('combines platform with name/status and distinguishes unspecified',()=>{
+  const entries:LibraryEntry[]=[{...games[0],platform:'NINTENDO'},{...games[1],platform:'STEAM'},games[2]];
+  expect(selectLibrary(entries,{...options,platform:'NINTENDO',query:'poke',status:'DROPPED'}).map(g=>g.id)).toEqual([1]);
+  expect(selectLibrary(entries,{...options,platform:'UNSPECIFIED'}).map(g=>g.id)).toEqual([3]);
+  expect(selectLibrary(entries,{...options,platform:'XBOX'})).toEqual([]);
+ });
+
 });

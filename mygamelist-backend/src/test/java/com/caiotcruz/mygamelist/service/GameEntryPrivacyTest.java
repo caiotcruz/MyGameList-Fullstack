@@ -1,0 +1,59 @@
+package com.caiotcruz.mygamelist.service;
+
+import com.caiotcruz.mygamelist.dto.AddGameDTO;
+import com.caiotcruz.mygamelist.model.*;
+import com.caiotcruz.mygamelist.model.enums.*;
+import com.caiotcruz.mygamelist.repository.*;
+import org.junit.jupiter.api.*;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import java.util.Optional;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class GameEntryPrivacyTest {
+    final UserGameListRepository lists=mock(UserGameListRepository.class);
+    final GameService games=mock(GameService.class);
+    final UserRepository users=mock(UserRepository.class);
+    final ActivityRepository activities=mock(ActivityRepository.class);
+    final LevelService levels=mock(LevelService.class);
+    final UserGameListService service=new UserGameListService(lists,games,users,activities,levels,mock(ReviewVoteRepository.class),mock(UserLocks.class));
+    User user; Game game; UserGameList entry;
+    @BeforeEach void setup(){
+        user=new User();user.setId(1L);user.setEmail("owner@example.test");
+        game=new Game();game.setId(2L);game.setRawgId(22L);
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user,null,user.getAuthorities()));
+        when(users.findByEmail(user.getEmail())).thenReturn(user);when(games.getGameContent(22L)).thenReturn(game);
+        entry=new UserGameList();entry.setId(3L);entry.setUser(user);entry.setGame(game);entry.setStatus(GameStatus.COMPLETED);entry.setReview("Personal journal");entry.setPlatform(GamePlatform.STEAM);
+        when(lists.findByUserAndGame(user,game)).thenReturn(Optional.of(entry));when(lists.save(any())).thenAnswer(call->call.getArgument(0));
+    }
+    @AfterEach void clear(){SecurityContextHolder.clearContext();}
+    @Test void hidingRetiresSnapshotsWithoutChangingExperience(){
+        service.addGameToList(new AddGameDTO(22L,null,null,null,null,null,true,null,false));
+        assertTrue(entry.isHidden());assertEquals(GamePlatform.STEAM,entry.getPlatform());assertEquals("Personal journal",entry.getReview());
+        verify(activities).makePrivate(1L,2L);verify(activities,never()).save(any());verifyNoInteractions(levels);
+    }
+    @Test void favoriteOnlyPreservesHiddenPlatformAndReview(){
+        entry.setHidden(true);
+        service.addGameToList(new AddGameDTO(22L,null,null,null,true,null));
+        assertTrue(entry.isHidden());assertTrue(entry.isFavorite());assertEquals(GamePlatform.STEAM,entry.getPlatform());assertEquals("Personal journal",entry.getReview());verifyNoInteractions(levels);
+    }
+    @Test void explicitNullClearsPlatform(){
+        service.addGameToList(new AddGameDTO(22L,null,null,null,null,null,null,null,true));
+        assertNull(entry.getPlatform());verify(activities,never()).save(any());
+    }
+    @Test void privateNewGameDoesNotPublishReviewOrActivity(){
+        when(lists.findByUserAndGame(user,game)).thenReturn(Optional.empty());
+        var saved=service.addGameToList(new AddGameDTO(22L,GameStatus.COMPLETED,9,"Private",false,false,true,GamePlatform.NINTENDO,true));
+        assertTrue(saved.isHidden());assertEquals(GamePlatform.NINTENDO,saved.getPlatform());verify(activities,never()).save(any());
+    }
+    @Test void publicEventsCarrySelectedPlatform(){
+        service.addGameToList(new AddGameDTO(22L,GameStatus.PLAYING,null,null,null,null,false,GamePlatform.XBOX,true));
+        verify(activities).save(argThat(a->a.getPlatform()==GamePlatform.XBOX && !a.isPrivateEntry()));
+    }
+    @Test void makingPublicDoesNotRepublishPastReview(){
+        entry.setHidden(true);
+        service.addGameToList(new AddGameDTO(22L,GameStatus.COMPLETED,null,"Personal journal",null,null,false,null,false));
+        assertFalse(entry.isHidden());verifyNoInteractions(activities);verifyNoInteractions(levels);
+    }
+}

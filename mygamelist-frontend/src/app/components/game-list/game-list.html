@@ -6,13 +6,17 @@
     <label>Status<select [(ngModel)]="statusFilter" (ngModelChange)="updateView()">
       <option value="">Todos</option><option value="PLAYING">Jogando</option><option value="PLAN_TO_PLAY">Planejo jogar</option><option value="COMPLETED">Zerado</option><option value="PLATINUM">Platinado</option><option value="DROPPED">Desisti</option>
     </select></label>
+    <label>Plataforma registrada<select [(ngModel)]="platformFilter" (ngModelChange)="updateView()">
+      <option value="">Todas as plataformas</option><option value="UNSPECIFIED">Não informada</option>
+      <option *ngFor="let platform of platforms" [value]="platform.id">{{platform.label}}</option>
+    </select></label>
     <label>Ordenação<select [ngModel]="sortColumn || 'default'" (ngModelChange)="changeSort($event)">
       <option value="default">Favorito e atualizações recentes</option><option value="title">Nome</option><option value="score">Nota</option><option value="status">Status</option><option value="updatedAt">Última atualização</option>
       <option *ngIf="hasExternalPlaytime" value="playtime">Tempo de jogo</option>
     </select></label>
     <button type="button" *ngIf="sortColumn" (click)="sortDirection=sortDirection==='asc'?'desc':'asc';updateView()" aria-label="Inverter ordem">{{sortDirection==='asc'?'Crescente ↑':'Decrescente ↓'}}</button>
     <label class="library-check"><input type="checkbox" [(ngModel)]="favoritesOnly" (ngModelChange)="updateView()">Só favorito</label>
-    <button type="button" *ngIf="query || statusFilter || favoritesOnly" (click)="clearFilters()">Limpar filtros</button>
+    <button type="button" *ngIf="query || statusFilter || platformFilter || favoritesOnly" (click)="clearFilters()">Limpar filtros</button>
     <span class="library-count" aria-live="polite">{{filteredGames.length}} de {{games.length}} jogos</span>
   </section>
   <div class="list-header-pro" *ngIf="games.length > 0">
@@ -50,6 +54,8 @@
         <div class="game-info-vessel">
           <h4>{{ item.game.title }}</h4>
           <div class="game-meta-pills">
+            <app-platform-badge [platform]="item.platform"></app-platform-badge>
+            <span class="status-pill" *ngIf="isOwner && item.hidden"><span class="fa-solid fa-lock" aria-hidden="true"></span> Só você</span>
             <span class="status-pill" [style.border-color]="getStatusColor(item.status)">{{ item.status }}</span>
             <span class="score-pill" *ngIf="(item.score || 0) > 0">
               <span class="fa-solid fa-star text-warning"></span> {{ item.score }}
@@ -168,6 +174,8 @@
         </label>
       </div>
 
+      <app-game-entry-options [(hidden)]="editingGame.isHidden" [(platform)]="editingGame.platform"
+        (hiddenChange)="preserveDraft()" (platformChange)="editingGame.updatePlatform=true; preserveDraft()"></app-game-entry-options>
       <p class="draft-note">{{draftRestored?'Rascunho recuperado nesta aba.':'Seu rascunho é preservado nesta aba por até 24 horas.'}}</p>
       <p class="form-error" role="alert" *ngIf="saveError">{{saveError}}</p>
       <button type="button" class="safety-link" [disabled]="isSaving" (click)="discardDraft()">Descartar rascunho</button>

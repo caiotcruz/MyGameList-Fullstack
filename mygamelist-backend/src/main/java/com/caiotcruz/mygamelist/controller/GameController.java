@@ -33,10 +33,14 @@ public class GameController {
 
     @GetMapping("/search")
     public List<GameResultDTO> search(
-            @RequestParam String query,
-            @RequestParam(defaultValue = "1") Integer page
+            @RequestParam(defaultValue = "") String query,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(required = false) String genre,
+            @RequestParam(required = false) Integer minMetacritic,
+            @RequestParam(required = false) String ordering,
+            @RequestParam(required = false) String console
     ) {
-        return gameService.searchGames(query, page);
+        return gameService.searchGames(query, page, genre, minMetacritic, ordering, console);
     }
 
     @GetMapping("/{id}")

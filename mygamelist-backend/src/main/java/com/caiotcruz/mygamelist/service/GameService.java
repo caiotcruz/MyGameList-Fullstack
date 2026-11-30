@@ -72,10 +72,34 @@ public class GameService {
     }
 
     public List<GameResultDTO> searchGames(String query, Integer page) {
-        com.caiotcruz.mygamelist.infra.security.RequestLimits.boundedQuery(query,200);
+        return searchGames(query,page,null,null,null);
+    }
+
+    public List<GameResultDTO> searchGames(String query, Integer page, String genre, Integer minMetacritic, String ordering) {
+        return searchGames(query,page,genre,minMetacritic,ordering,null);
+    }
+    public List<GameResultDTO> searchGames(String query,Integer page,String genre,Integer minMetacritic,String ordering,String console) {
+        var filters = new com.caiotcruz.mygamelist.dto.GameSearchFilters(genre,minMetacritic,ordering,console);
+        String term = query == null ? "" : query.trim();
+        if (term.length()>200) throw new IllegalArgumentException("Busca deve ter no máximo 200 caracteres.");
         int pageNumber=page==null?1:page;
         if(pageNumber<1 || pageNumber>100)throw new IllegalArgumentException("Invalid page");
-        return rawgClient.searchGames(apiKey, query, 16, pageNumber).results();
+        if (!filters.console().isEmpty()) {
+            // Resolve current upstream IDs from metadata instead of hard-coding console IDs.
+            var parents=rawgClient.parentPlatforms(apiKey,100);
+            var matches=parents==null || parents.results()==null ? java.util.List.<com.caiotcruz.mygamelist.dto.RawgParentPlatforms.Parent>of() : parents.results().stream()
+                .filter(p->filters.parentSlugs().contains(p.slug()) && p.id()!=null && p.id()>0).toList();
+            if(matches.stream().map(com.caiotcruz.mygamelist.dto.RawgParentPlatforms.Parent::slug).distinct().count()!=filters.parentSlugs().size())
+                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,"Não foi possível carregar o filtro de consoles. Tente novamente.");
+            String ids=matches.stream().map(p->p.id()).distinct().sorted().map(String::valueOf).collect(java.util.stream.Collectors.joining(","));
+            return rawgClient.searchByConsole(apiKey,term.isEmpty()?null:term,16,pageNumber,
+                filters.genre().isEmpty()?null:filters.genre(),filters.metacriticRange(),filters.ordering().isEmpty()?null:filters.ordering(),ids).results();
+        }
+        if(filters.genre().isEmpty() && minMetacritic==null && filters.ordering().isEmpty() && !term.isEmpty())
+            return rawgClient.searchGames(apiKey,term,16,pageNumber).results();
+        return rawgClient.filteredSearchGames(apiKey,term.isEmpty()?null:term,16,pageNumber,
+            filters.genre().isEmpty()?null:filters.genre(),filters.metacriticRange(),
+            filters.ordering().isEmpty()?null:filters.ordering()).results();
     }
 
     public Game getGameContent(Long rawgId) {
@@ -104,6 +128,7 @@ public class GameService {
 
         locks.lock(userId, review.getUser().getId());
         safety.requireVisible(userId, review.getUser().getId());
+        safety.requirePublicReview(reviewId);
         var user = userRepository.findById(userId)
                 .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Usuário não encontrado"));
 
@@ -158,6 +183,10 @@ public class GameService {
                 myEntry.favorite(),
                 myEntry.review(),
                 myEntry.spoiler(),
+                myEntry.hidden(),
+                myEntry.platform(),
+                userGameListRepository.countPublicPlatforms(internalId).stream()
+                    .map(row -> new com.caiotcruz.mygamelist.dto.GamePlatformCountDTO(row.getPlatform(),row.getUsers())).toList(),
                 reviews
         );
     }
@@ -277,12 +306,12 @@ public class GameService {
 
     private UserGameEntry loadMyEntry(Long internalId, Long currentUserId) {
         if (currentUserId == null) {
-            return new UserGameEntry(null, 0, false, null, false);
+            return new UserGameEntry(null, 0, false, null, false, false, null);
         }
 
         return userGameListRepository.findByUserIdAndGameId(currentUserId, internalId)
-                .map(entry -> new UserGameEntry(entry.getStatus() == null ? null : entry.getStatus().name(), entry.getScore(), entry.isFavorite(), entry.getReview(), entry.isSpoiler()))
-                .orElseGet(() -> new UserGameEntry(null, 0, false, null, false));
+                .map(entry -> new UserGameEntry(entry.getStatus() == null ? null : entry.getStatus().name(), entry.getScore(), entry.isFavorite(), entry.getReview(), entry.isSpoiler(), entry.isHidden(), entry.getPlatform()))
+                .orElseGet(() -> new UserGameEntry(null, 0, false, null, false, false, null));
     }
 
     private List<GameReviewDTO> loadReviews(Long internalId, Long currentUserId) {
@@ -359,6 +388,8 @@ public class GameService {
         Integer score,
         boolean favorite,
         String review,
-        boolean spoiler
+        boolean spoiler,
+        boolean hidden,
+        com.caiotcruz.mygamelist.model.enums.GamePlatform platform
     ) {}
 }

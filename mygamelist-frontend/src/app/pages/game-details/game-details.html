@@ -36,6 +36,8 @@
               </span>
             </div>
             <div class="status-texts">
+              <app-platform-badge [platform]="data.myPlatform"></app-platform-badge>
+              <span class="status-subtext" *ngIf="data.myHidden"><span class="fa-solid fa-lock" aria-hidden="true"></span> Só você</span>
               <span class="status-label">{{ data.userStatus ? getStatusLabel(data.userStatus) : 'Adicionar à Lista' }}</span>
               <span class="status-subtext" *ngIf="data.userScore > 0">Sua nota: <strong>{{ data.userScore }}/10</strong></span>
               <span class="status-subtext" *ngIf="!data.userStatus">Toque para configurar</span>
@@ -112,6 +114,19 @@
       <span class="stat-desc">Desistiram</span>
     </div>
   </div>
+
+  <section class="glass-card platform-community" aria-labelledby="platform-community-title">
+    <h2 id="platform-community-title">A comunidade por plataforma</h2>
+    <p>Plataformas informadas nas listas públicas, incluindo quem planeja jogar.</p>
+    <ul class="platform-counts" *ngIf="data.platformCounts?.length; else noPlatformCounts">
+      <li *ngFor="let count of data.platformCounts">
+        <app-platform-badge [platform]="count.platform" contextLabel="Plataforma: "></app-platform-badge>
+        <span><strong>{{count.users}}</strong> {{count.users === 1 ? 'usuário' : 'usuários'}}</span>
+      </li>
+    </ul>
+    <ng-template #noPlatformCounts><p class="platform-empty">Ainda não há plataformas informadas publicamente para este jogo.</p></ng-template>
+    <small>Jogos ocultos e registros sem plataforma não entram nesta contagem.</small>
+  </section>
 
   <div class="chart-section-container" *ngIf="data.communityScore > 0">
     <div class="glass-card distribution-chart">
@@ -323,7 +338,8 @@
       </label>
     </div>
 
-    <p class="draft-note">{{draftRestored?'Rascunho recuperado nesta aba.':'Seu rascunho é preservado nesta aba por até 24 horas.'}}</p>
+    <app-game-entry-options [(hidden)]="editingGame.isHidden" [(platform)]="editingGame.platform" (hiddenChange)="preserveDraft()" (platformChange)="editingGame.updatePlatform=true; preserveDraft()"></app-game-entry-options>
+      <p class="draft-note">{{draftRestored?'Rascunho recuperado nesta aba.':'Seu rascunho é preservado nesta aba por até 24 horas.'}}</p>
       <p class="form-error" role="alert" *ngIf="saveError">{{saveError}}</p>
       <button type="button" class="safety-link" [disabled]="isSaving" (click)="discardDraft()">Descartar rascunho</button>
       <div class="modal-footer-btns">

@@ -23,6 +23,9 @@ public record GameHubDTO(
     boolean isFavorite,
     String myReview,
     boolean myReviewSpoiler,
+    boolean myHidden,
+    com.caiotcruz.mygamelist.model.enums.GamePlatform myPlatform,
 
+    List<GamePlatformCountDTO> platformCounts,
     List<GameReviewDTO> latestReviews
 ) {}
