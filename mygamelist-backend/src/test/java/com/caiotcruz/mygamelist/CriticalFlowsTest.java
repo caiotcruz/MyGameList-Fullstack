@@ -34,12 +34,17 @@ import static org.junit.jupiter.api.Assertions.*;
 class CriticalFlowsTest {
  @org.springframework.test.context.bean.override.mockito.MockitoBean
  com.caiotcruz.mygamelist.infra.security.RateLimits isolatedRateLimits;
+ @org.springframework.test.context.bean.override.mockito.MockitoBean
+ com.caiotcruz.mygamelist.client.RawgClient platformCatalog;
  @Autowired UserRepository users; @Autowired GameRepository games;
  @Autowired UserGameListRepository lists; @Autowired NotificationRepository notifications;
  @Autowired JdbcTemplate db; @Autowired TokenService tokens; @Autowired JsonMapper json; @Autowired Environment env;
  private final HttpClient http=HttpClient.newHttpClient();
  private User alice,bob,charlie; private Game game1,game2;
- @BeforeEach void fixtures(){alice=user();bob=user();charlie=user();game1=game();game2=game();}
+ @BeforeEach void fixtures(){
+  org.mockito.Mockito.when(platformCatalog.getGameDetails(org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyLong()))
+   .thenAnswer(call->new com.caiotcruz.mygamelist.dto.GameDetailsDTO(call.getArgument(1),"Fixture",null,null,null,null));
+alice=user();bob=user();charlie=user();game1=game();game2=game();}
  User user(){String uid=UUID.randomUUID().toString();User u=new User();u.setName("u"+uid);u.setEmail(uid+"@example.test");u.setPassword("unused-password");u.setEnabled(true);return users.saveAndFlush(u);}
  Game game(){Game g=new Game();g.setRawgId(Math.abs(UUID.randomUUID().getMostSignificantBits()));g.setTitle("Integration fixture");return games.saveAndFlush(g);}
  record Result(int status,String body){}

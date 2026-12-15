@@ -35,6 +35,7 @@ describe('GameList', () => {
     component.salvarAlteracoes();
     const http=TestBed.inject(HttpTestingController);
     http.expectOne(r=>r.method==='POST').flush({message:'Serviço indisponível'}, {status:503,statusText:'Unavailable'});
+    http.expectOne(r=>r.url.endsWith('/platform-options')).flush({known:false,platforms:[]});
     expect(component.isModalOpen).toBe(true);
     expect(component.isSaving).toBe(false);
     expect(component.saveError).toBeTruthy();

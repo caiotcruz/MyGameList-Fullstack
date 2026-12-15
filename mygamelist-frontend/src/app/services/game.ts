@@ -119,6 +119,10 @@ export class GameService {
     return this.http.get<any[]>(`${this.apiUrl}/games/search`, {params});
   }
 
+  getPlatformOptions(rawgId:number) {
+    return this.http.get<{known:boolean;platforms:import('../shared/game-platforms').GamePlatform[]}>(
+      `${this.apiUrl}/games/${rawgId}/platform-options`,this.getHeaders());
+  }
   getGameHub(rawgId: string) {
     return this.http.get<GameHubData>(`${this.apiUrl}/games/${rawgId}/hub`, this.getHeaders());
   }

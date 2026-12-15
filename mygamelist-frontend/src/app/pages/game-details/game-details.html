@@ -116,27 +116,7 @@
   </div>
 
   <div class="chart-section-container">
-    <section
-      class="glass-card platform-community"
-      aria-labelledby="platform-community-title"
-    >
-      <section class="glass-card platform-community" aria-labelledby="platform-community-title">
-        <h2 id="platform-community-title" class="label">
-          <span
-            class="fa-solid fa-gamepad icon-margin"
-            aria-hidden="true"
-          ></span>
-          Comunidade por plataforma
-        </h2>
-        <ul class="platform-counts" *ngIf="data.platformCounts?.length; else noPlatformCounts">
-          <li *ngFor="let count of data.platformCounts">
-            <app-platform-badge [platform]="count.platform" contextLabel="Plataforma: "></app-platform-badge>
-            <span><strong>{{count.users}}</strong> {{count.users === 1 ? 'usuário' : 'usuários'}}</span>
-          </li>
-        </ul>
-        <ng-template #noPlatformCounts><p class="platform-empty">Ainda não há plataformas informadas publicamente para este jogo.</p></ng-template>
-        </section>
-        </section>
+    <app-platform-community [counts]="data.platformCounts || []"></app-platform-community>
   </div>
 
   <div class="chart-section-container" *ngIf="data.communityScore > 0">
@@ -349,7 +329,7 @@
       </label>
     </div>
 
-    <app-game-entry-options [(hidden)]="editingGame.isHidden" [(platform)]="editingGame.platform" (hiddenChange)="preserveDraft()" (platformChange)="editingGame.updatePlatform=true; preserveDraft()"></app-game-entry-options>
+    <app-game-entry-options [rawgId]="editingGame.rawgId" [(hidden)]="editingGame.isHidden" [(platform)]="editingGame.platform" (hiddenChange)="preserveDraft()" (platformChange)="editingGame.updatePlatform=true; preserveDraft()"></app-game-entry-options>
       <p class="draft-note">{{draftRestored?'Rascunho recuperado nesta aba.':'Seu rascunho é preservado nesta aba por até 24 horas.'}}</p>
       <p class="form-error" role="alert" *ngIf="saveError">{{saveError}}</p>
       <button type="button" class="safety-link" [disabled]="isSaving" (click)="discardDraft()">Descartar rascunho</button>

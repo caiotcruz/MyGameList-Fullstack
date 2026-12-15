@@ -1,3 +1,4 @@
+import { PlatformCommunity } from '../../components/platform-community/platform-community';
 import { GameEntryOptions } from '../../components/game-entry-options/game-entry-options';
 import { PlatformBadge } from '../../components/platform-badge/platform-badge';
 import { TEXT_LIMITS, reviewLimitError } from '../../shared/text-limits';
@@ -23,7 +24,7 @@ interface ChartBar {
 @Component({
   selector: 'app-game-details',
   standalone: true,
-  imports: [GameEntryOptions, PlatformBadge, SafetyActions, CommonModule, RouterModule, FormsModule],
+  imports: [PlatformCommunity, GameEntryOptions, PlatformBadge, SafetyActions, CommonModule, RouterModule, FormsModule],
   templateUrl: './game-details.html',
   styleUrl: './game-details.css'
 })

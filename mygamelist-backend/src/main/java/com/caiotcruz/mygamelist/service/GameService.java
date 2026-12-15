@@ -102,6 +102,24 @@ public class GameService {
             filters.ordering().isEmpty()?null:filters.ordering()).results();
     }
 
+    public com.caiotcruz.mygamelist.dto.GamePlatformOptionsDTO getPlatformOptions(Long rawgId) {
+        if(rawgId==null || rawgId<=0)throw new IllegalArgumentException("Jogo inválido.");
+        GameDetailsDTO details;
+        try {
+            details=rawgClient.getGameDetails(apiKey,rawgId);
+            if(details==null)throw new IllegalStateException("Empty catalog response");
+        } catch(Exception error) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                "Não foi possível consultar as plataformas. Tente novamente.");
+        }
+        return GamePlatformAvailability.from(details);
+    }
+    public void validatePlatform(Long rawgId,com.caiotcruz.mygamelist.model.enums.GamePlatform platform) {
+        if(platform!=null && !getPlatformOptions(rawgId).platforms().contains(platform))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,
+                "Esta plataforma não está disponível para este jogo no catálogo.");
+    }
+
     public Game getGameContent(Long rawgId) {
         return gameRepository.findByRawgId(rawgId)
                 .orElseGet(() -> {

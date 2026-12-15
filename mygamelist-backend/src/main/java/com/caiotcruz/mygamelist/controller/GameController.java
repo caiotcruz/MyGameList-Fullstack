@@ -43,6 +43,11 @@ public class GameController {
         return gameService.searchGames(query, page, genre, minMetacritic, ordering, console);
     }
 
+    @GetMapping("/{id}/platform-options")
+    public ResponseEntity<com.caiotcruz.mygamelist.dto.GamePlatformOptionsDTO> platformOptions(@PathVariable Long id) {
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(gameService.getPlatformOptions(id));
+    }
+
     @GetMapping("/{id}")
     public ActivityGameDTO getGameDetails(@PathVariable Long id) {
         return ActivityGameDTO.from(gameService.getGameContent(id));

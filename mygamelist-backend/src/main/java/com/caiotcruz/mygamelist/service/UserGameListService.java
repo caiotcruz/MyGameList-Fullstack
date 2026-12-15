@@ -63,6 +63,9 @@ public class UserGameListService {
             item.setStatus(GameStatus.PLAN_TO_PLAY);
         }
 
+        // Preserve unchanged legacy records if upstream metadata changes.
+        if(dto.platform()!=null && (isNew || dto.platform()!=item.getPlatform()))
+            gameService.validatePlatform(dto.rawgId(),dto.platform());
         handleFavoriteConstraint(user, item, dto.isFavorite());
         updateFields(item, dto);
 

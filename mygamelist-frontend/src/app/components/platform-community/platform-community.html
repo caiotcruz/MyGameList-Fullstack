@@ -1,0 +1,22 @@
+    <section class="glass-card platform-community" aria-labelledby="platform-community-title">
+      <header class="platform-heading">
+        <div>
+          <span class="platform-eyebrow">Onde a comunidade joga</span>
+          <h2 id="platform-community-title">Comunidade por plataforma</h2>
+        </div>
+        <span class="platform-total" *ngIf="total"><strong>{{total}}</strong> {{total === 1 ? 'registro público' : 'registros públicos'}}</span>
+      </header>
+      <ul class="platform-counts" *ngIf="rows.length; else noPlatformCounts">
+        <li *ngFor="let row of rows; trackBy:trackPlatform">
+          <div class="platform-row-top">
+            <span class="platform-identity"><i [class]="row.icon" aria-hidden="true"></i>{{row.label}}</span>
+            <strong>{{row.users}}<span class="platform-user-label"> {{row.users === 1 ? 'jogador' : 'jogadores'}}</span></strong>
+          </div>
+          <div class="platform-meter" aria-hidden="true"><span [style.width.%]="row.percent"></span></div>
+          <span class="platform-share">{{row.percent | number:'1.0-0'}}% dos registros com plataforma</span>
+        </li>
+      </ul>
+      <ng-template #noPlatformCounts>
+        <div class="platform-empty"><i class="fa-solid fa-gamepad" aria-hidden="true"></i><p>A comunidade ainda não informou onde joga.<span>Adicione uma plataforma ao registrar este jogo.</span></p></div>
+      </ng-template>
+    </section>

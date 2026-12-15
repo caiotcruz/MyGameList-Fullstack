@@ -51,7 +51,7 @@ public class CachedRawgClient implements RawgClient {
   return cached("filteredSearchGames",new Object[]{query,size,page,genres,metacritic,ordering},RawgSearchResponse.class,300,
    ()->delegate.filteredSearchGames(key,query,size,page,genres,metacritic,ordering));
  }
- public GameDetailsDTO getGameDetails(String apiKey, Long id) { return cached("getGameDetailsWithGenres",new Object[]{id},GameDetailsDTO.class,3600,()->delegate.getGameDetails(apiKey,id)); }
+ public GameDetailsDTO getGameDetails(String apiKey, Long id) { return cached("getGameDetailsWithPlatformsV3",new Object[]{id},GameDetailsDTO.class,3600,()->delegate.getGameDetails(apiKey,id)); }
  public RawgGameListResponse getAdditions(String apiKey, Long id) { return cached("getAdditions",new Object[]{id},RawgGameListResponse.class,3600,()->delegate.getAdditions(apiKey,id)); }
  public RawgGameListResponse getGameSeries(String apiKey, Long id) { return cached("getGameSeries",new Object[]{id},RawgGameListResponse.class,3600,()->delegate.getGameSeries(apiKey,id)); }
  public RawgScreenshotsResponse getScreenshots(String apiKey, Long id) { return cached("getScreenshots",new Object[]{id},RawgScreenshotsResponse.class,3600,()->delegate.getScreenshots(apiKey,id)); }

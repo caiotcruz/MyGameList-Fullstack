@@ -190,7 +190,7 @@
         </label>
       </div>
 
-      <app-game-entry-options [(hidden)]="editingGame.isHidden" [(platform)]="editingGame.platform"
+      <app-game-entry-options [rawgId]="editingGame.rawgId" [(hidden)]="editingGame.isHidden" [(platform)]="editingGame.platform"
         (hiddenChange)="preserveDraft()" (platformChange)="editingGame.updatePlatform=true; preserveDraft()"></app-game-entry-options>
       <p class="draft-note">{{draftRestored?'Rascunho recuperado nesta aba.':'Seu rascunho é preservado nesta aba por até 24 horas.'}}</p>
       <p class="form-error" role="alert" *ngIf="saveError">{{saveError}}</p>

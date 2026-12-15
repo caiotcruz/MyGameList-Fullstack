@@ -73,4 +73,15 @@ class GameEntryPrivacyTest {
         assertTrue(captor.getAllValues().stream().allMatch(a->a.getPlatform()==GamePlatform.XBOX && !a.isSpoiler()));
         assertTrue(captor.getAllValues().stream().anyMatch(a->a.getType()==ActivityType.CHANGED_STATUS && "PLAYING".equals(a.getDetail())));
     }
+    @Test void invalidNewPlatformDoesNotSaveOrPublish(){
+        doThrow(new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"Unavailable"))
+            .when(games).validatePlatform(22L,GamePlatform.XBOX);
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,()->service.addGameToList(
+            new AddGameDTO(22L,null,null,null,null,null,null,GamePlatform.XBOX,true)));
+        verify(lists,never()).save(any());verifyNoInteractions(activities,levels);
+    }
+    @Test void unchangedLegacyPlatformDoesNotRequireCatalogLookup(){
+        service.addGameToList(new AddGameDTO(22L,null,null,null,null,null,null,GamePlatform.STEAM,true));
+        verify(games,never()).validatePlatform(any(),any());assertEquals(GamePlatform.STEAM,entry.getPlatform());
+    }
 }
