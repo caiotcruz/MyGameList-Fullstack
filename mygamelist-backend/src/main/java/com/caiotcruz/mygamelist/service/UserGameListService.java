@@ -51,6 +51,7 @@ public class UserGameListService {
                 .orElse(new UserGameList());
 
         boolean isNew = item.getId() == null;
+        boolean wasHidden = item.isHidden();
 
         GameStatus oldStatus = item.getStatus();
         Integer oldScore = item.getScore();
@@ -71,6 +72,11 @@ public class UserGameListService {
         if (item.isHidden()) {
             // Retire previous public snapshots permanently, including after making the entry public again.
             activityRepository.makePrivate(user.getId(), game.getId());
+        } else if (wasHidden && !isNew) {
+            // Publish a fresh snapshot; old private groups and their interactions stay private.
+            var snapshot = new AddGameDTO(dto.rawgId(), item.getStatus(), item.getScore(),
+                    item.getReview(), null, item.isSpoiler(), false, item.getPlatform(), true);
+            createActivities(user, game, true, snapshot, null, null, null, item.getPlatform());
         } else {
             createActivities(user, game, isNew, dto, oldStatus, oldScore, oldReview, item.getPlatform());
         }

@@ -1485,8 +1485,67 @@ css
 
 .hero-content>*,.stats-grid-container>*,.review-card-glass{min-width:0;}.game-title-main,.rev-text{overflow-wrap:anywhere;}@media(max-width:480px){.game-title-main{font-size:clamp(1.6rem,8vw,2.2rem);}.hero-actions-row,.review-header{flex-wrap:wrap;}.user-status-glass{max-width:100%;}.stats-grid-container{grid-template-columns:minmax(0,1fr);}}
 
-.platform-community{margin:24px 0;}.platform-community h2{margin:0 0 10px;font-size:1.1rem;color:#eee;}
-.platform-community p,.platform-community small{color:#aaa;line-height:1.6;font-size:.85rem;}.platform-community small{display:block;margin-top:16px;}
-.platform-counts{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;}
-.platform-counts li{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px;border:1px solid #292929;border-radius:14px;background:#050505;}
-.platform-counts li>span{font-size:.8rem;color:#aaa;}.platform-counts strong{font-size:1rem;color:#fff;}
+.platform-community {
+  width: 100%;
+  min-width: 0;
+}
+
+.platform-community h2 {
+  margin: 0 0 12px;
+}
+
+.platform-community p,
+.platform-community small {
+  color: #aaa;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.platform-community p {
+  margin: 0;
+}
+
+.platform-community small {
+  display: block;
+  margin-top: 18px;
+}
+
+.platform-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+}
+
+.platform-counts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  flex: 0 1 220px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 14px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: #050505;
+}
+
+.platform-counts li > span {
+  font-size: 0.8rem;
+  color: #aaa;
+}
+
+.platform-counts strong {
+  font-size: 1rem;
+  color: var(--mgl-accent);
+}
+
+.platform-community .platform-empty {
+  margin-top: 18px;
+}

@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { vi } from 'vitest';
 import { GameList } from './game-list';
 
 describe('GameList', () => {
@@ -50,4 +51,17 @@ describe('GameList', () => {
   it('should create' , () => {
     expect(component).toBeTruthy();
   });
+  it('applies only the final typed search and refreshes pagination',()=>{
+    vi.useFakeTimers();
+    try{
+      component.games=Array.from({length:30},(_,i)=>({id:i,game:{rawgId:i,title:`Game ${i}`},status:'PLAYING'}));
+      component.updateView();component.setPage(2);expect(component.visibleGames.length).toBe(6);
+      component.query='Game 1';component.scheduleSearch();
+      component.query='Game 29';component.scheduleSearch();
+      vi.advanceTimersByTime(180);
+      expect(component.page).toBe(1);expect(component.visibleGames.map(g=>g.id)).toEqual([29]);
+      component.clearFilters();expect(component.visibleGames.length).toBe(24);
+    }finally{vi.useRealTimers();}
+  });
+
 });

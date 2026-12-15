@@ -5,7 +5,7 @@ import { PlatformBadge } from '../../components/platform-badge/platform-badge';
 import { TEXT_LIMITS, reviewLimitError } from '../../shared/text-limits';
 import { Feedback, errorMessage } from '../../services/feedback';
 import { ReviewDrafts } from '../../services/review-drafts';
-import { Component, Input, Output, EventEmitter, inject, ChangeDetectorRef, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, ChangeDetectorRef, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GameService } from '../../services/game';
@@ -18,7 +18,7 @@ import { RouterModule, Router } from '@angular/router';
   templateUrl: './game-list.html',
   styleUrl: './game-list.css'
 })
-export class GameList implements OnChanges {
+export class GameList implements OnChanges, OnDestroy {
   feedback=inject(Feedback);
   drafts=inject(ReviewDrafts);
   readonly limits = TEXT_LIMITS;
@@ -53,19 +53,30 @@ export class GameList implements OnChanges {
   filteredGames: LibraryEntry[] = [];
   page = 1;
   readonly pageSize = 24;
-  get visibleGames() { return this.filteredGames.slice((this.page-1)*this.pageSize, this.page*this.pageSize); }
+  visibleGames: LibraryEntry[] = [];
+  private queryTimer?: ReturnType<typeof setTimeout>;
+  scheduleSearch(){
+    clearTimeout(this.queryTimer);
+    this.queryTimer=setTimeout(()=>{this.updateView();this.cdr.markForCheck();},180);
+  }
+  ngOnDestroy(){clearTimeout(this.queryTimer);this.drafts.flush();}
+  setPage(page:number){
+    this.page=Math.max(1,Math.min(page,this.pages));
+    this.visibleGames=this.filteredGames.slice((this.page-1)*this.pageSize,this.page*this.pageSize);
+  }
   get pages() { return Math.max(1,Math.ceil(this.filteredGames.length/this.pageSize)); }
-  get hasExternalPlaytime() { return this.games.some(g=>g.externalProgress?.some(p=>p.playtimeMinutes!==null)); }
+  hasExternalPlaytime = false;
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes['games']) { this.updateView(false); this.calcularStats(); }
+    if(changes['games']) { this.hasExternalPlaytime=this.games.some(g=>g.externalProgress?.some(p=>p.playtimeMinutes!==null)); this.updateView(false); this.calcularStats(); }
   }
   updateView(resetPage=true) {
+    clearTimeout(this.queryTimer);
     this.filteredGames=selectLibrary(this.games,{
       query:this.query,status:this.statusFilter,platform:this.platformFilter,favoritesOnly:this.favoritesOnly,
       sort:(this.sortColumn || 'default') as LibrarySort,direction:this.sortDirection
     });
-    this.page=resetPage?1:Math.min(this.page,this.pages);
+    this.setPage(resetPage?1:this.page);
   }
   aplicarOrdenacaoPadrao() { this.sortColumn='';this.sortDirection='asc';this.updateView(); }
   limparOrdenacao() { this.aplicarOrdenacaoPadrao(); }

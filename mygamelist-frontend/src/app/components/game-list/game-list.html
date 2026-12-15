@@ -1,7 +1,7 @@
 <div class="list-wrapper-pro">
   <section class="library-toolbar" aria-label="Buscar e organizar coleção" *ngIf="games.length">
     <label class="library-search">Pesquisar nesta coleção
-      <input type="search" [(ngModel)]="query" (ngModelChange)="updateView()" placeholder="Digite parte do nome do jogo" maxlength="200">
+      <input type="search" [(ngModel)]="query" (ngModelChange)="scheduleSearch()" placeholder="Digite parte do nome do jogo" maxlength="200">
     </label>
     <label>Status<select [(ngModel)]="statusFilter" (ngModelChange)="updateView()">
       <option value="">Todos</option><option value="PLAYING">Jogando</option><option value="PLAN_TO_PLAY">Planejo jogar</option><option value="COMPLETED">Zerado</option><option value="PLATINUM">Platinado</option><option value="DROPPED">Desisti</option>
@@ -95,9 +95,9 @@
 
   <p class="empty-list-vibe" *ngIf="games.length && !filteredGames.length">Nenhum jogo corresponde aos filtros. Tente outro trecho do nome.</p>
   <nav class="library-pagination" aria-label="Páginas da coleção" *ngIf="pages > 1">
-    <button type="button" [disabled]="page===1" (click)="page=page-1">Anterior</button>
+    <button type="button" [disabled]="page===1" (click)="setPage(page-1)">Anterior</button>
     <span aria-live="polite">Página {{page}} de {{pages}}</span>
-    <button type="button" [disabled]="page===pages" (click)="page=page+1">Próxima</button>
+    <button type="button" [disabled]="page===pages" (click)="setPage(page+1)">Próxima</button>
   </nav>
 
   <div *ngIf="games.length === 0" class="empty-list-vibe">

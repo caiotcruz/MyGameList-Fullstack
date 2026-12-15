@@ -51,9 +51,26 @@ class GameEntryPrivacyTest {
         service.addGameToList(new AddGameDTO(22L,GameStatus.PLAYING,null,null,null,null,false,GamePlatform.XBOX,true));
         verify(activities).save(argThat(a->a.getPlatform()==GamePlatform.XBOX && !a.isPrivateEntry()));
     }
-    @Test void makingPublicDoesNotRepublishPastReview(){
-        entry.setHidden(true);
-        service.addGameToList(new AddGameDTO(22L,GameStatus.COMPLETED,null,"Personal journal",null,null,false,null,false));
-        assertFalse(entry.isHidden());verifyNoInteractions(activities);verifyNoInteractions(levels);
+    @Test void makingPublicPublishesCurrentSnapshotOnceWithoutChangingExperience(){
+        entry.setHidden(true);entry.setScore(9);entry.setSpoiler(true);
+        service.addGameToList(new AddGameDTO(22L,null,null,null,null,null,false,null,false));
+        var captor=org.mockito.ArgumentCaptor.forClass(Activity.class);
+        verify(activities,times(4)).save(captor.capture());
+        var events=captor.getAllValues();
+        assertEquals(1,events.stream().map(Activity::getGroupId).distinct().count());
+        assertTrue(events.stream().allMatch(a->!a.isPrivateEntry() && a.isSpoiler() && a.getPlatform()==GamePlatform.STEAM));
+        assertTrue(events.stream().anyMatch(a->a.getType()==ActivityType.REVIEWED && "Personal journal".equals(a.getDetail())));
+        assertFalse(entry.isHidden());verifyNoInteractions(levels);
+        clearInvocations(activities);
+        service.addGameToList(new AddGameDTO(22L,null,null,null,null,null,false,null,false));
+        verifyNoInteractions(activities);verifyNoInteractions(levels);
+    }
+    @Test void revealUsesEditedValuesAndDoesNotPublishDeletedReview(){
+        entry.setHidden(true);entry.setScore(9);
+        service.addGameToList(new AddGameDTO(22L,GameStatus.PLAYING,0,"",null,false,false,GamePlatform.XBOX,true));
+        var captor=org.mockito.ArgumentCaptor.forClass(Activity.class);
+        verify(activities,times(2)).save(captor.capture());
+        assertTrue(captor.getAllValues().stream().allMatch(a->a.getPlatform()==GamePlatform.XBOX && !a.isSpoiler()));
+        assertTrue(captor.getAllValues().stream().anyMatch(a->a.getType()==ActivityType.CHANGED_STATUS && "PLAYING".equals(a.getDetail())));
     }
 }

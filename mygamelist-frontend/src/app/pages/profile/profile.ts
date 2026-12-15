@@ -51,6 +51,8 @@ export class Profile implements OnInit, OnDestroy {
   userId: number = 0;
   myId: number = 0;
   userGames: any[] = [];
+  playingGames: any[] = [];
+  trackPlayingGame(index:number,item:any){return item.id;}
   userName: string = 'Carregando...';
   userBio: string = '';
   userAvatar: string = '';
@@ -109,6 +111,7 @@ export class Profile implements OnInit, OnDestroy {
   }
 
   carregarPerfil() {
+    this.playingGames=[];
     this.profileError="";
     const requests: any = {
       user: this.userService.getById(this.userId),
@@ -152,7 +155,7 @@ export class Profile implements OnInit, OnDestroy {
           if(requestedUserId!==this.userId)return;
           this.profileError=errorMessage(err);
           this.userName='Perfil indisponível';
-          this.displayedPlatforms=[];this.userGames=[];this.achievements=[];this.favoriteGame=null;
+          this.displayedPlatforms=[];this.userGames=[];this.playingGames=[];this.achievements=[];this.favoriteGame=null;
           this.cdr.detectChanges();
         }
       });
@@ -239,6 +242,7 @@ export class Profile implements OnInit, OnDestroy {
   }
 
   calcularHallDaFama() {
+    this.playingGames=(this.userGames || []).filter(g=>g.status==='PLAYING' && (this.isMyProfile || !g.hidden));
     if (!this.userGames || this.userGames.length === 0) {
       this.favoriteGame = null;
       this.stats={total:0,completed:0,playing:0,platinum:0,avgScore:0};this.chartData=[];

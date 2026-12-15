@@ -1,9 +1,10 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GAME_PLATFORMS, GamePlatform } from '../../shared/game-platforms';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector:'app-game-entry-options', standalone:true, imports:[CommonModule, FormsModule],
   template:`
     <label class="platform-field">Jogado / jogando em <span>(opcional)</span>
@@ -15,7 +16,7 @@ import { GAME_PLATFORMS, GamePlatform } from '../../shared/game-platforms';
     <label class="privacy-field">
       <input type="checkbox" [ngModel]="hidden" (ngModelChange)="hiddenChange.emit($event)">
       <span><strong>Ocultar da comunidade</strong>
-        <small>Só você verá este jogo, sua nota e review na lista. Ele não aparecerá no feed nem nas estatísticas públicas. Posts anteriores deste jogo deixam de ser públicos.</small>
+        <small>Só você verá este jogo, sua nota e review na lista. Ele não aparecerá no feed nem nas estatísticas públicas. Posts anteriores deste jogo deixam de ser públicos. Ao desocultar, um novo post será publicado com os dados atuais.</small>
       </span>
     </label>`,
   styles:[`

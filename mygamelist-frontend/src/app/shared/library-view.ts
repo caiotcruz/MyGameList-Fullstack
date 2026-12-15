@@ -32,13 +32,21 @@ const collator = new Intl.Collator('pt-BR', {numeric:true,sensitivity:'base'});
 export function normalizeGameTitle(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
 }
+const titleCache = new WeakMap<LibraryEntry['game'], {title:string; normalized:string}>();
+function searchableTitle(game:LibraryEntry['game']):string {
+  const cached=titleCache.get(game);
+  if(cached?.title===game.title)return cached.normalized;
+  const normalized=normalizeGameTitle(game.title);
+  titleCache.set(game,{title:game.title,normalized});
+  return normalized;
+}
 function time(entry: LibraryEntry): number { const t=Date.parse(entry.updatedAt || ''); return Number.isFinite(t)?t:0; }
 function playtime(entry: LibraryEntry): number | null {
   return entry.externalProgress?.find(p=>p.provider==='steam')?.playtimeMinutes ?? null;
 }
 export function selectLibrary(entries: readonly LibraryEntry[], options: LibraryViewOptions): LibraryEntry[] {
   const query=normalizeGameTitle(options.query);
-  const filtered=entries.filter(e => (!query || normalizeGameTitle(e.game.title).includes(query))
+  const filtered=entries.filter(e => (!query || searchableTitle(e.game).includes(query))
     && (!options.platform || (options.platform==='UNSPECIFIED' ? e.platform==null : e.platform===options.platform))
     && (!options.status || e.status===options.status) && (!options.favoritesOnly || e.favorite));
   const direction=options.direction==='asc'?1:-1;

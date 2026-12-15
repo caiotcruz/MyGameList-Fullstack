@@ -159,7 +159,15 @@ class CriticalFlowsTest {
   assertTrue(notifications.findByUserOrderByCreatedAtDesc(alice).size()>0);
   ok(call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"isHidden",false)));
   var restoredList=call(bob,"GET","/community/users/"+alice.getId()+"/list",null);ok(restoredList);assertTrue(restoredList.body.contains("Uma review de teste"));
-  var after=call(alice,"GET","/community/activities",null);ok(after);assertFalse(after.body.contains("Uma review de teste"));
+  var after=call(alice,"GET","/community/activities",null);ok(after);assertTrue(after.body.contains("Uma review de teste"));
+  assertEquals(experience,xp(alice));
+  assertTrue(db.queryForObject("SELECT is_private FROM tb_activities WHERE id=?",Boolean.class,activity));
+  assertEquals(1,db.queryForObject("SELECT COUNT(DISTINCT group_id) FROM tb_activities WHERE user_id=? AND is_private=false",Integer.class,alice.getId()));
+  var revealTasks=new ArrayList<Callable<Result>>();
+  for(int i=0;i<5;i++)revealTasks.add(()->call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"isHidden",false)));
+  for(var result:parallel(revealTasks))ok(result);
+  assertEquals(1,db.queryForObject("SELECT COUNT(DISTINCT group_id) FROM tb_activities WHERE user_id=? AND is_private=false",Integer.class,alice.getId()));
+  assertEquals(experience,xp(alice));
   assertEquals(404,call(bob,"POST","/community/activities/"+activity+"/like",null).status);
  }
  @Test void platformCanBeNullClearedAndPreservedByFavoriteOnlyUpdates()throws Exception{

@@ -155,6 +155,18 @@
     </div>
   </div>
 
+  <section class="playing-now glass-card" *ngIf="!profileError && playingGames.length" aria-labelledby="playing-now-title">
+    <h2 id="playing-now-title"><i class="fa-solid fa-gamepad" aria-hidden="true"></i> Jogando agora</h2>
+    <ul>
+      <li *ngFor="let item of playingGames; trackBy: trackPlayingGame">
+        <a [routerLink]="['/game',item.game.rawgId]">
+          <img *ngIf="item.game.coverUrl" [src]="item.game.coverUrl" alt="" loading="lazy" width="44" height="58">
+          <span>{{item.game.title}}<small *ngIf="item.hidden">Só você pode ver</small></span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
   <section class="collection-area" *ngIf="!profileError">
     <div class="area-header">
       <h2>Coleção Completa <span class="count">({{ stats.total }})</span></h2>
