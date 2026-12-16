@@ -148,6 +148,65 @@ alice=user();bob=user();charlie=user();game1=game();game2=game();}
   assertEquals(b,json.readTree(call(bob,"GET",path,null).body).get("items").get(0).get("rawgId").asLong());
   ok(call(alice,"DELETE",path+"/games/"+a,null));
  }
+ void followForGame(User from,User to){
+  db.update("INSERT INTO tb_follows(follower_id,followed_id,followed_at) VALUES(?,?,now())",from.getId(),to.getId());
+ }
+ UserGameList playedBy(User owner, Game game, GameStatus status, Integer score){
+  var record=new UserGameList();
+  record.setUser(owner);record.setGame(game);record.setStatus(status);record.setScore(score);
+  record.setPlatform(GamePlatform.STEAM);
+  return lists.saveAndFlush(record);
+ }
+ @Test void gameFriendsUseSessionAndNeverCountHiddenOrPlannedGames()throws Exception{
+  String url="/games/"+game1.getRawgId()+"/friends";
+  followForGame(alice,bob);followForGame(bob,alice);followForGame(alice,charlie);
+  playedBy(alice,game1,GameStatus.COMPLETED,1);
+  playedBy(user(),game1,GameStatus.COMPLETED,1);
+  var entry=playedBy(bob,game1,GameStatus.PLATINUM,9);
+  playedBy(charlie,game1,GameStatus.PLAYING,8);
+  playedBy(bob,game2,GameStatus.PLAN_TO_PLAY,10);
+  var first=call(alice,"GET",url,null);ok(first);
+  var data=json.readTree(first.body);
+  assertEquals("FRIENDS",data.get("scope").asString());
+  assertEquals(1,data.get("friends").get("total").asInt());
+  assertEquals(9,data.get("friends").get("average").asInt());
+  assertEquals(8.5,data.get("following").get("average").asDouble());
+  assertEquals("STEAM",data.get("players").get(0).get("platform").asString());
+  assertFalse(first.body.contains(bob.getEmail()));
+  var all=json.readTree(call(alice,"GET",url+"?scope=FOLLOWING",null).body);
+  assertEquals(charlie.getId(),all.get("players").get(0).get("id").asLong());
+  assertEquals(0,json.readTree(call(charlie,"GET",url,null).body).get("players").size());
+  assertEquals(0,json.readTree(call(alice,"GET","/games/"+game2.getRawgId()+"/friends",null).body).get("following").get("total").asInt());
+  entry.setHidden(true);lists.saveAndFlush(entry);
+  var hidden=json.readTree(call(alice,"GET",url,null).body);
+  assertEquals("FOLLOWING",hidden.get("scope").asString());
+  assertTrue(hidden.get("friends").get("average").isNull());
+  assertEquals(8,hidden.get("following").get("average").asInt());
+  assertEquals(400,call(alice,"GET",url+"?page=-1",null).status);
+ }
+ @Test void gameFriendsApplyBothBlockDirectionsEvenWithStaleFollows()throws Exception{
+  followForGame(alice,bob);followForGame(bob,alice);followForGame(alice,charlie);
+  db.update("INSERT INTO tb_user_blocks(blocker_id,blocked_id,created_at) VALUES(?,?,now()),(?,?,now())",
+       bob.getId(),alice.getId(),alice.getId(),charlie.getId());
+  playedBy(bob,game1,GameStatus.COMPLETED,9);
+  playedBy(charlie,game1,GameStatus.DROPPED,4);
+  var result=call(alice,"GET","/games/"+game1.getRawgId()+"/friends",null);ok(result);
+  assertEquals(0,json.readTree(result.body).get("following").get("total").asInt());
+ }
+ @Test void gameFriendsPageKeepsTheFullAverageAndUnratedPlayers()throws Exception{
+  String url="/games/"+game1.getRawgId()+"/friends";
+  for(int i=0;i<8;i++){
+   var other=user();followForGame(alice,other);
+   playedBy(other,game1,GameStatus.ON_HOLD,i==0?null:i-1);
+  }
+  var first=json.readTree(call(alice,"GET",url,null).body);
+  var second=json.readTree(call(alice,"GET",url+"?page=1",null).body);
+  assertEquals(6,first.get("players").size());
+  assertEquals(2,second.get("players").size());
+  assertEquals(6,second.get("following").get("rated").asInt());
+  assertEquals(3.5,first.get("following").get("average").asDouble());
+  assertEquals(first.get("following"),second.get("following"));
+ }
  @Test void comparisonRespectsVisibilityAndSession()throws Exception{
   String path="/users/"+bob.getId()+"/comparison";
   assertEquals(400,call(bob,"GET",path,null).status);

@@ -1,0 +1,60 @@
+@if (error()) {
+  <div class="failure" role="alert">Não foi possível mostrar quem jogou. {{error()}}
+    <button type="button" (click)="load()">Tentar novamente</button>
+  </div>
+}
+@if (result(); as data) {
+  @if (data.following.total && group(); as current) {
+    <section aria-labelledby="friends-title" [attr.aria-busy]="busy()">
+      <header>
+        <div>
+          <span class="eyebrow">Seu círculo</span>
+          <h2 id="friends-title">{{data.scope==='FRIENDS' ? 'Amigos que jogaram' : 'Quem você segue e já jogou'}}</h2>
+        </div>
+        @if (current.average != null) {
+          <div class="average">
+            <strong>★ {{current.average.toFixed(1).replace('.',',')}}</strong>
+            <span>Média de {{current.rated}} {{current.rated===1?'nota':'notas'}}</span>
+          </div>
+        }
+      </header>
+      @if (data.friends.total && data.following.total > data.friends.total) {
+        <div class="switch" role="group" aria-label="Escolher grupo">
+          <button type="button" [disabled]="busy()" [attr.aria-pressed]="data.scope==='FRIENDS'"
+            (click)="data.scope!=='FRIENDS' && load('FRIENDS')">Amigos · {{data.friends.total}}</button>
+          <button type="button" [disabled]="busy()" [attr.aria-pressed]="data.scope==='FOLLOWING'"
+            (click)="data.scope!=='FOLLOWING' && load('FOLLOWING')">Seguindo · {{data.following.total}}</button>
+        </div>
+      }
+      <ul aria-live="polite">
+        @for (player of data.players; track player.id) {
+          <li>
+            <a [routerLink]="['/profile',player.id]">
+              <span class="avatar" aria-hidden="true">
+                {{player.name.slice(0,1).toUpperCase()}}
+                @if(player.avatar){<img [src]="player.avatar" alt="" loading="lazy" (error)="$any($event.target).hidden=true">}
+              </span>
+              <span class="info">
+                <b>{{player.name}}</b>
+                <span class="meta">
+                  <span [class.playing]="player.status==='PLAYING'">{{statuses[player.status]}}</span>
+                  @if(player.platform){<app-platform-badge [platform]="player.platform" />}
+                </span>
+              </span>
+              @if(player.score != null){
+                <span class="score" [attr.aria-label]="'Nota '+player.score+' de 10'">★ {{player.score}}</span>
+              } @else { <span class="empty" aria-label="Sem nota">—</span> }
+            </a>
+          </li>
+        }
+      </ul>
+      @if(page() || data.more){
+        <footer>
+          <button type="button" [disabled]="busy() || !page()" (click)="load(data.scope,page()-1)">Anterior</button>
+          <span>Página {{page()+1}} · {{current.total}} pessoas</span>
+          <button type="button" [disabled]="busy() || !data.more" (click)="load(data.scope,page()+1)">Próxima</button>
+        </footer>
+      }
+    </section>
+  }
+}

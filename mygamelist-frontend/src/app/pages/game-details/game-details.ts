@@ -1,4 +1,5 @@
 import { PlatformCommunity } from '../../components/platform-community/platform-community';
+import { GameFriends } from '../../components/game-friends/game-friends';
 import { GameEntryOptions } from '../../components/game-entry-options/game-entry-options';
 import { PlatformBadge } from '../../components/platform-badge/platform-badge';
 import { TEXT_LIMITS, reviewLimitError } from '../../shared/text-limits';
@@ -26,7 +27,7 @@ import { ListShelf } from '../../components/custom-lists/list-shelf';
 @Component({
   selector: 'app-game-details',
   standalone: true,
-  imports: [ListShelf, PlatformCommunity, GameEntryOptions, PlatformBadge, SafetyActions, CommonModule, RouterModule, FormsModule],
+  imports: [ListShelf, GameFriends, PlatformCommunity, GameEntryOptions, PlatformBadge, SafetyActions, CommonModule, RouterModule, FormsModule],
   templateUrl: './game-details.html',
   styleUrl: './game-details.css'
 })
