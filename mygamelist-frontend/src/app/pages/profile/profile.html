@@ -40,6 +40,7 @@
         </div>
 
         <div class="profile-safety" *ngIf="!isMyProfile">
+          <app-profile-comparison *ngIf="myId && userId" [target]="userId" />
           <a class="safety-link" [routerLink]="['/messages',userId]">Enviar mensagem</a>
           <app-safety-actions targetType="USER" [targetId]="userId" [ownerId]="userId" [allowBlock]="true" (blocked)="onBlocked()" />
         </div>

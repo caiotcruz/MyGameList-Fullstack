@@ -96,6 +96,31 @@ alice=user();bob=user();charlie=user();game1=game();game2=game();}
   assertEquals(403,call(alice,"POST","/messages/conversations/"+bob.getId(),Map.of("content","denied")).status);
   var history=call(alice,"GET","/messages/conversations/"+bob.getId(),null);ok(history);assertTrue(history.body.contains("Consented history"));assertTrue(history.body.contains("\"canSend\":false"));
  }
+ @Test void comparisonRespectsVisibilityAndSession()throws Exception{
+  String path="/users/"+bob.getId()+"/comparison";
+  assertEquals(400,call(bob,"GET",path,null).status);
+  for(User owner:List.of(alice,bob)){
+   for(Game game:List.of(game1,game2)){
+    var entry=new UserGameList();
+    entry.setUser(owner);entry.setGame(game);entry.setScore(9);
+    entry.setStatus(game==game2 && owner==bob ? GameStatus.PLAN_TO_PLAY : GameStatus.COMPLETED);
+    entry.setHidden(game==game1 && owner==bob);
+    lists.saveAndFlush(entry);
+   }
+  }
+  var hidden=call(alice,"GET",path,null);ok(hidden);
+  var data=json.readTree(hidden.body);
+  assertEquals(2,data.get("myTotal").asInt());
+  assertEquals(0,data.get("theirTotal").asInt());
+  assertEquals(0,data.get("common").size());
+  var entry=lists.findByUserAndGame(bob,game1).orElseThrow();
+  entry.setHidden(false);lists.saveAndFlush(entry);
+  var visible=call(alice,"GET",path,null);ok(visible);
+  assertEquals(1,json.readTree(visible.body).get("paired").asInt());
+  ok(call(bob,"PUT","/safety/blocks/"+alice.getId(),null));
+  assertEquals(403,call(alice,"GET",path,null).status);
+  assertEquals(403,call(bob,"GET","/users/"+alice.getId()+"/comparison",null).status);
+ }
  @Test void blockingIsBidirectionalAndPreventsInteractions()throws Exception{
   ok(add(bob,game1,false));long activity=db.queryForObject("SELECT MAX(id) FROM tb_activities WHERE user_id=?",Long.class,bob.getId());
   ok(call(alice,"PUT","/safety/blocks/"+bob.getId(),null));

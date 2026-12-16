@@ -12,6 +12,15 @@ import java.util.List;
 import java.util.Optional;
 
 public interface UserGameListRepository extends JpaRepository<UserGameList, Long> {
+    @Query("""
+        select new com.caiotcruz.mygamelist.dto.ComparisonEntry(
+            e.user.id, g.rawgId, g.title, g.coverUrl, g.genreSlugs, e.score, e.isFavorite)
+        from UserGameList e join e.game g
+        where e.user.id in (:viewer, :target) and e.hidden = false
+          and e.status is not null and e.status <> com.caiotcruz.mygamelist.model.enums.GameStatus.PLAN_TO_PLAY
+        """)
+    List<com.caiotcruz.mygamelist.dto.ComparisonEntry> publicPlayedForComparison(
+            @Param("viewer") Long viewer, @Param("target") Long target);
     
     interface PlatformCount {
         com.caiotcruz.mygamelist.model.enums.GamePlatform getPlatform();

@@ -15,6 +15,7 @@ import { CommunityService, Achievement } from '../../services/community';
 import { FollowService } from '../../services/follow';
 import { GameList } from '../../components/game-list/game-list';
 import { UserService } from '../../services/user';
+import { ProfileComparison } from '../../components/profile-comparison/profile-comparison';
 
 interface ChartBar {
   score: number;
@@ -25,7 +26,7 @@ interface ChartBar {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [PlatformBadge, AchievementHint, SafetyActions, CommonModule, GameList, FormsModule, RouterModule],
+  imports: [ProfileComparison, PlatformBadge, AchievementHint, SafetyActions, CommonModule, GameList, FormsModule, RouterModule],
   templateUrl: './profile.html',
   styleUrl: './profile.css'
 })
