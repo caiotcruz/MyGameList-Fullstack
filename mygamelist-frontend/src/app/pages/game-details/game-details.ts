@@ -21,10 +21,12 @@ interface ChartBar {
   heightPc: number;
 }
 
+import { ListShelf } from '../../components/custom-lists/list-shelf';
+
 @Component({
   selector: 'app-game-details',
   standalone: true,
-  imports: [PlatformCommunity, GameEntryOptions, PlatformBadge, SafetyActions, CommonModule, RouterModule, FormsModule],
+  imports: [ListShelf, PlatformCommunity, GameEntryOptions, PlatformBadge, SafetyActions, CommonModule, RouterModule, FormsModule],
   templateUrl: './game-details.html',
   styleUrl: './game-details.css'
 })

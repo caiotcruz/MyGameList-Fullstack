@@ -8,7 +8,7 @@ import jakarta.validation.constraints.*;
 import java.util.*;
 @Service
 public class ReportService {
- public enum Target { USER, ACTIVITY, COMMENT, REVIEW, MESSAGE }
+ public enum Target { USER, ACTIVITY, COMMENT, REVIEW, MESSAGE, CUSTOM_LIST, LIST_COMMENT }
  public enum Reason { SPAM, HARASSMENT, HATE, INAPPROPRIATE, OTHER }
  public enum Status { OPEN, REVIEWING, RESOLVED, DISMISSED }
  public record Request(@NotNull Target targetType,@NotNull @Positive Long targetId,@NotNull Reason reason,@NotNull @Size(max=2000) String details){}
@@ -26,6 +26,8 @@ public class ReportService {
    rows=db.queryForList("SELECT m.sender_id AS owner,m.content AS text FROM tb_messages m JOIN tb_conversations c ON c.id=m.conversation_id WHERE m.id=? AND (c.user_a_id=? OR c.user_b_id=?)",request.targetId(),reporter,reporter);
   }else{
    String sql=switch(request.targetType()){
+    case CUSTOM_LIST -> "SELECT owner_id AS owner,concat(title, ' ', description) AS text FROM tb_custom_lists WHERE id=? AND published";
+    case LIST_COMMENT -> "SELECT c.user_id AS owner,c.body AS text,l.owner_id AS author FROM tb_custom_comments c JOIN tb_custom_lists l ON l.id=c.list_id WHERE c.id=? AND l.published";
     case USER -> "SELECT id AS owner,name AS text FROM tb_users WHERE id=?";
     case ACTIVITY -> "SELECT a.user_id AS owner,a.detail AS text FROM tb_activities a WHERE a.id=? AND a.is_private=false AND EXISTS(SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false)";
     case COMMENT -> "SELECT c.user_id AS owner,c.text FROM tb_comments c JOIN tb_activities a ON a.id=c.activity_id WHERE c.id=? AND a.is_private=false AND EXISTS(SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false)";
@@ -35,6 +37,14 @@ public class ReportService {
   }
   if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Conteúdo não encontrado.");
   long owner=((Number)rows.get(0).get("owner")).longValue();
+  if(request.targetType()==Target.LIST_COMMENT || request.targetType()==Target.CUSTOM_LIST){
+   safety.requireVisible(reporter,owner);
+   if(request.targetType()==Target.LIST_COMMENT){
+    long author=((Number)rows.get(0).get("author")).longValue();
+    safety.requireVisible(reporter,author);
+    safety.requireVisible(author,owner);
+   }
+  }
   if(owner==reporter)throw new IllegalArgumentException("Você não pode denunciar seu próprio conteúdo.");
   String snapshot=Objects.toString(rows.get(0).get("text"),"");snapshot=snapshot.substring(0,Math.min(snapshot.length(),2000));
   return db.queryForObject("INSERT INTO tb_content_reports(reporter_id,reported_user_id,target_type,target_id,reason,details,snapshot,status,created_at) VALUES(?,?,?,?,?,?,?,'OPEN',CURRENT_TIMESTAMP) RETURNING id",Long.class,reporter,owner,request.targetType().name(),request.targetId(),request.reason().name(),request.details().trim(),snapshot);

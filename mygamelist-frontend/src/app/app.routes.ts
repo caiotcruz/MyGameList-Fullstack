@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 
 
 export const routes: Routes = [
+    { path: 'lists/:id', canActivate: [authGuard], loadComponent: () => import('./components/custom-lists/list-page').then(m => m.ListPage) },
     { path: 'privacy', canActivate: [authGuard], loadComponent: () => import('./pages/privacy/privacy').then(m => m.Privacy) },
     { path: '', redirectTo: 'landing', pathMatch: 'full' },
     { path: 'login', loadComponent: () => import('./pages/login/login').then(m => m.Login) },

@@ -168,6 +168,10 @@
     </ul>
   </section>
 
+  @if (!profileError && userId && myId) {
+    <app-list-shelf [profile]="userId" [owner]="isMyProfile" [refresh]="listRevision" />
+  }
+
   <section class="collection-area" *ngIf="!profileError">
     <div class="area-header">
       <h2>Coleção Completa <span class="count">({{ stats.total }})</span></h2>

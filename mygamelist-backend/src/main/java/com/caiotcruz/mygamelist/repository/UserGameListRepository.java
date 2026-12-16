@@ -22,6 +22,13 @@ public interface UserGameListRepository extends JpaRepository<UserGameList, Long
     List<com.caiotcruz.mygamelist.dto.ComparisonEntry> publicPlayedForComparison(
             @Param("viewer") Long viewer, @Param("target") Long target);
     
+    @org.springframework.data.jpa.repository.Modifying
+    @Query(value = """
+        UPDATE tb_custom_entries e SET withheld=true FROM tb_custom_lists l
+        WHERE e.list_id=l.id AND l.owner_id=:owner AND e.game_id=:game
+        """, nativeQuery=true)
+    void preserveHiddenOnRemoval(@Param("owner") Long owner, @Param("game") Long game);
+
     interface PlatformCount {
         com.caiotcruz.mygamelist.model.enums.GamePlatform getPlatform();
         long getUsers();

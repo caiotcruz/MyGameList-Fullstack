@@ -1,0 +1,68 @@
+:host{display:block;color:#f4f6f8;text-align:left;font:400 .94rem/1.5 Inter,system-ui,sans-serif;overflow-wrap:anywhere;min-width:0}
+*{box-sizing:border-box}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button{border:1px solid #353b41;background:#1b2025;border-radius:11px;font-weight:600;font-size:.83rem;min-height:40px;padding:8px 14px}
+button:hover:not(:disabled),a:hover{color:var(--mgl-accent);border-color:var(--mgl-accent)}
+button:disabled{opacity:.56;cursor:default}
+.accent,.pick,button[aria-pressed=true]{background:rgba(var(--mgl-accent-rgb),.11);border-color:rgba(var(--mgl-accent-rgb),.35);color:var(--mgl-accent)}
+.pick{margin-top:14px;background:#101417ed}
+.pick i{margin-right:6px}
+h1,h2,p{margin:0}
+h2{font-size:1.16rem;letter-spacing:-.025em}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:-.04em;line-height:1.18;margin:12px 0}
+p,small{color:#b6bfc9}
+p{margin:10px 0;font-size:.9rem}
+small{display:block;font-size:.78rem}
+.line,.actions,.entry,.entry a,.choice,.check{display:flex;align-items:center;gap:10px}
+.line,.actions{flex-wrap:wrap}
+.line{justify-content:space-between}
+.shelf{margin:32px 0 0}
+.rail{display:flex;gap:14px;overflow-x:auto;padding:14px 2px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.tile{flex:0 0 clamp(215px,26%,285px);scroll-snap-align:start;min-width:0;overflow:hidden}
+.tile,.panel,dialog,.entry,.results{background:#13171b;border:1px solid #292f34;border-radius:18px}
+.art{display:flex;height:104px;align-items:center;justify-content:center;gap:2px;background:linear-gradient(135deg,rgba(var(--mgl-accent-rgb),.21),#13181b);font-size:1.7rem;color:var(--mgl-accent)}
+.art img{width:0;flex:1;height:100%;object-fit:cover}
+.tile strong{margin:13px 15px 4px;display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tile small{margin:0 15px 14px}
+dialog{color:inherit;margin:auto;padding:24px;width:min(450px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#040608cf;backdrop-filter:blur(6px)}
+label{display:block;font-weight:600;font-size:.88rem;margin-top:14px}
+input,textarea{display:block;border:1px solid #373b42;color:white;background:#050505;border-radius:12px;padding:13px;width:100%;font:inherit;font-size:1rem;line-height:1.45;margin:8px 0 14px}
+textarea{resize:vertical;min-height:85px}
+input[type=checkbox]{accent-color:var(--mgl-accent);width:18px;height:18px;margin:0}
+dialog .actions{justify-content:flex-end;margin-top:20px}
+.choice{width:100%;justify-content:space-between;text-align:left;margin:8px 0}
+.choice span{flex:1}
+.choice b,.rank,.kicker,.back,article a{color:var(--mgl-accent)}
+.kicker{letter-spacing:.12em;font-weight:700}
+.danger,[role=alert]{color:#ffadaf}
+.page{max-width:880px;padding:115px 24px 100px;margin:auto}
+.panel{padding:26px;margin:16px 0 26px;background:linear-gradient(120deg,rgba(var(--mgl-accent-rgb),.12),transparent 76%),#111519}
+.panel>.actions{margin-top:20px}
+.body{white-space:pre-wrap;line-height:1.65;color:#d0d6dc}
+.results{max-height:330px;overflow:auto;padding:0 8px;margin:10px 0}
+.section{margin:28px 0 16px}
+.entry{padding:10px 14px;margin-bottom:8px;min-height:76px}
+.entry a{flex:1;min-width:0;font-weight:600}
+.entry img,.choice img{width:84px;height:54px;object-fit:cover;border-radius:9px;flex:none}
+.rank{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+.entry button{min-width:40px;padding:6px;font-size:1.15rem}
+.handle{touch-action:none;cursor:grab;padding:10px 4px;font-size:1.4rem}
+.cdk-drag-preview{color:#fff;box-shadow:0 12px 38px #0009}
+.cdk-drag-placeholder{opacity:.22}
+article{border-bottom:1px solid #2c333b;padding:18px 0}
+article .line{flex-wrap:nowrap}
+article .actions{flex:none}
+.error{position:sticky;top:80px;z-index:2;background:#301c22;padding:12px;border-radius:12px}
+@media(max-width:570px){
+ .page{padding:94px 14px 100px}
+ .panel,dialog{padding:16px}
+ .entry,.entry a,.actions{gap:6px}
+ .entry{font-size:.83rem;padding:8px}
+ .entry img,.choice img{width:48px;height:48px}
+ .rank{min-width:18px}
+ button{padding:8px 10px;font-size:.78rem}
+ .entry:has(.handle) img{display:none}
+ h2{font-size:1rem}
+ .shelf .line{gap:6px}
+}

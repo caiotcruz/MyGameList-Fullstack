@@ -1,0 +1,113 @@
+<main class="page">
+  @if(error()){<p class="error" role="alert">{{error()}} <button (click)="editing.set(false);sorting.set(false);load()">Recarregar</button></p>}
+  @if(data();as d){
+    <a class="back" [routerLink]="['/profile',d.info.ownerId]">‹ Perfil de {{d.info.name}}</a>
+    <section class="panel">
+      <div class="line">
+        <small class="kicker">{{d.info.published?'LISTA PÚBLICA':'LISTA PRIVADA'}} · {{d.items.length}} {{d.items.length===1?'JOGO':'JOGOS'}}</small>
+        @if(!d.info.mine){<app-safety-actions targetType="CUSTOM_LIST" [targetId]="d.info.id" [ownerId]="d.info.ownerId" />}
+      </div>
+      @if(editing()){
+        <app-list-fields [form]="draft" />
+        <div class="actions">
+          <button (click)="editing.set(false)" [disabled]="busy()">Cancelar</button>
+          <button class="accent" (click)="update()" [disabled]="busy() || !draft.title.trim()">Salvar alterações</button>
+        </div>
+      } @else {
+        <h1>{{d.info.title}}</h1>
+        @if(d.info.description){<p class="body">{{d.info.description}}</p>}
+        <div class="actions">
+          @if(d.info.published){
+            @if(!d.info.mine){
+              <button [attr.aria-pressed]="d.liked" [disabled]="busy()" (click)="like(d)">{{d.liked?'♥ Curtida':'♡ Curtir'}} · {{d.likes}}</button>
+            } @else { <small>♥ {{d.likes}} {{d.likes===1?'curtida':'curtidas'}}</small> }
+            <button (click)="share()">Copiar link</button>
+          }
+          @if(d.info.mine && !sorting()){
+            <button (click)="edit(d)" [disabled]="busy()">Editar lista</button>
+            <button class="danger" [disabled]="busy()" (click)="removeTarget=null;confirm.showModal()">Excluir lista</button>
+          }
+        </div>
+      }
+    </section>
+
+    @if(d.info.mine && !sorting() && !editing()){
+      <label class="search">Adicionar jogos
+        <input type="search" placeholder="Buscar no catálogo…" maxlength="100" [ngModel]="query" (ngModelChange)="search($event)">
+      </label>
+      @if(searching()){<p role="status">Buscando…</p>}
+      @else if(searchError()){<p role="alert">{{searchError()}}</p>}
+      @else if(query.trim().length>=2){
+        <div class="results">
+          @for(g of results();track g.id){
+            <button class="choice" [disabled]="busy() || added().has(g.id)" (click)="add(g.id)">
+              <img [src]="g.background_image || g.image || 'no-image.svg'" alt="" loading="lazy">
+              <span>{{g.name}}</span><b>{{added().has(g.id)?'✓ Salvo':'+ Adicionar'}}</b>
+            </button>
+          } @empty { <p>Nenhum jogo encontrado.</p> }
+        </div>
+        <button (click)="search('')">Fechar busca</button>
+      }
+    }
+
+    <div class="line section">
+      <h2>Jogos</h2>
+      @if(d.info.mine && d.items.length>1 && !editing()){
+        @if(sorting()){
+          <div class="actions">
+            <button [disabled]="busy()" (click)="sorting.set(false)">Cancelar</button>
+            <button class="accent" [disabled]="busy()" (click)="reorder(d)">Salvar ordem</button>
+          </div>
+        } @else {<button [disabled]="busy()" (click)="startOrder(d)">Reordenar</button>}
+      }
+    </div>
+    @if(sorting()){<p>Arraste pela alça ou use as setas. Salve para confirmar.</p>}
+    <div cdkDropList [cdkDropListDisabled]="!sorting() || busy()" (cdkDropListDropped)="move($event.previousIndex,$event.currentIndex)">
+      @for(item of shown();track item.rawgId;let i=$index){
+        <div class="entry" cdkDrag>
+          @if(sorting()){<span class="handle" cdkDragHandle aria-hidden="true">⠿</span>}
+          <b class="rank">{{i+1}}</b>
+          <a [routerLink]="['/game',item.rawgId]">
+            <img [src]="item.coverUrl || 'no-image.svg'" alt="" loading="lazy">
+            <span>{{item.title}} @if(item.hidden){<small>Só você vê este jogo</small>}</span>
+          </a>
+          @if(sorting()){
+            <button [disabled]="busy() || i===0" (click)="move(i,i-1)" [attr.aria-label]="'Subir '+item.title">↑</button>
+            <button [disabled]="busy() || $last" (click)="move(i,i+1)" [attr.aria-label]="'Descer '+item.title">↓</button>
+          } @else if(d.info.mine && !editing()){
+            <button [attr.aria-label]="'Remover '+item.title" [disabled]="busy()" (click)="removeTarget=item;confirm.showModal()">×</button>
+          }
+        </div>
+      } @empty { <p>{{d.info.mine?'Busque um jogo acima para começar sua lista.':'Nenhum jogo disponível nesta lista.'}}</p> }
+    </div>
+
+    @if(d.info.published || d.comments.length){
+      <h2 class="section">Comentários</h2>
+      @if(d.info.published){
+        <textarea aria-label="Comentário" placeholder="O que você achou desta lista?" maxlength="2000" [(ngModel)]="message" rows="3" [disabled]="busy()"></textarea>
+        <button class="accent" (click)="send()" [disabled]="busy() || !message.trim()">Comentar</button>
+      }
+      @for(c of d.comments;track c.id){
+        <article>
+          <div class="line">
+            <a [routerLink]="['/profile',c.userId]">{{c.name}}</a>
+            <div class="actions">
+              @if(d.info.mine || c.userId===me){<button [disabled]="busy()" (click)="removeComment(c.id)">Excluir</button>}
+              <app-safety-actions targetType="LIST_COMMENT" [targetId]="c.id" [ownerId]="c.userId" />
+            </div>
+          </div>
+          <p class="body">{{c.body}}</p>
+        </article>
+      }
+      @if(more()){<button (click)="older(d)" [disabled]="busy()">Comentários anteriores</button>}
+    }
+    <dialog #confirm aria-label="Confirmar remoção">
+      <h2>{{removeTarget?'Remover jogo?':'Excluir lista?'}}</h2>
+      <p>{{removeTarget ? removeTarget.title+' sairá apenas desta lista.' : 'A lista, as curtidas e os comentários serão excluídos. Sua coleção será mantida.'}}</p>
+      <div class="actions">
+        <button (click)="confirm.close()">Cancelar</button>
+        <button class="danger" (click)="confirm.close();removeTarget?remove(removeTarget):deleteList(d)">{{removeTarget?'Remover':'Excluir'}}</button>
+      </div>
+    </dialog>
+  } @else if(busy()){<p role="status">Carregando lista…</p>}
+</main>

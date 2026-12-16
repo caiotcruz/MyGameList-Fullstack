@@ -96,6 +96,58 @@ alice=user();bob=user();charlie=user();game1=game();game2=game();}
   assertEquals(403,call(alice,"POST","/messages/conversations/"+bob.getId(),Map.of("content","denied")).status);
   var history=call(alice,"GET","/messages/conversations/"+bob.getId(),null);ok(history);assertTrue(history.body.contains("Consented history"));assertTrue(history.body.contains("\"canSend\":false"));
  }
+ Map<String,Object> form(boolean published,int revision){
+  return Map.of("title","Top RPG","description","Favoritos","published",published,"revision",revision);
+ }
+ @Test void customListOwnershipPrivacyAndInteractions()throws Exception{
+  game1.setCoverUrl("https://example.org/cover.jpg");games.saveAndFlush(game1);
+  var created=call(alice,"POST","/lists?game="+game1.getRawgId(),form(false,0));ok(created);
+  String path="/lists/"+created.body;
+  String cards="/lists?profile="+alice.getId();
+  assertEquals(404,call(bob,"GET",path,null).status);
+  assertEquals("[]",call(bob,"GET",cards,null).body);
+  assertEquals(404,call(bob,"POST",path+"/comments",Map.of("body","No")).status);
+  ok(call(alice,"PUT",path,form(true,1)));
+  assertEquals(404,call(bob,"PUT",path,form(false,2)).status);
+  assertEquals(404,call(bob,"DELETE",path+"?revision=2",null).status);
+  var publicCards=call(bob,"GET",cards,null);ok(publicCards);
+  assertTrue(publicCards.body.contains("cover.jpg"));
+  assertTrue(lists.findByUser(alice).isEmpty());assertEquals(0,xp(alice));
+  ok(call(bob,"PUT",path+"/like?liked=true",Map.of()));
+  ok(call(bob,"POST",path+"/comments",Map.of("body","Nice!")));
+  var detail=json.readTree(call(alice,"GET",path,null).body);
+  assertEquals(1,detail.get("likes").asInt());
+  var comment=detail.get("comments").get(0).get("id").asLong();
+  assertEquals(404,call(charlie,"DELETE",path+"/comments/"+comment,null).status);
+  ok(call(alice,"DELETE",path+"/comments/"+comment,null));
+  ok(call(alice,"PUT","/safety/blocks/"+bob.getId(),null));
+  assertEquals(403,call(bob,"GET",path,null).status);
+  assertEquals(0,json.readTree(call(alice,"GET",path,null).body).get("likes").asInt());
+  ok(call(alice,"DELETE",path+"?revision=2",null));
+  assertEquals(404,call(alice,"GET",path,null).status);
+ }
+ @Test void customListsDoNotDiscloseHiddenGamesEvenAfterLibraryRemoval()throws Exception{
+  ok(call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"status","COMPLETED","isHidden",true)));
+  var created=call(alice,"POST","/lists?game="+game1.getRawgId(),form(true,0));ok(created);
+  String path="/lists/"+created.body;
+  assertEquals(1,json.readTree(call(alice,"GET",path,null).body).get("items").size());
+  assertEquals(0,json.readTree(call(bob,"GET",path,null).body).get("items").size());
+  assertEquals(0,json.readTree(call(bob,"GET","/lists?profile="+alice.getId(),null).body).get(0).get("total").asInt());
+  ok(call(alice,"DELETE","/my-games/"+lists.findByUser(alice).get(0).getId(),null));
+  assertEquals(0,json.readTree(call(bob,"GET",path,null).body).get("items").size());
+ }
+ @Test void customListOrderValidatesDuplicatesAndStaleChanges()throws Exception{
+  var created=call(alice,"POST","/lists",form(true,0));ok(created);
+  String path="/lists/"+created.body;
+  long a=game1.getRawgId(),b=game2.getRawgId();
+  for(long game:List.of(a,b))ok(call(alice,"PUT",path+"/games/"+game,Map.of()));
+  assertEquals(409,call(alice,"PUT",path+"/games/"+a,Map.of()).status);
+  assertEquals(400,call(alice,"PUT",path+"/order",Map.of("revision",2,"ids",List.of(a,a))).status);
+  ok(call(alice,"PUT",path+"/order",Map.of("revision",2,"ids",List.of(b,a))));
+  assertEquals(409,call(alice,"PUT",path+"/order",Map.of("revision",2,"ids",List.of(a,b))).status);
+  assertEquals(b,json.readTree(call(bob,"GET",path,null).body).get("items").get(0).get("rawgId").asLong());
+  ok(call(alice,"DELETE",path+"/games/"+a,null));
+ }
  @Test void comparisonRespectsVisibilityAndSession()throws Exception{
   String path="/users/"+bob.getId()+"/comparison";
   assertEquals(400,call(bob,"GET",path,null).status);

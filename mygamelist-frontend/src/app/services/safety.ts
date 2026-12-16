@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 export type MessagePolicy='EVERYONE'|'PEOPLE_I_FOLLOW'|'NOBODY';
-export type ReportTarget='USER'|'ACTIVITY'|'COMMENT'|'REVIEW'|'MESSAGE';
+export type ReportTarget='USER'|'ACTIVITY'|'COMMENT'|'REVIEW'|'MESSAGE'|'CUSTOM_LIST'|'LIST_COMMENT';
 export interface BlockedUser { id:number;name:string; }
 export interface Report {id:number;target_type:string;target_id:number;reason:string;details:string;snapshot:string;status:string;moderator_note:string|null;created_at:string;}
 @Injectable({providedIn:'root'})

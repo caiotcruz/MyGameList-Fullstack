@@ -38,12 +38,13 @@
             <div class="status-texts">
               <app-platform-badge [platform]="data.myPlatform"></app-platform-badge>
               <span class="status-subtext" *ngIf="data.myHidden"><span class="fa-solid fa-lock" aria-hidden="true"></span> Só você</span>
-              <span class="status-label">{{ data.userStatus ? getStatusLabel(data.userStatus) : 'Adicionar à Lista' }}</span>
+              <span class="status-label">{{ data.userStatus ? getStatusLabel(data.userStatus) : 'Adicionar à coleção' }}</span>
               <span class="status-subtext" *ngIf="data.userScore > 0">Sua nota: <strong>{{ data.userScore }}/10</strong></span>
               <span class="status-subtext" *ngIf="!data.userStatus">Toque para configurar</span>
             </div>
           </div>
         </div>
+        <app-list-shelf [game]="data.externalId" [owner]="true" [hiddenGame]="!!data.myHidden" />
       </div>
     </div>
   </div>

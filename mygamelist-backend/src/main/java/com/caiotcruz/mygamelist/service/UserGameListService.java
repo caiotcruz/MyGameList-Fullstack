@@ -109,6 +109,7 @@ public class UserGameListService {
 
         activityRepository.makePrivate(user.getId(), item.getGame().getId());
         reviewVoteRepository.deleteByReview(item);
+        if (item.isHidden()) listRepository.preserveHiddenOnRemoval(user.getId(), item.getGame().getId());
         listRepository.delete(item);
     }
 

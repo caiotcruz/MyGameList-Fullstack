@@ -1,0 +1,50 @@
+@if(game()){
+  <button class="pick" (click)="open()"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Salvar em listas</button>
+} @else if(profile() && (owner() || cards().length)){
+  <section class="shelf">
+    <div class="line">
+      <h2>Listas personalizadas</h2>
+      @if(owner()){ <button class="accent" [disabled]="pending()" (click)="open()">+ Nova lista</button> }
+    </div>
+    @if(cards().length){
+      <div class="rail">
+        @for(c of cards();track c.id){
+          <a class="tile" [routerLink]="['/lists',c.id]">
+            <div class="art">
+              @for(src of c.covers;track $index){ <img [src]="src" alt="" loading="lazy"> }
+              @empty { <i class="fa-solid fa-layer-group" aria-hidden="true"></i> }
+            </div>
+            <strong>{{c.title}}</strong>
+            <small>{{c.total}} {{c.total===1?'jogo':'jogos'}} · {{c.published?'Pública':'Privada'}}</small>
+          </a>
+        }
+      </div>
+    } @else if(!pending() && !error()){ <p>Crie um ranking ou reúna jogos por tema, sem mudar sua coleção.</p> }
+    @if(error() && !modal.open){ <p role="alert">{{error()}} <button (click)="load()">Recarregar</button></p> }
+  </section>
+}
+<dialog #modal aria-labelledby="lists-title" (cancel)="pending() && $event.preventDefault()">
+  <div class="line">
+    <h2 id="lists-title">{{createMode()?'Nova lista':'Salvar em listas'}}</h2>
+    <button aria-label="Fechar" [disabled]="pending()" (click)="modal.close()">×</button>
+  </div>
+  @if(hiddenGame()){ <p>Jogo oculto. Só você o verá, mesmo em listas públicas.</p> }
+  @if(createMode()){
+    <app-list-fields [form]="draft" />
+    <div class="actions">
+      <button [disabled]="pending()" (click)="game()?createMode.set(false):modal.close()">Cancelar</button>
+      <button class="accent" [disabled]="pending() || !draft.title.trim()" (click)="create()">{{game()?'Criar e adicionar':'Criar lista'}}</button>
+    </div>
+  } @else {
+    <p>Selecione para adicionar ou remover. As alterações são salvas na hora.</p>
+    @for(c of cards();track c.id){
+      <button class="choice" [disabled]="pending()" [attr.aria-pressed]="c.containsGame" (click)="toggle(c)">
+        <span>{{c.title}}<small>{{c.published?'Pública':'Privada'}} · {{c.total}} jogos</small></span>
+        <b>{{c.containsGame?'✓ Salvo':'+ Adicionar'}}</b>
+      </button>
+    }
+    <button class="accent" [disabled]="pending()" (click)="createMode.set(true)">+ Nova lista</button>
+  }
+  @if(pending()){<p role="status">Aguarde…</p>}
+  @if(error()){<p role="alert">{{error()}}</p>}
+</dialog>

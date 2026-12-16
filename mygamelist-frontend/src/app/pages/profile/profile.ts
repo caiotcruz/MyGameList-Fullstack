@@ -23,10 +23,12 @@ interface ChartBar {
   heightPc: number;
 }
 
+import { ListShelf } from '../../components/custom-lists/list-shelf';
+
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [ProfileComparison, PlatformBadge, AchievementHint, SafetyActions, CommonModule, GameList, FormsModule, RouterModule],
+  imports: [ListShelf, ProfileComparison, PlatformBadge, AchievementHint, SafetyActions, CommonModule, GameList, FormsModule, RouterModule],
   templateUrl: './profile.html',
   styleUrl: './profile.css'
 })
@@ -238,7 +240,9 @@ export class Profile implements OnInit, OnDestroy {
     });
   }
 
+  listRevision = 0;
   onListUpdated() {
+    this.listRevision++;
     this.carregarPerfil();
   }
 
