@@ -29,6 +29,11 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private String password;
 
+    @JsonIgnore
+    @lombok.ToString.Exclude
+    @Column(name = "google_subject", unique = true)
+    private String googleSubject;
+
     @Column(nullable = false, unique = true)
     private String name;
 

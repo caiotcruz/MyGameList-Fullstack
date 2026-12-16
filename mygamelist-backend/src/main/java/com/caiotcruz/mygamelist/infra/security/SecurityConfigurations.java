@@ -55,7 +55,7 @@ public class SecurityConfigurations {
                     }))
                 .authorizeHttpRequests(req -> req
                      .requestMatchers("/actuator/health/**", "/actuator/prometheus").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register", "/auth/verify",
+                    .requestMatchers(HttpMethod.POST, "/auth/google/start", "/auth/google", "/auth/login", "/auth/register", "/auth/verify",
                             "/auth/forgot-password", "/auth/reset-password", "/auth/resend-verification").permitAll()
                     .anyRequest().authenticated())
                 .addFilterBefore(authRateLimitFilter, UsernamePasswordAuthenticationFilter.class)

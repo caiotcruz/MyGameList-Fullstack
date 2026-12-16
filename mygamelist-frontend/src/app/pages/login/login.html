@@ -5,6 +5,8 @@
   <h2 class="brand-logo" (click)="router.navigate(['/'])">MyGameList</h2>
   <span class="subtitle">Faça login para gerenciar seus jogos</span>
   
+  <app-google-sign-in #google [disabled]="isLoading" />
+  @if (!google.active()) {
   <div class="form-group">
     <label for="email">Email</label>
     <input 
@@ -46,4 +48,5 @@
     <span>Novo por aqui?</span>
     <a (click)="!isLoading && goToRegister()">Crie sua conta</a>
   </div>
+  }
 </div>

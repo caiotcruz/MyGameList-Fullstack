@@ -6,6 +6,8 @@
   <h2>Junte-se a nós</h2>
   <span class="subtitle">Crie sua conta no MyGameList</span>
 
+  <app-google-sign-in #google [disabled]="isLoading" />
+  @if (!google.active()) {
   <div class="form-group">
     <label for="name">Nome de usuário</label>
     <input
@@ -57,4 +59,5 @@
     <span>Já tem uma conta?</span>
     <a routerLink="/login">Fazer Login</a>
   </div>
+  }
 </div>

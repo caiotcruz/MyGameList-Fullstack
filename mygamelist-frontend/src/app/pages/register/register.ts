@@ -8,10 +8,12 @@ import { CommonModule } from '@angular/common';
 import { finalize } from 'rxjs/operators';
 import { ApiResponse } from '../../models/api-response';
 
+import { GoogleSignIn } from '../../components/google-sign-in/google-sign-in';
+
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [FormsModule, RouterLink, CommonModule],
+  imports: [GoogleSignIn, FormsModule, RouterLink, CommonModule],
   templateUrl: './register.html',
   styleUrl: './register.css'
 })

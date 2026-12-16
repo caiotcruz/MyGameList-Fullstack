@@ -1,0 +1,33 @@
+<div #button [hidden]="active()" [attr.inert]="disabled() ? '' : null"></div>
+@if (loading() && !active()) { <p role="status">Carregando login com Google…</p> }
+@if (problem() && !active()) {
+  <div class="unavailable" role="status">
+    {{ problem() }}
+    <button type="button" (click)="reset()" [disabled]="disabled()">Tentar novamente</button>
+  </div>
+}
+@if (ready() && !active()) {
+  <div class="separator">ou use seu e-mail</div>
+}
+@if (error()) { <p role="alert">{{ error() }}</p> }
+@if (active()) {
+  @if (step(); as mode) {
+    <form (ngSubmit)="submit()">
+      @if (mode === 'CREATE') {
+        <p>Escolha como você vai aparecer na comunidade.</p>
+        <label for="google-name">Nome de usuário</label>
+        <input id="google-name" name="name" [(ngModel)]="value" autocomplete="nickname"
+          required minlength="2" [maxlength]="max" [disabled]="busy()">
+      } @else {
+        <p>Já existe uma conta com este e-mail. Confirme sua senha do MyGameList para vincular o Google.</p>
+        <label for="google-password">Senha do MyGameList</label>
+        <input id="google-password" name="password" type="password" autocomplete="current-password"
+          [(ngModel)]="value" required maxlength="72" [disabled]="busy()">
+      }
+      <button type="submit" [disabled]="busy() || (mode === 'CREATE' ? value.trim().length < 2 : !value)">
+        {{ busy() ? 'Aguarde…' : mode === 'CREATE' ? 'Criar minha conta' : 'Vincular e entrar' }}
+      </button>
+      <button class="back" type="button" (click)="reset()" [disabled]="busy()">Voltar</button>
+    </form>
+  } @else { <p role="status">Confirmando sua conta…</p> }
+}

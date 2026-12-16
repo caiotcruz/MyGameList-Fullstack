@@ -19,6 +19,22 @@ export class AuthService {
 
   constructor() { }
 
+  googleStart() {
+    return this.http.post<{clientId: string; nonce: string}>(this.apiUrl + '/google/start', {});
+  }
+
+  googleLogin(credential: string, fields: { name?: string; password?: string }) {
+    return this.http.post<{step: 'LINK' | 'CREATE' | 'DONE'; session: LoginResponse | null}>(
+      this.apiUrl + '/google', {credential, ...fields}
+    );
+  }
+
+  saveSession(session: LoginResponse) {
+    localStorage.setItem('token', session.token);
+    localStorage.setItem('userId', String(session.userId));
+    localStorage.setItem('userName', session.name);
+  }
+
   login(credentials: any) {
     return this.http.post<ApiResponse<LoginResponse>>(`${this.apiUrl}/login`, credentials);
   }

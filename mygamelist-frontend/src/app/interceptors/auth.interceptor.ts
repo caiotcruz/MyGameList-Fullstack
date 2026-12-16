@@ -10,7 +10,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   if (!isApiRequest(req.url, environment.apiUrl, window.location.origin)) return next(req);
   const pathname = new URL(req.url, window.location.origin).pathname;
-  const isPublicAuth = /\/auth\/(login|register|verify|forgot-password|reset-password)$/.test(pathname);
+  const isPublicAuth = /\/auth\/(google(?:\/start)?|login|register|verify|forgot-password|reset-password)$/.test(pathname);
   const token = localStorage.getItem('token');
   const request = token && !isPublicAuth ? req.clone({
     setHeaders: { Authorization: `Bearer ${token}` }

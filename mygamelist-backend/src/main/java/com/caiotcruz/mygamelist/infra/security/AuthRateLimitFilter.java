@@ -14,6 +14,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         if("POST".equals(req.getMethod()) && RequestLimits.authPath(path)) {
             try {
                 String group=path.substring(path.lastIndexOf('/')+1);
+                if(path.equals("/auth/google"))limits.check("google_global","all",300,60);
                 if(path.endsWith("/login"))limits.check("login_global","all",300,60);
                 if(path.endsWith("/register"))limits.check("registration_global","all",30,3600);
                 if(path.endsWith("/register")||path.endsWith("/forgot-password")||path.endsWith("/resend-verification"))

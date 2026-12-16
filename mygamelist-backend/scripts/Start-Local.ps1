@@ -33,6 +33,10 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de plataformas do perfil.' }
         docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -v ON_ERROR_STOP=1 -f /tmp/008_profile_platforms.sql
         if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de plataformas do perfil.' }
+        docker compose --env-file .env cp scripts/009_google.sql postgres:/tmp/009_google.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao do Google.' }
+        docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -v ON_ERROR_STOP=1 -f /tmp/009_google.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao do Google.' }
     }
     & ./mvnw.cmd spring-boot:run
 } finally { Pop-Location }

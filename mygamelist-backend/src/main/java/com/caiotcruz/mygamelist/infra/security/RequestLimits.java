@@ -13,5 +13,5 @@ public final class RequestLimits {
     public static void boundedQuery(String query,int max){
         if(query==null || query.isBlank() || query.length()>max)throw new IllegalArgumentException("Invalid query");
     }
-    public static boolean authPath(String path){return java.util.Set.of("/auth/login","/auth/register","/auth/verify","/auth/forgot-password","/auth/reset-password","/auth/resend-verification").contains(path);}
+    public static boolean authPath(String path){return java.util.Set.of("/auth/google/start", "/auth/google", "/auth/login","/auth/register","/auth/verify","/auth/forgot-password","/auth/reset-password","/auth/resend-verification").contains(path);}
 }

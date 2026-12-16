@@ -4,10 +4,12 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { CommonModule } from '@angular/common';
 
+import { GoogleSignIn } from '../../components/google-sign-in/google-sign-in';
+
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [GoogleSignIn, FormsModule, CommonModule],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
@@ -38,12 +40,7 @@ export class Login {
     this.authService.login(credentials).subscribe({
       next: (res) => { 
         this.isLoading = false;
-        const userData = res.data;
-        
-        localStorage.setItem('token', userData.token);
-        localStorage.setItem('userId', userData.userId.toString());
-        localStorage.setItem('userName', userData.name);
-
+        this.authService.saveSession(res.data);
         this.router.navigate(['/home']);
       },
       error: (err) => {

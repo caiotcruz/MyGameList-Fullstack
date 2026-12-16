@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface UserRepository extends JpaRepository<User, Long> {
     
+    User findByGoogleSubject(String googleSubject);
     User findByEmail(String email);
 
     boolean existsByEmail(String email);
