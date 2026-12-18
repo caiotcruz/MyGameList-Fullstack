@@ -15,6 +15,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 @FeignClient(primary = false, name = "rawgClient", url = "${api.rawg.url}")
 public interface RawgClient {
     @GetMapping("/games")
+    com.caiotcruz.mygamelist.dto.RawgReleases releases(
+        @RequestParam("key") String key, @RequestParam("dates") String dates,
+        @RequestParam("parent_platforms") String parents, @RequestParam("ordering") String ordering,
+        @RequestParam("page_size") int size, @RequestParam("page") int page);
+
+    @GetMapping("/games")
     com.caiotcruz.mygamelist.dto.rawg.RawgRecommendationPage recommendationCandidates(
         @RequestParam("key") String apiKey, @RequestParam("genres") String genre,
         @RequestParam("page_size") int pageSize, @RequestParam("page") int page,

@@ -85,13 +85,7 @@ public class GameService {
         int pageNumber=page==null?1:page;
         if(pageNumber<1 || pageNumber>100)throw new IllegalArgumentException("Invalid page");
         if (!filters.console().isEmpty()) {
-            // Resolve current upstream IDs from metadata instead of hard-coding console IDs.
-            var parents=rawgClient.parentPlatforms(apiKey,100);
-            var matches=parents==null || parents.results()==null ? java.util.List.<com.caiotcruz.mygamelist.dto.RawgParentPlatforms.Parent>of() : parents.results().stream()
-                .filter(p->filters.parentSlugs().contains(p.slug()) && p.id()!=null && p.id()>0).toList();
-            if(matches.stream().map(com.caiotcruz.mygamelist.dto.RawgParentPlatforms.Parent::slug).distinct().count()!=filters.parentSlugs().size())
-                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,"Não foi possível carregar o filtro de consoles. Tente novamente.");
-            String ids=matches.stream().map(p->p.id()).distinct().sorted().map(String::valueOf).collect(java.util.stream.Collectors.joining(","));
+            String ids=parentIds(filters);
             return rawgClient.searchByConsole(apiKey,term.isEmpty()?null:term,16,pageNumber,
                 filters.genre().isEmpty()?null:filters.genre(),filters.metacriticRange(),filters.ordering().isEmpty()?null:filters.ordering(),ids).results();
         }
@@ -410,4 +404,15 @@ public class GameService {
         boolean hidden,
         com.caiotcruz.mygamelist.model.enums.GamePlatform platform
     ) {}
+
+    String parentIds(com.caiotcruz.mygamelist.dto.GameSearchFilters filters) {
+        if(filters.console().isEmpty()) return null;
+        // Resolve current upstream IDs from metadata instead of hard-coding console IDs.
+        var parents=rawgClient.parentPlatforms(apiKey,100);
+        var matches=parents==null || parents.results()==null ? java.util.List.<com.caiotcruz.mygamelist.dto.RawgParentPlatforms.Parent>of() : parents.results().stream()
+            .filter(p->filters.parentSlugs().contains(p.slug()) && p.id()!=null && p.id()>0).toList();
+        if(matches.stream().map(com.caiotcruz.mygamelist.dto.RawgParentPlatforms.Parent::slug).distinct().count()!=filters.parentSlugs().size())
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,"Não foi possível carregar o filtro de consoles. Tente novamente.");
+        return matches.stream().map(p->p.id()).distinct().sorted().map(String::valueOf).collect(java.util.stream.Collectors.joining(","));
+    }
 }

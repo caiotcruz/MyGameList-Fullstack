@@ -35,6 +35,11 @@ public class CachedRawgClient implements RawgClient {
   if(result!=null) try { redis.opsForValue().set(key,json.writeValueAsString(result),Duration.ofSeconds(seconds)); } catch(Exception e) { metrics.counter("mgl.rawg.cache","result","error").increment(); }
   return result;
  }
+ @Override
+ public RawgReleases releases(String key,String dates,String parents,String ordering,int size,int page) {
+  return cached("releases",new Object[]{dates,parents,ordering,size,page},RawgReleases.class,3600,
+   ()->delegate.releases(key,dates,parents,ordering,size,page));
+ }
  public RawgRecommendationPage recommendationCandidates(String apiKey,String genre,int size,int page,String ordering) {
   return cached("recommendationCandidates",new Object[]{genre,size,page,ordering},RawgRecommendationPage.class,3600,
    ()->delegate.recommendationCandidates(apiKey,genre,size,page,ordering));

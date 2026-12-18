@@ -1,0 +1,67 @@
+<main>
+  <a routerLink="/search" class="back">← Voltar à busca</a>
+  <header>
+    <h1>Lançamentos<span>.</span></h1>
+    <select aria-label="Filtrar por plataforma" [value]="platform()" (change)="changeConsole($any($event.target).value)">
+      <option value="">Todas as plataformas</option>
+      @for(c of consoles;track c.id){<option [value]="c.id">{{c.label}}</option>}
+    </select>
+  </header>
+  <div class="layout">
+    <aside>
+      <div class="month">
+        <button aria-label="Mês anterior" [disabled]="offset()===-24" (click)="move(offset()-1)">‹</button>
+        <h2 aria-live="polite">{{calendar().name}} <span>{{calendar().year}}</span></h2>
+        <button aria-label="Próximo mês" [disabled]="offset()===24" (click)="move(offset()+1)">›</button>
+      </div>
+      <div class="grid" role="group" aria-label="Dias do mês">
+        @for(name of weekdays;track name){<small>{{name}}</small>}
+        @for(n of calendar().days;track n){
+          <button [style.grid-column-start]="n===1?calendar().first+1:null"
+            [attr.aria-label]="n+' de '+calendar().name+(marked().has(n)?', com lançamentos carregados':'')"
+            [attr.aria-current]="!offset() && n===+today.slice(-2)?'date':null"
+            [attr.aria-pressed]="day()===n" [class.mark]="marked().has(n)" (click)="select(n)">{{n}}</button>
+        }
+      </div>
+      <p class="legend">Datas com jogos carregados</p>
+      <div class="actions">
+        <button (click)="move(0)">Mês atual</button>
+        <button class="accent" [disabled]="!day()" (click)="select(null)">Ver mês inteiro</button>
+      </div>
+      <p>Selecione qualquer dia, mesmo sem ponto, para consultar os lançamentos dessa data.</p>
+    </aside>
+    <section [attr.aria-busy]="busy()">
+      <div class="heading">
+        <h2>{{day()?day()+' de '+calendar().name.toLowerCase():'Agenda de '+calendar().name.toLowerCase()}}</h2>
+        @if(items().length){<small>{{items().length}} {{items().length===1?'jogo':'jogos'}}</small>}
+      </div>
+      <p>Datas gerais da <a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">RAWG</a>.
+        Podem mudar ou variar por plataforma.</p>
+      @for(group of groups();track group.date){
+        <div class="group">
+          <time [attr.datetime]="group.date" [class.current]="group.date===today">
+            <b>{{group.number}}</b>{{group.date===today?'Hoje':group.weekday}}
+          </time>
+          <div class="titles">
+            @for(game of group.games;track game.id){
+              <a class="game" [routerLink]="['/game',game.id]">
+                <img [src]="game.cover || 'no-image.svg'" loading="lazy" alt=""
+                  (error)="$any($event.target).src.endsWith('no-image.svg') || ($any($event.target).src='no-image.svg')">
+                <div><strong>{{game.title}}</strong>
+                  @if(game.platforms.length){<small>{{game.platforms.join(' · ')}}</small>}
+                </div>
+                <span aria-hidden="true">›</span>
+              </a>
+            }
+          </div>
+        </div>
+      }
+      <div class="state" aria-live="polite">
+        @if(busy()){Consultando lançamentos…}
+        @else if(failure()){<p role="alert">{{failure()}}</p><button (click)="load(more())">Tentar novamente</button>}
+        @else if(more()){<button class="accent" (click)="load(true)">Carregar mais jogos</button>}
+        @else if(!items().length){<p>Nenhum lançamento com data definida para esta seleção.</p>}
+      </div>
+    </section>
+  </div>
+</main>

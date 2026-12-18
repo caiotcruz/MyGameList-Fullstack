@@ -20,6 +20,9 @@
     </div>
 
     <button type="button" class="active-filters-summary" *ngIf="activeFilterCount" (click)="clearFilters()">{{activeFilterCount}} filtro(s) ativo(s) · Limpar</button>
+    <a routerLink="/releases" class="calendar-link">
+      <i class="fa-regular fa-calendar-days" aria-hidden="true"></i> Calendário de lançamentos <span aria-hidden="true">↗</span>
+    </a>
   </header>
 
   <section class="trending-carousel-section" *ngIf="!hasSearch && games.length === 0 && displayTrendingGames.length > 0">

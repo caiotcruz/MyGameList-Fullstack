@@ -7,6 +7,7 @@ export const routes: Routes = [
     { path: 'privacy', canActivate: [authGuard], loadComponent: () => import('./pages/privacy/privacy').then(m => m.Privacy) },
     { path: '', redirectTo: 'landing', pathMatch: 'full' },
     { path: 'login', loadComponent: () => import('./pages/login/login').then(m => m.Login) },
+    { path: 'releases', canActivate: [authGuard], loadComponent: () => import('./pages/releases/releases').then(m => m.Releases) },
     { path: 'search', canActivate: [authGuard], loadComponent: () => import('./pages/search/search').then(m => m.Search) },
     { path: 'community', canActivate: [authGuard], loadComponent: () => import('./pages/community/community').then(m => m.Community) },
     { path: 'profile/:id', canActivate: [authGuard], loadComponent: () => import('./pages/profile/profile').then(m => m.Profile) },
