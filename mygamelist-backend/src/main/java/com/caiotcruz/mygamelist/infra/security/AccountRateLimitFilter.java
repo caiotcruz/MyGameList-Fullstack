@@ -23,6 +23,7 @@ public class AccountRateLimitFilter extends OncePerRequestFilter {
                 }
                 if(path.equals("/games/recommendations"))limits.check("recommendations",id,6,60);
                 else if(path.startsWith("/games/"))limits.check("catalog",id,60,60);
+                if(path.equals("/community/activities/posts") && req.getMethod().equals("POST"))limits.check("posts",id,5,60);
                 if(path.equals("/safety/reports") && req.getMethod().equals("POST"))limits.check("reports",id,5,3600);
             }catch(SecurityRejection e){SecurityResponses.reject(res,e);return;}
         }

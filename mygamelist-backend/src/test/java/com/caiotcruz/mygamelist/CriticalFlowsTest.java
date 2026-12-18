@@ -354,4 +354,53 @@ alice=user();bob=user();charlie=user();game1=game();game2=game();}
   assertTrue(users.findById(alice.getId()).orElseThrow().getDisplayedPlatforms().isEmpty());
  }
 
+
+ private static final String FEED="/community/activities";
+ @Test void standalonePostOwnershipInteractionsAndDeletion() throws Exception {
+  followForGame(bob,alice);
+  var created=call(alice,"POST",FEED+"/posts",Map.of("text","Uma pergunta","spoiler",true));ok(created);
+  String url=FEED+"/posts/"+created.body;
+  var visible=call(bob,"GET",FEED+"?kind=POST&scope=FOLLOWING",null);ok(visible);
+  assertTrue(visible.body.contains("Uma pergunta"));
+  for(String suffix:List.of("?scope=MINE","?scope=FRIENDS","?hideSpoilers=true","?kind=REVIEWED"))
+   assertFalse(call(bob,"GET",FEED+suffix,null).body.contains("Uma pergunta"));
+  assertFalse(call(charlie,"GET",FEED,null).body.contains("Uma pergunta"));
+  assertEquals(404,call(bob,"DELETE",url,null).status);
+  assertEquals(404,call(bob,"PUT",url,Map.of("text","inválido")).status);
+  ok(call(bob,"POST",FEED+"/"+created.body+"/like",null));
+  ok(call(bob,"POST",FEED+"/"+created.body+"/comments",Map.of("text","Resposta")));
+  assertTrue(call(alice,"GET","/notifications",null).body.contains("COMMENT"));
+  ok(call(alice,"PUT",url,Map.of("text","Nova pergunta")));
+  followForGame(alice,bob);
+  var friends=call(bob,"GET",FEED+"?scope=FRIENDS&hideSpoilers=true",null);ok(friends);
+  assertTrue(friends.body.contains("Nova pergunta") && friends.body.contains("Resposta"));
+  ok(call(alice,"DELETE",url,null));
+  assertFalse(call(bob,"GET",FEED,null).body.contains("Nova pergunta"));
+  assertEquals(404,call(bob,"POST",FEED+"/"+created.body+"/like",null).status);
+ }
+ @Test void linkedPostUsesPublicLibraryAndFiltersKeepWholeGroups() throws Exception {
+  var draft=Map.of("gameId",game1.getId(),"text","Dica de jogo");
+  assertEquals(404,call(alice,"POST",FEED+"/posts",draft).status);
+  ok(add(alice,game1,false));
+  var review=call(alice,"GET",FEED+"?kind=REVIEWED",null);ok(review);
+  assertTrue(review.body.contains("ADDED_TO_LIST") && review.body.contains("REVIEWED"));
+  var anchor=json.readTree(review.body).get("items").get(0).get("id").asLong();
+  assertEquals(404,call(alice,"DELETE",FEED+"/posts/"+anchor,null).status);
+  ok(call(alice,"POST",FEED+"/posts",draft));
+  followForGame(bob,alice);
+  assertTrue(call(bob,"GET",FEED,null).body.contains("Dica de jogo"));
+  ok(call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"isHidden",true)));
+  assertFalse(call(bob,"GET",FEED,null).body.contains("Dica de jogo"));
+  assertEquals(404,call(alice,"POST",FEED+"/posts",draft).status);
+ }
+ @Test void postLimitsAndCursor() throws Exception {
+  for(String text:List.of("   ","x".repeat(5001)))
+   assertEquals(400,call(alice,"POST",FEED+"/posts",Map.of("text",text)).status);
+  for(int i=0;i<21;i++)ok(call(alice,"POST",FEED+"/posts",Map.of("text","Mensagem "+i)));
+  var page=json.readTree(call(alice,"GET",FEED+"?kind=POST",null).body);
+  assertEquals(20,page.get("items").size());
+  var last=json.readTree(call(alice,"GET",FEED+"?kind=POST&before="+page.get("nextCursor").asLong(),null).body);
+  assertEquals(1,last.get("items").size());
+  assertEquals("Mensagem 0",last.get("items").get(0).get("reviewText").asString());
+ }
 }

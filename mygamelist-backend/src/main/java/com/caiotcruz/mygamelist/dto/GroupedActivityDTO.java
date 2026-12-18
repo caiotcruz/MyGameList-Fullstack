@@ -35,7 +35,7 @@ public record GroupedActivityDTO(
                 .map(a -> Integer.valueOf(a.getDetail())).findFirst().orElse(null);
 
         Activity reviewActivity = group.stream()
-                .filter(a -> a.getType() == ActivityType.REVIEWED)
+                .filter(a -> a.getType() == ActivityType.REVIEWED || a.getType() == ActivityType.POST)
                 .findFirst().orElse(null);
 
         String reviewText = reviewActivity != null ? reviewActivity.getDetail() : null;

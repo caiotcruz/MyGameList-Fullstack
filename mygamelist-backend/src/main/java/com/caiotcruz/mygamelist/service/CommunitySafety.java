@@ -26,7 +26,7 @@ public class CommunitySafety {
  public void requireVisible(Long a,Long b){if(blocked(a,b))throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Conteúdo indisponível devido a um bloqueio.");}
  public void requireProfile(Long id){requireVisible(me().getId(),id);}
  public boolean isPublicActivity(Long id){
-  return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM tb_activities a JOIN tb_user_game_list e ON e.user_id=a.user_id AND e.game_id=a.game_id WHERE a.id=? AND a.is_private=false AND e.is_hidden=false)",Boolean.class,id));
+  return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM tb_activities a WHERE a.id=? AND a.is_private=false AND ((a.type='POST' AND a.game_id IS NULL) OR EXISTS (SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false)))",Boolean.class,id));
  }
  public void requirePublicActivity(Long id){if(!isPublicActivity(id))throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Conteúdo indisponível.");}
  public void requirePublicReview(Long id){

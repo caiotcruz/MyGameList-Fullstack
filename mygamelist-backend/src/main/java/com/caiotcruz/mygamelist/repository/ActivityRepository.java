@@ -28,15 +28,23 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
             SELECT f.followed_id FROM tb_follows f WHERE f.follower_id = :userId
         ))
         AND a.is_private = false
-        AND EXISTS (SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false)
+        AND ((a.type='POST' AND a.game_id IS NULL) OR EXISTS (SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false))
         AND NOT EXISTS(SELECT 1 FROM tb_user_blocks b WHERE (b.blocker_id=:userId AND b.blocked_id=a.user_id) OR (b.blocked_id=:userId AND b.blocker_id=a.user_id))
+        AND (:scope='ALL' OR (:scope='MINE' AND a.user_id=:userId)
+             OR (:scope='FOLLOWING' AND a.user_id<>:userId)
+             OR (:scope='FRIENDS' AND a.user_id<>:userId AND EXISTS (
+                  SELECT 1 FROM tb_follows r WHERE r.follower_id=a.user_id AND r.followed_id=:userId)))
         GROUP BY COALESCE(a.group_id, 'legacy-' || CAST(a.id AS text))
         HAVING MAX(a.id) < :beforeId
+           AND (:kind='ALL' OR BOOL_OR(a.type=:kind))
+           AND (:hideSpoilers=false OR NOT BOOL_OR(a.is_spoiler))
         ORDER BY MAX(a.id) DESC
         LIMIT :limit
         """, nativeQuery = true)
     List<FeedGroup> findFeedGroups(@Param("userId") Long userId,
-                                  @Param("beforeId") long beforeId, @Param("limit") int limit);
+                                  @Param("beforeId") long beforeId, @Param("limit") int limit,
+                                  @Param("scope") String scope, @Param("kind") String kind,
+                                  @Param("hideSpoilers") boolean hideSpoilers);
 
     @Query(value = """
         SELECT a.* FROM tb_activities a
@@ -45,7 +53,7 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
               SELECT f.followed_id FROM tb_follows f WHERE f.follower_id = :userId
           ))
         AND a.is_private = false
-        AND EXISTS (SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false)
+        AND ((a.type='POST' AND a.game_id IS NULL) OR EXISTS (SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false))
         AND NOT EXISTS(SELECT 1 FROM tb_user_blocks b WHERE (b.blocker_id=:userId AND b.blocked_id=a.user_id) OR (b.blocked_id=:userId AND b.blocker_id=a.user_id))
         ORDER BY a.id DESC
         """, nativeQuery = true)

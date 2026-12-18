@@ -29,8 +29,8 @@ public class ReportService {
     case CUSTOM_LIST -> "SELECT owner_id AS owner,concat(title, ' ', description) AS text FROM tb_custom_lists WHERE id=? AND published";
     case LIST_COMMENT -> "SELECT c.user_id AS owner,c.body AS text,l.owner_id AS author FROM tb_custom_comments c JOIN tb_custom_lists l ON l.id=c.list_id WHERE c.id=? AND l.published";
     case USER -> "SELECT id AS owner,name AS text FROM tb_users WHERE id=?";
-    case ACTIVITY -> "SELECT a.user_id AS owner,a.detail AS text FROM tb_activities a WHERE a.id=? AND a.is_private=false AND EXISTS(SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false)";
-    case COMMENT -> "SELECT c.user_id AS owner,c.text FROM tb_comments c JOIN tb_activities a ON a.id=c.activity_id WHERE c.id=? AND a.is_private=false AND EXISTS(SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false)";
+    case ACTIVITY -> "SELECT a.user_id AS owner,a.detail AS text FROM tb_activities a WHERE a.id=? AND a.is_private=false AND ((a.type='POST' AND a.game_id IS NULL) OR EXISTS (SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false))";
+    case COMMENT -> "SELECT c.user_id AS owner,c.text FROM tb_comments c JOIN tb_activities a ON a.id=c.activity_id WHERE c.id=? AND a.is_private=false AND ((a.type='POST' AND a.game_id IS NULL) OR EXISTS (SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false))";
     case REVIEW -> "SELECT user_id AS owner,review AS text FROM tb_user_game_list WHERE id=? AND is_hidden=false AND review IS NOT NULL AND LENGTH(review)>0";
     default -> throw new IllegalArgumentException();
    };rows=db.queryForList(sql,request.targetId());

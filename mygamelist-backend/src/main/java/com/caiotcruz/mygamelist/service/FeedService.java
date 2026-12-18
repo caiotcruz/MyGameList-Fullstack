@@ -20,10 +20,13 @@ public class FeedService {
         this.grouping = grouping;
     }
 
-    @Transactional(readOnly = true)
-    public FeedPageDTO page(User user, Long before) {
+    public enum Scope { ALL, MINE, FOLLOWING, FRIENDS }
+    public enum Kind { ALL, POST, REVIEWED, RATED, CHANGED_STATUS, ADDED_TO_LIST }
+
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public FeedPageDTO page(User user, Long before, Scope scope, Kind kind, boolean hideSpoilers) {
         if (before != null && before <= 0) throw new IllegalArgumentException("Cursor inválido");
-        var candidates = activities.findFeedGroups(user.getId(), before == null ? Long.MAX_VALUE : before, PAGE_SIZE + 1);
+        var candidates = activities.findFeedGroups(user.getId(), before == null ? Long.MAX_VALUE : before, PAGE_SIZE + 1, scope.name(), kind.name(), hideSpoilers);
         if (candidates.isEmpty()) return new FeedPageDTO(List.of(), null, false);
         boolean hasMore = candidates.size() > PAGE_SIZE;
         var selected = candidates.subList(0, Math.min(PAGE_SIZE, candidates.size()));

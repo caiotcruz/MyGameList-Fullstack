@@ -1,7 +1,37 @@
+<section class="composer" aria-label="Nova publicação">
+  <textarea aria-label="Texto da publicação" rows="3" placeholder="O que você está jogando? Compartilhe com a sua rede…"
+    [(ngModel)]="draft.text" (ngModelChange)="keepDraft()" [disabled]="saving" [maxLength]="limits.POST"></textarea>
+  <div class="composer-tools">
+    <select aria-label="Vincular jogo público da sua biblioteca" [(ngModel)]="draft.gameId" (ngModelChange)="keepDraft()" [disabled]="saving">
+      <option [ngValue]="null">Sem jogo</option>
+      @for(game of games; track game.id){<option [ngValue]="game.id">{{game.title}}</option>}
+    </select>
+    <label><input type="checkbox" [(ngModel)]="draft.spoiler" (ngModelChange)="keepDraft()" [disabled]="saving"> Contém spoiler</label>
+    <small>{{draft.text.length}} / {{limits.POST}}</small>
+    <button class="publish" type="button" (click)="publish()" [disabled]="saving || !draft.text.trim() || draft.text.length>limits.POST">{{saving?'Enviando…':'Publicar'}}</button>
+  </div>
+  @if(draft.gameId){<p class="hint">Se você ocultar ou remover o jogo, esta publicação também sairá do feed.</p>}
+</section>
+<div class="filters">
+  <div class="scopes" role="group" aria-label="Filtrar por autor">
+    @for(scope of scopes; track scope[0]){
+      <button type="button" [attr.aria-pressed]="filters.scope===scope[0]" (click)="filters.scope=scope[0];reload()">{{scope[1]}}</button>
+    }
+  </div>
+  <select aria-label="Tipo de atividade" [(ngModel)]="filters.kind" (ngModelChange)="reload()">
+    <option value="ALL">Todas as atividades</option>
+    <option value="POST">Publicações</option>
+    <option value="REVIEWED">Reviews</option>
+    <option value="RATED">Notas</option>
+    <option value="CHANGED_STATUS">Mudanças de status</option>
+    <option value="ADDED_TO_LIST">Jogos adicionados</option>
+  </select>
+  <label><input type="checkbox" [(ngModel)]="filters.hideSpoilers" (ngModelChange)="reload()"> Ocultar spoilers</label>
+</div>
 <div class="activities-wrapper">
   <div class="activity-card-glass" *ngFor="let item of activities">
 
-    <div class="game-cover-wrapper">
+    <div class="game-cover-wrapper" *ngIf="item.game">
       <img [src]="item.game.coverUrl" class="game-cover" [routerLink]="['/game', item.game.rawgId]">
 
       <div class="rating-badge" *ngIf="temNota(item)">
@@ -15,10 +45,10 @@
           <span class="user-link" [routerLink]="['/profile', item.user.id]">{{ item.user.name }}</span>
 
           <span class="action-tag">
-            {{ hasAction(item, 'ADDED_TO_LIST') ? 'adicionou à biblioteca' : getActionText(item.type) }}
+            {{ hasAction(item,'POST') ? (item.game ? 'publicou sobre' : 'publicou') : hasAction(item,'ADDED_TO_LIST') ? 'adicionou à biblioteca' : 'atualizou' }}
           </span>
 
-          <span class="game-link" [routerLink]="['/game', item.game.rawgId]">{{ item.game.title }}</span>
+          <span class="game-link" *ngIf="item.game" [routerLink]="['/game', item.game.rawgId]">{{ item.game.title }}</span>
         </p>
 
         <div class="combo-details">
@@ -27,7 +57,7 @@
             {{ formatStatus(item.statusDetail) }}
           </span>
 
-          <span class="mini-tag review" *ngIf="item.reviewText || hasAction(item, 'REVIEWED')">
+          <span class="mini-tag review" *ngIf="hasAction(item, 'REVIEWED')">
             <span class="fa-solid fa-file-lines"></span> Review
           </span>
 
@@ -36,15 +66,31 @@
           </span>
         </div>
 
-        <div class="post-review-content" *ngIf="item.reviewText">
+        @if(item.edit){
+          <div class="composer inline-editor">
+            <textarea rows="5" aria-label="Editar texto" [(ngModel)]="item.edit.text" [maxLength]="limits.POST" [disabled]="item.pending"></textarea>
+            <div class="composer-tools">
+              <label><input type="checkbox" [(ngModel)]="item.edit.spoiler" [disabled]="item.pending"> Contém spoiler</label>
+              <small>{{item.edit.text.length}} / {{limits.POST}}</small>
+              <button type="button" class="action-btn" (click)="item.edit=null" [disabled]="item.pending">Cancelar</button>
+              <button type="button" class="publish" (click)="saveEdit(item)" [disabled]="item.pending || !item.edit.text.trim()">Salvar</button>
+            </div>
+          </div>
+        }
+        <div class="post-review-content" *ngIf="item.reviewText && !item.edit">
 
-          <div class="spoiler-warning-glass" *ngIf="item.reviewSpoiler && !item.showSpoilerText" (click)="toggleSpoiler(item)">
+          <button type="button" class="spoiler-warning-glass" *ngIf="item.reviewSpoiler && !item.showSpoilerText" (click)="toggleSpoiler(item)">
             <span class="fa-solid fa-eye-slash spoiler-icon"></span>
             <span class="spoiler-text">Contém spoilers • <strong>Clique para ver</strong></span>
-          </div>
+          </button>
 
           <div class="review-text-container" *ngIf="!item.reviewSpoiler || item.showSpoilerText">
-            <p class="review-text-bubble">"{{ item.reviewText }}"</p>
+            @if(hasAction(item,'POST')){
+              <p class="post-body">{{item.expanded ? item.reviewText : (item.reviewText | slice:0:600)}}{{!item.expanded && item.reviewText.length>600?'…':''}}</p>
+              @if(item.reviewText.length>600){
+                <button type="button" class="more" (click)="item.expanded=!item.expanded">{{item.expanded?'Mostrar menos':'Ler mais'}}</button>
+              }
+            } @else {<p class="review-text-bubble">"{{ item.reviewText }}"</p>}
 
             <button type="button" class="btn-hide-spoiler-glass" *ngIf="item.reviewSpoiler" (click)="toggleSpoiler(item)">
               <span class="fa-solid fa-eye"></span>
@@ -71,6 +117,10 @@
           </span>
           <span class="count">{{ item.comments?.length || 0 }}</span>
         </button>
+        @if(hasAction(item,'POST') && item.user.id===myId && !item.edit){
+          <button type="button" class="more own" [disabled]="item.pending" (click)="item.edit={text:item.reviewText,spoiler:item.reviewSpoiler,gameId:item.game?.id ?? null}">Editar</button>
+          <button type="button" class="more danger" [disabled]="item.pending" (click)="remove(item)">Excluir</button>
+        }
         <app-safety-actions targetType="ACTIVITY" [targetId]="item.id" [ownerId]="item.user.id" />
       </div>
 
@@ -105,7 +155,7 @@
 </div>
 <div class="feed-pagination">
   <p *ngIf="feedError" role="alert">Não foi possível carregar o feed. Tente novamente.</p>
-  <p *ngIf="!loading && !feedError && activities.length === 0">Ainda não há atividades. Adicione um jogo ou siga alguém para começar.</p>
+  <p *ngIf="!loading && !feedError && activities.length === 0">Nenhuma atividade encontrada com estes filtros.</p>
   <button type="button" *ngIf="hasMore" [disabled]="loading" (click)="loadMore()">
     {{ loading ? 'Carregando…' : feedError ? 'Tentar novamente' : 'Ver mais atividades' }}
   </button>

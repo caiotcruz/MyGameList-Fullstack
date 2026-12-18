@@ -1,48 +1,44 @@
 package com.caiotcruz.mygamelist.controller;
 
-import com.caiotcruz.mygamelist.dto.CommentDTO;
-import com.caiotcruz.mygamelist.dto.CreateCommentDTO;
-import com.caiotcruz.mygamelist.dto.FeedPageDTO;
-import com.caiotcruz.mygamelist.service.FeedService;
-import com.caiotcruz.mygamelist.model.Activity;
-import com.caiotcruz.mygamelist.model.User;
-import com.caiotcruz.mygamelist.repository.ActivityRepository;
-import com.caiotcruz.mygamelist.repository.UserRepository;
-import com.caiotcruz.mygamelist.service.ActivityGroupingService;
-import com.caiotcruz.mygamelist.service.ActivityService;
-import com.caiotcruz.mygamelist.service.SocialService;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
+import com.caiotcruz.mygamelist.dto.*;
+import com.caiotcruz.mygamelist.service.*;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/community/activities")
+@lombok.RequiredArgsConstructor
 public class ActivityController {
-
     private final ActivityService activityService;
     private final SocialService socialService;
     private final FeedService feedService;
-
-    public ActivityController(ActivityService activityService, SocialService socialService, FeedService feedService) {
-        this.activityService = activityService;
-        this.socialService = socialService;
-        this.feedService = feedService;
-    }
+    private final FeedPosts posts;
 
     @GetMapping
-    public FeedPageDTO getMyFeed(
-            @org.springframework.web.bind.annotation.RequestParam(required = false) Long before) {
-        return feedService.page(activityService.getAuthenticatedUser(), before);
+    public FeedPageDTO getMyFeed(@RequestParam(required=false) Long before,
+            @RequestParam(defaultValue="ALL") FeedService.Scope scope,
+            @RequestParam(defaultValue="ALL") FeedService.Kind kind,
+            @RequestParam(defaultValue="false") boolean hideSpoilers) {
+        return feedService.page(activityService.getAuthenticatedUser(), before, scope, kind, hideSpoilers);
+    }
+
+    @PostMapping("/posts")
+    @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
+    public Long publish(@RequestBody @Valid FeedPosts.Draft draft) {
+        return posts.create(draft);
+    }
+
+    @PutMapping("/posts/{id}")
+    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void edit(@PathVariable Long id, @RequestBody @Valid FeedPosts.Draft draft) {
+        posts.edit(id, draft);
+    }
+
+    @DeleteMapping("/posts/{id}")
+    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        posts.remove(id);
     }
 
     @PostMapping("/{id}/like")

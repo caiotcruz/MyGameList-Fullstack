@@ -12,9 +12,9 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     @org.springframework.data.jpa.repository.Query("""
         SELECT n FROM Notification n LEFT JOIN n.activity a
-        WHERE n.user = :user AND (a IS NULL OR (a.privateEntry = false AND EXISTS (
+        WHERE n.user = :user AND (a IS NULL OR (a.privateEntry = false AND ((a.type = 'POST' AND a.game IS NULL) OR EXISTS (
             SELECT e.id FROM UserGameList e WHERE e.user.id=a.user.id AND e.game.id=a.game.id AND e.hidden=false
-        ))) ORDER BY n.createdAt DESC
+        )))) ORDER BY n.createdAt DESC
         """)
     List<Notification> findVisibleByUser(@org.springframework.data.repository.query.Param("user") User user);
 

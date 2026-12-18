@@ -29,6 +29,7 @@ export class Home implements OnInit {
   userExperience = 0;
   readonly xpPerLevel = 1000;
 
+  publicGames: {id:number;title:string}[] = [];
   currentlyPlayingGame: any = null;
   trendingGame: any = null;
 
@@ -64,6 +65,9 @@ export class Home implements OnInit {
     this.communityService.getUserList(this.myId).subscribe({
       next: (games: any[]) => {
         if (games && games.length > 0) {
+          this.publicGames = games.filter(e => !e.hidden && !e.isHidden && e.game?.id)
+            .map(e => ({id:e.game.id,title:e.game.title}))
+            .sort((a,b) => a.title.localeCompare(b.title,'pt-BR'));
           this.currentlyPlayingGame = games.find(g => g.status === 'PLAYING') || null;
           this.cdr.detectChanges();
         }

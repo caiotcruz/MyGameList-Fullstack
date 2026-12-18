@@ -31,7 +31,7 @@ public class Activity {
     private User user;
 
     @ManyToOne
-    @JoinColumn(name = "game_id", nullable = false)
+    @JoinColumn(name = "game_id")
     private Game game;
 
     @Column(name = "group_id")
