@@ -24,6 +24,8 @@
       </div>
     </header>
 
+    <app-recap />
+
     <section class="action-hub-grid">
       
       <div class="hub-card playing-now-card" *ngIf="currentlyPlayingGame; else searchPrompt" [routerLink]="['/game', currentlyPlayingGame.game?.rawgId]">

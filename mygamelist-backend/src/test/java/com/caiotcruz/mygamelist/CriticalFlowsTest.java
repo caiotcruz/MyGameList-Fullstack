@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
  "app.outbox-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
  "api.rawg.key=unused-test-key", "spring.mail.username=test@example.test", "spring.mail.password=unused",
  "app.recommendations.metadata-enabled=false",
- "app.moderator-ids="
+ "RECAP_PREVIEW_EMAIL=recap-test@example.test", "app.moderator-ids="
 })
 class CriticalFlowsTest {
  @org.springframework.test.context.bean.override.mockito.MockitoBean
@@ -452,5 +452,44 @@ alice=user();bob=user();charlie=user();game1=game();game2=game();}
   assertTrue(json.readTree(second.body).get("items").size()>=3);
   for(var x:first.get("items"))assertFalse(second.body.contains(x.get("name").asString()));
   assertEquals(400,call(alice,"GET",DISCOVER+"?cursor=nope",null).status);
+ }
+
+ @Test void recapUsesOnlyOwnVisibleHistoryAndLastRating() throws Exception {
+  ok(add(alice,game1,false));ok(add(alice,game2,false));ok(add(bob,game2,false));
+  ok(call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"score",7)));
+  ok(call(alice,"POST","/my-games",Map.of("rawgId",game1.getRawgId(),"score",9,"status","PLATINUM")));
+  ok(call(alice,"POST","/my-games",Map.of("rawgId",game2.getRawgId(),"isHidden",true)));
+  ok(call(alice,"POST",FEED+"/posts",Map.of("text","privileged text")));
+  db.update("UPDATE tb_activities SET timestamp=timestamp '2024-02-10 12:00' WHERE user_id IN (?,?)",alice.getId(),bob.getId());
+  db.update("UPDATE tb_activities SET timestamp=timestamp '2023-07-10 12:00' WHERE user_id=? AND type='POST'",alice.getId());
+  var access=call(alice,"GET","/recap",null);ok(access);
+  assertTrue(access.body.contains("2024") && access.body.contains("2023"));
+  var result=call(alice,"GET","/recap/2024",null);ok(result);
+  var story=json.readTree(result.body);
+  for(String field:List.of("games","reviewed","completed","platinum","days","rated"))
+    assertEquals(1,story.get(field).asInt(),field);
+  assertEquals(9,story.get("average").asInt());
+  assertEquals(1,story.get("months").get(1).asInt());
+  assertEquals(0,story.get("posts").asInt());
+  assertFalse(result.body.contains("Uma review"));
+  var prior=call(alice,"GET","/recap/2023",null);ok(prior);
+  assertEquals(1,json.readTree(prior.body).get("posts").asInt());
+  assertFalse(prior.body.contains("privileged text"));
+  assertEquals(0,json.readTree(call(charlie,"GET","/recap/2024",null).body).get("days").asInt());
+ }
+ @Test void recapPreviewIsAccountBoundAndExcludesFutureEvents() throws Exception {
+  alice.setEmail("recap-test@example.test");users.saveAndFlush(alice);
+  var year=java.time.LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo")).getYear();
+  var path="/recap/"+year+"?preview=true";
+  assertEquals(403,call(bob,"GET",path,null).status);
+  assertEquals(403,call(alice,"GET","/recap/"+(year+1),null).status);
+  ok(add(alice,game1,false));
+  ok(call(alice,"POST",FEED+"/posts",Map.of("text","future")));
+  db.update("UPDATE tb_activities SET timestamp=? WHERE user_id=? AND type='POST'",java.time.LocalDateTime.now().plusHours(2),alice.getId());
+  var result=call(alice,"GET",path,null);ok(result);
+  var data=json.readTree(result.body);
+  assertTrue(data.get("preview").asBoolean());
+  assertEquals(1,data.get("games").asInt());
+  assertEquals(0,data.get("posts").asInt());
  }
 }

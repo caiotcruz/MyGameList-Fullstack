@@ -1,3 +1,4 @@
+import { Recap } from '../../components/recap/recap';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
@@ -10,7 +11,7 @@ import { GameService } from '../../services/game';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, Feed],
+  imports: [CommonModule, RouterLink, Feed, Recap],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })
