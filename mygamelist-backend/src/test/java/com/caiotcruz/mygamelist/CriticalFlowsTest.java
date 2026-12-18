@@ -403,4 +403,54 @@ alice=user();bob=user();charlie=user();game1=game();game2=game();}
   assertEquals(1,last.get("items").size());
   assertEquals("Mensagem 0",last.get("items").get(0).get("reviewText").asString());
  }
+
+ private static final String DISCOVER="/community/discover";
+ @Test void discoveryRanksAndExplainsPublicMatches() throws Exception {
+  playedBy(alice,game1,GameStatus.PLAYING,9);
+  playedBy(bob,game1,GameStatus.PLAYING,8);
+  playedBy(charlie,game1,GameStatus.COMPLETED,5);
+  playedBy(alice,game2,GameStatus.PLAN_TO_PLAY,8);
+  playedBy(bob,game2,GameStatus.PLAYING,9);
+  var result=call(alice,"GET",DISCOVER,null);ok(result);
+  var items=json.readTree(result.body).get("items");
+  assertEquals(bob.getId().longValue(),items.get(0).get("id").asLong());
+  assertEquals(1,items.get(0).get("common").asInt());
+  assertEquals(1,items.get(0).get("similar").asInt());
+  assertEquals(1,items.get(0).get("together").asInt());
+  assertEquals(game1.getRawgId().longValue(),items.get(0).get("rawgId").asLong());
+  var playing=call(alice,"GET",DISCOVER+"?filter=PLAYING",null);ok(playing);
+  assertEquals(1,json.readTree(playing.body).get("items").size());
+  var my=lists.findByUserAndGame(alice,game1).orElseThrow();
+  my.setHidden(true);lists.saveAndFlush(my);
+  assertEquals(0,json.readTree(call(alice,"GET",DISCOVER+"?filter=COMMON",null).body).get("items").size());
+  assertFalse(call(bob,"GET",DISCOVER+"?filter=COMMON",null).body.contains(alice.getName()));
+ }
+ @Test void discoveryProtectsNetworkAndSupportsSearch() throws Exception {
+  followForGame(alice,charlie);followForGame(charlie,bob);
+  var result=call(alice,"GET",DISCOVER+"?filter=NETWORK",null);ok(result);
+  var item=json.readTree(result.body).get("items").get(0);
+  assertEquals(bob.getName(),item.get("name").asString());
+  assertEquals(charlie.getName(),item.get("via").get(0).get("name").asString());
+  assertTrue(json.readTree(call(alice,"GET",DISCOVER+"?q="+charlie.getName(),null).body)
+      .get("items").get(0).get("following").asBoolean());
+  followForGame(alice,bob);
+  assertEquals(0,json.readTree(call(alice,"GET",DISCOVER+"?filter=NETWORK",null).body).get("items").size());
+  ok(call(bob,"PUT","/safety/blocks/"+alice.getId(),null));
+  for(var pair:List.of(List.of(bob,alice),List.of(alice,bob))){
+   var search=call(pair.get(0),"GET",DISCOVER+"?q="+pair.get(1).getName(),null);ok(search);
+   assertEquals(0,json.readTree(search.body).get("items").size());
+  }
+ }
+ @Test void discoveryPaginatesNewProfilesWithoutRepeats() throws Exception {
+  for(int i=0;i<15;i++) user();
+  var disabled=user();disabled.setEnabled(false);users.saveAndFlush(disabled);
+  var result=call(alice,"GET",DISCOVER,null);ok(result);
+  var first=json.readTree(result.body);
+  assertEquals(12,first.get("items").size());
+  assertFalse(result.body.contains(disabled.getName()));
+  var second=call(alice,"GET",DISCOVER+"?cursor="+first.get("next").asString(),null);ok(second);
+  assertTrue(json.readTree(second.body).get("items").size()>=3);
+  for(var x:first.get("items"))assertFalse(second.body.contains(x.get("name").asString()));
+  assertEquals(400,call(alice,"GET",DISCOVER+"?cursor=nope",null).status);
+ }
 }

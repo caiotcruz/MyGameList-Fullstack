@@ -2,9 +2,9 @@
   <i class="fa-solid fa-code-compare" aria-hidden="true"></i> Comparar perfis
 </button>
 
-<dialog #panel aria-labelledby="compare-title" (close)="clear()">
+<dialog #panel aria-label="Comparar perfis" (close)="clear()">
   <header>
-    <h2 id="compare-title">Comparar perfis</h2>
+    <h2>Comparar perfis</h2>
     <button class="close" type="button" aria-label="Fechar comparação" (click)="panel.close()">×</button>
   </header>
   @if (failure()) {

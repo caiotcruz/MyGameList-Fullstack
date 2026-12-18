@@ -1,128 +1,88 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
-import { CommunityService } from '../../services/community';
-import { FollowService } from '../../services/follow'; 
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
-import { Subject, of } from 'rxjs';
-import { debounceTime, distinctUntilChanged, switchMap, catchError } from 'rxjs/operators';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
+import { Subscription, switchMap, timer } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { FollowService } from '../../services/follow';
+import { Feedback, errorMessage } from '../../services/feedback';
+import { ProfileComparison } from '../../components/profile-comparison/profile-comparison';
+
+interface Person {
+  id:number; name:string; level:number; avatar:string|null; rotating:boolean; following:boolean;
+  common:number; together:number; similar:number; title:string|null; rawgId:number|null;
+  connections:number; via:{id:number;name:string}[];
+}
+interface Page { items:Person[]; next:string|null }
 
 @Component({
-  selector: 'app-community',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
-  templateUrl: './community.html',
-  styleUrl: './community.css'
+  selector:'app-community',
+  imports:[RouterLink,ProfileComparison],
+  templateUrl:'./community.html',
+  styleUrl:'./community.css'
 })
-export class Community implements OnInit {
-  communityService = inject(CommunityService);
-  followService = inject(FollowService);
-  router = inject(Router);
-  cdr = inject(ChangeDetectorRef);
-  
-  users: any[] = [];
-  suggestions: any[] = [];
-  allUsers: any[] = []; 
-  searchQuery = '';
-  isLoading = false;
+export class Community implements OnInit, OnDestroy {
+  private http=inject(HttpClient);
+  private follows=inject(FollowService);
+  private feedback=inject(Feedback);
+  private request?: Subscription;
+  readonly filters=[
+    {id:'FOR_YOU',name:'Para você',hint:'Jogos, notas e conexões aproximam os perfis. Sem coincidências, mostramos outros jogadores.'},
+    {id:'PLAYING',name:'Jogando o mesmo',hint:'Pessoas que marcaram como “Jogando” um título que você também está jogando.'},
+    {id:'COMMON',name:'Jogos em comum',hint:'Quem já jogou mais títulos da sua biblioteca. Jogos planejados e ocultos ficam de fora.'},
+    {id:'NETWORK',name:'Conexões',hint:'Perfis seguidos por pessoas que você segue.'}
+  ];
+  active=this.filters[0];
+  query='';
+  readonly people=signal<Person[]>([]);
+  readonly busy=signal(false);
+  readonly failure=signal('');
+  readonly pending=signal(new Set<number>());
+  next:string|null=null;
 
-  isModalOpen = false;
-  selectedMutuals: any[] = [];
-  selectedUserName = '';
+  ngOnInit(){ this.load(); }
+  ngOnDestroy(){ this.request?.unsubscribe(); }
 
-  private searchSubject = new Subject<string>();
+  search(value:string){
+    this.query=value;
+    this.load(false,280);
+  }
 
-  ngOnInit() {
-    this.carregarSugestoes(); 
-    this.carregarUsuariosIniciais();
-    
-    this.searchSubject.pipe(
-      debounceTime(400),
-      distinctUntilChanged(), 
-      switchMap(termo => {
-        this.isLoading = true;
-        this.cdr.detectChanges();
-        if (!termo.trim()) return of(this.allUsers.slice(0, 12));
-        
-        return this.communityService.getUserListByName(termo).pipe(
-          catchError(() => of([])) 
-        );
-      })
-    ).subscribe((res: any) => {
-      this.users = res.data || res; 
-      this.isLoading = false;
-      this.cdr.detectChanges();
+  choose(option:typeof this.active){
+    if(this.active===option) return;
+    this.active=option;
+    this.load();
+  }
+
+  load(more=false,delay=0){
+    this.request?.unsubscribe();
+    if(!more){this.next=null;this.people.set([]);}
+    this.busy.set(true);
+    this.failure.set('');
+    const params={filter:this.active.id,q:this.query.trim(),cursor:this.next??''};
+    this.request=timer(delay).pipe(switchMap(()=>this.http.get<Page>(
+      environment.apiUrl+'/community/discover',{params}))).subscribe({
+      next:page=>{
+        const seen=new Set(this.people().map(p=>p.id));
+        this.people.update(list=>list.concat(page.items.filter(p=>!seen.has(p.id))));
+        this.next=page.next;
+        this.busy.set(false);
+      },
+      error:e=>{this.failure.set(errorMessage(e));this.busy.set(false);}
     });
   }
 
-  carregarSugestoes() {
-    this.communityService.getSuggestions().subscribe({
-      next: (res: any) => {
-        this.suggestions = res.data || [];
-        this.cdr.detectChanges();
-      }
+  toggle(person:Person){
+    const id=person.id;
+    if(this.pending().has(id))return;
+    this.pending.update(ids=>new Set(ids).add(id));
+    const release=()=>this.pending.update(ids=>{const copy=new Set(ids);copy.delete(id);return copy;});
+    const action=person.following?this.follows.unfollow(id):this.follows.follow(id);
+    action.subscribe({
+      next:()=>{
+        release();
+        this.people.update(list=>list.map(p=>p.id===id?{...p,following:!person.following}:p));
+      },
+      error:e=>{release();this.feedback.error(e);}
     });
-  }
-
-  carregarUsuariosIniciais() {
-    this.isLoading = true;
-    this.communityService.getAllUsers().subscribe({
-      next: (res: any) => {
-        const listaVindaDoBack = res.data || res;
-
-        this.allUsers = listaVindaDoBack.filter((u: any) => 
-          !u.isFollowing && 
-          !this.suggestions.some(s => s.id === u.id)
-        );
-
-        this.users = this.allUsers.slice(0, 12);
-        this.isLoading = false;
-        this.cdr.detectChanges();
-      }
-    });
-  }
-
-  abrirModalMutual(user: any, event: Event) {
-    event.stopPropagation();
-    this.selectedUserName = user.name;
-    this.selectedMutuals = user.mutualFriends;
-    this.isModalOpen = true;
-    this.cdr.detectChanges();
-  }
-
-  onSearchInput(event: Event) {
-    const elemento = event.target as HTMLInputElement;
-    this.searchSubject.next(elemento.value);
-  }
-
-  verPerfil(userId: number) {
-    this.router.navigate(['/profile', userId]);
-  }
-
-  verPerfilDesdeModal(friendId: number) {
-    this.isModalOpen = false;
-    this.verPerfil(friendId);
-  }
-
-  toggleFollow(user: any, event: Event) {
-    event.stopPropagation(); 
-    
-    if (user.isFollowing) {
-      this.followService.unfollow(user.id).subscribe({
-        next: () => {
-          user.isFollowing = false; 
-          this.cdr.detectChanges();
-        },
-        error: () => alert('Erro ao deixar de seguir.')
-      });
-    } else {
-      this.followService.follow(user.id).subscribe({
-        next: () => {
-          user.isFollowing = true; 
-          this.cdr.detectChanges();
-        },
-        error: () => alert('Erro ao seguir.')
-      });
-    }
   }
 }
