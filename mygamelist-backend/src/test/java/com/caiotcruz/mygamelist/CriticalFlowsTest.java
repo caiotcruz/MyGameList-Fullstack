@@ -492,4 +492,83 @@ alice=user();bob=user();charlie=user();game1=game();game2=game();}
   assertEquals(1,data.get("games").asInt());
   assertEquals(0,data.get("posts").asInt());
  }
+
+ @Test void explicitContentFollowsViewerAndNeverDeletesHistory() throws Exception {
+  ok(add(alice,game1,true));
+  followForGame(bob,alice);
+  var post=call(alice,"POST",FEED+"/posts",Map.of("text","Restricted post","sensitive",true));
+  ok(post);
+  long id=game1.getRawgId();
+  String list="/community/users/"+alice.getId()+"/list";
+  String moderation="/safety/moderation/games/"+id;
+  assertEquals(403,call(bob,"PUT",moderation,Map.of("rating","STANDARD")).status);
+  db.update("INSERT INTO tb_content_ratings(rawg_id,detected) VALUES (?,'EXPLICIT')",id);
+  for(User viewer:List.of(alice,bob)) {
+   assertEquals(403,call(viewer,"GET","/games/"+id+"/hub",null).status);
+   var hidden=call(viewer,"GET",list,null);ok(hidden);assertEquals("[]",hidden.body);
+   var feed=call(viewer,"GET",FEED,null);ok(feed);
+   assertFalse(feed.body.contains("Restricted post"));
+   assertFalse(feed.body.contains("Uma review de teste"));
+  }
+  assertEquals(404,call(bob,"POST",FEED+"/"+post.body+"/like",null).status);
+  ok(call(bob,"PUT","/safety/content",Map.of("showExplicit",true)));
+  assertTrue(call(bob,"GET",list,null).body.contains("Uma review de teste"));
+  assertTrue(call(bob,"GET",FEED,null).body.contains("Restricted post"));
+  assertEquals("[]",call(alice,"GET","/my-games",null).body);
+  ok(call(bob,"POST",FEED+"/"+post.body+"/like",null));
+  assertEquals("[]",call(alice,"GET","/notifications",null).body);
+  ok(call(bob,"PUT","/safety/content",Map.of("showExplicit",false)));
+  assertEquals("[]",call(bob,"GET",list,null).body);
+  assertTrue(lists.findByUserAndGame(alice,game1).isPresent());
+ }
+
+ @Test void calendarSharesRawgDataButNotViewerPreference() throws Exception {
+  var month=java.time.YearMonth.now().toString();
+  long id=game1.getRawgId();
+  var page=new com.caiotcruz.mygamelist.dto.RawgReleases(2,List.of(
+    new com.caiotcruz.mygamelist.dto.RawgReleases.Game(id,"Creampie Girls",month+"-01",false,"secret-cover",null),
+    new com.caiotcruz.mygamelist.dto.RawgReleases.Game(game2.getRawgId(),"Until Dawn",month+"-02",false,null,null)));
+  org.mockito.Mockito.when(platformCatalog.releases(org.mockito.Mockito.any(),org.mockito.Mockito.any(),
+    org.mockito.Mockito.any(),org.mockito.Mockito.any(),org.mockito.Mockito.anyInt(),org.mockito.Mockito.anyInt())).thenReturn(page);
+  var url="/games/releases?month="+month;
+  ok(call(alice,"PUT","/safety/content",Map.of("showExplicit",true)));
+  var open=call(alice,"GET",url,null);ok(open);assertTrue(open.body.contains("secret-cover"));
+  var safe=call(bob,"GET",url,null);ok(safe);assertTrue(safe.body.contains("Until Dawn"));
+  assertFalse(safe.body.contains("secret-cover"));
+  db.update("UPDATE tb_content_ratings SET manual='STANDARD' WHERE rawg_id=?",id);
+  assertTrue(call(bob,"GET",url,null).body.contains("secret-cover"));
+ }
+
+ @org.springframework.beans.factory.annotation.Autowired
+ com.caiotcruz.mygamelist.service.ContentPolicy contentPolicy;
+
+ @Test void existingLibraryAndCustomCoversAreProtectedAfterBackfill() throws Exception {
+  game1.setDescription("A hentai game");
+  game1.setCoverUrl("https://example.org/sensitive-cover.jpg");
+  games.saveAndFlush(game1);
+  ok(add(alice,game1,false));
+  var created=call(alice,"POST","/lists?game="+game1.getRawgId(),form(true,0));ok(created);
+  String path="/lists/"+created.body;
+  contentPolicy.run(null);
+  contentPolicy.run(null);
+  var detail=call(bob,"GET",path,null);ok(detail);
+  assertFalse(detail.body.contains("sensitive-cover"));
+  assertFalse(call(bob,"GET","/lists?profile="+alice.getId(),null).body.contains("sensitive-cover"));
+  ok(call(bob,"PUT","/safety/content",Map.of("showExplicit",true)));
+  assertTrue(call(bob,"GET",path,null).body.contains("sensitive-cover"));
+  assertEquals("[]",call(alice,"GET","/my-games",null).body);
+ }
+
+ @Test void filteredSearchCanContinueAndLegacyClientsStillGetAnArray() throws Exception {
+  var raw=new ArrayList<com.caiotcruz.mygamelist.dto.GameResultDTO>();
+  for(long id=100;id<116;id++) raw.add(new com.caiotcruz.mygamelist.dto.GameResultDTO(id,"Creampie Girls",null,null,null));
+  org.mockito.Mockito.when(platformCatalog.searchGames(org.mockito.Mockito.any(),org.mockito.Mockito.eq("search"),
+      org.mockito.Mockito.eq(16),org.mockito.Mockito.eq(1))).thenReturn(new com.caiotcruz.mygamelist.dto.RawgSearchResponse(25,raw));
+  String url="/games/search?query=search";
+  assertEquals("[]",call(alice,"GET",url,null).body);
+  var response=call(bob,"GET",url+"&paged=true",null);ok(response);
+  var result=json.readTree(response.body);
+  assertTrue(result.get("more").asBoolean());
+  assertEquals(0,result.get("items").size());
+ }
 }

@@ -140,14 +140,14 @@
     <p>Rastreando banco de dados...</p>
   </div>
 
-  <div class="search-feedback" *ngIf="!isLoading && !searchError && games.length === 0 && hasSearch">
+  <div class="search-feedback" *ngIf="!isLoading && !searchError && !hasMore && games.length === 0 && hasSearch">
     <div class="empty-void">
       <span class="fa-solid fa-satellite-dish"></span>
     </div>
     <p>Nenhum jogo encontrado com esses filtros.</p>
   </div>
 
-  <footer class="load-more-footer" *ngIf="games.length > 0 && hasMore">
+  <footer class="load-more-footer" *ngIf="hasMore">
     <button class="btn-glass-more" (click)="carregarMais()" [disabled]="isLoading">
       {{isLoading ? 'Carregando…' : 'Explorar mais resultados'}}
     </button>

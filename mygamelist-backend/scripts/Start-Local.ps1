@@ -45,6 +45,10 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao do feed.' }
         docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/011_feed.sql
         if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao do feed.' }
+        docker compose --env-file .env cp src/main/resources/db/012_content.sql postgres:/tmp/012_content.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de conteudo.' }
+        docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/012_content.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de conteudo.' }
     }
     & ./mvnw.cmd spring-boot:run
 } finally { Pop-Location }

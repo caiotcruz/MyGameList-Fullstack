@@ -10,12 +10,14 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     
     List<Notification> findByUserOrderByCreatedAtDesc(User user);
 
-    @org.springframework.data.jpa.repository.Query("""
-        SELECT n FROM Notification n LEFT JOIN n.activity a
-        WHERE n.user = :user AND (a IS NULL OR (a.privateEntry = false AND ((a.type = 'POST' AND a.game IS NULL) OR EXISTS (
-            SELECT e.id FROM UserGameList e WHERE e.user.id=a.user.id AND e.game.id=a.game.id AND e.hidden=false
-        )))) ORDER BY n.createdAt DESC
-        """)
+    @org.springframework.data.jpa.repository.Query(value="""
+        SELECT n.* FROM tb_notifications n LEFT JOIN tb_activities a ON a.id=n.activity_id
+        WHERE n.user_id=:#{#user.id} AND (a.id IS NULL OR
+            (NOT a.is_private AND ((SELECT show_explicit FROM tb_users WHERE id=n.user_id) OR (NOT a.sensitive AND NOT EXISTS (SELECT 1 FROM tb_games cg JOIN tb_content_ratings cr ON cr.rawg_id=cg.rawg_id WHERE cg.id=a.game_id AND coalesce(cr.manual,cr.detected)='EXPLICIT')))
+             AND ((a.type='POST' AND a.game_id IS NULL) OR EXISTS (
+                 SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND NOT e.is_hidden
+             )))) ORDER BY n.created_at DESC
+        """,nativeQuery=true)
     List<Notification> findVisibleByUser(@org.springframework.data.repository.query.Param("user") User user);
 
     long countByUserAndIsReadFalse(User user);

@@ -35,13 +35,13 @@ class GamePlatformAvailabilityTest {
   assertTrue(other.known());assertEquals(List.of(GamePlatform.OTHER),other.platforms());
  }
  @Test void serviceRejectsInvalidPlatformAndAllowsNull(){
-  var rawg=mock(RawgClient.class);var service=new GameService(null,null,rawg,null,null,null,null,null);
+  var rawg=mock(RawgClient.class);var service=new GameService(null,null,rawg,null,null,null,null,null,ContentFixture.open());
   when(rawg.getGameDetails(null,1L)).thenReturn(read("{\"parent_platforms\":[{\"platform\":{\"slug\":\"nintendo\"}}]}"));
   service.validatePlatform(1L,null);service.validatePlatform(1L,GamePlatform.NINTENDO);
   assertEquals(400,assertThrows(ResponseStatusException.class,()->service.validatePlatform(1L,GamePlatform.XBOX)).getStatusCode().value());
  }
  @Test void upstreamFailureDoesNotAllowAll(){
-  var rawg=mock(RawgClient.class);var service=new GameService(null,null,rawg,null,null,null,null,null);
+  var rawg=mock(RawgClient.class);var service=new GameService(null,null,rawg,null,null,null,null,null,ContentFixture.open());
   when(rawg.getGameDetails(null,1L)).thenThrow(new IllegalStateException());
   assertEquals(503,assertThrows(ResponseStatusException.class,()->service.getPlatformOptions(1L)).getStatusCode().value());
  }

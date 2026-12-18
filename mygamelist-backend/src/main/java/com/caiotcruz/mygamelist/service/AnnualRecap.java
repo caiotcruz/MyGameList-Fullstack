@@ -55,6 +55,7 @@ public class AnnualRecap {
         LEFT JOIN tb_user_game_list e ON e.game_id=a.game_id AND e.user_id=a.user_id
         LEFT JOIN tb_games g ON g.id=a.game_id
         WHERE a.user_id=? AND NOT a.is_private
+          AND ((SELECT show_explicit FROM tb_users WHERE id=a.user_id) OR (NOT a.sensitive AND NOT EXISTS (SELECT 1 FROM tb_games cg JOIN tb_content_ratings cr ON cr.rawg_id=cg.rawg_id WHERE cg.id=a.game_id AND coalesce(cr.manual,cr.detected)='EXPLICIT')))
           AND ((a.type='POST' AND a.game_id IS NULL) OR e.is_hidden=false)
         """;
 

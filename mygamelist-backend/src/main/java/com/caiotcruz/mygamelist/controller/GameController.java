@@ -22,17 +22,20 @@ import java.util.List;
 @RestController
 @RequestMapping("/games")
 public class GameController {
+    private final com.caiotcruz.mygamelist.service.ContentPolicy content;
 
     private final GameService gameService;
     private final UserRepository userRepository;
 
-    public GameController(GameService gameService, UserRepository userRepository) {
+    public GameController(GameService gameService, UserRepository userRepository, com.caiotcruz.mygamelist.service.ContentPolicy content) {
+        this.content=content;
         this.gameService = gameService;
         this.userRepository = userRepository;
     }
 
     @GetMapping("/search")
-    public List<GameResultDTO> search(
+    public Object search(
+            @RequestParam(defaultValue = "false") boolean paged,
             @RequestParam(defaultValue = "") String query,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(required = false) String genre,
@@ -40,11 +43,14 @@ public class GameController {
             @RequestParam(required = false) String ordering,
             @RequestParam(required = false) String console
     ) {
-        return gameService.searchGames(query, page, genre, minMetacritic, ordering, console);
+        var raw=gameService.searchGames(query, page, genre, minMetacritic, ordering, console);
+        var items=content.catalog(raw).stream().map(g->new GameResultDTO(g.id(),g.name(),g.backgroundImage(),g.rating(),g.released())).toList();
+        return paged ? java.util.Map.of("items",items,"more",raw.size()==16 && page<100) : items;
     }
 
     @GetMapping("/{id}/platform-options")
     public ResponseEntity<com.caiotcruz.mygamelist.dto.GamePlatformOptionsDTO> platformOptions(@PathVariable Long id) {
+        content.requireAllowed(id);
         return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(gameService.getPlatformOptions(id));
     }
 
@@ -78,36 +84,42 @@ public class GameController {
 
     @GetMapping("/trending")
     public List<TrendingGameDTO> getTrendingGames(@RequestParam(defaultValue = "10") int limit) {
-        return gameService.getTrendingGames(limit);
+        return content.visible(gameService.getTrendingGames(limit),TrendingGameDTO::rawgId);
     }
 
     @GetMapping("/{rawgId}/additions")
     public List<RelatedGameDTO> getAdditions(@PathVariable Long rawgId) {
+        gameService.getGameContent(rawgId);
         return gameService.getAdditions(rawgId);
     }
 
     @GetMapping("/{rawgId}/series")
     public List<RelatedGameDTO> getGameSeries(@PathVariable Long rawgId) {
+        gameService.getGameContent(rawgId);
         return gameService.getGameSeries(rawgId);
     }
 
     @GetMapping("/{rawgId}/screenshots")
     public List<GameScreenshotDTO> getScreenshots(@PathVariable Long rawgId) {
+        gameService.getGameContent(rawgId);
         return gameService.getScreenshots(rawgId);
     }
 
     @GetMapping("/{rawgId}/stores")
     public List<GameStoreDTO> getStores(@PathVariable Long rawgId) {
+        gameService.getGameContent(rawgId);
         return gameService.getStores(rawgId);
     }
 
     @GetMapping("/{rawgId}/achievements")
     public List<GameAchievementDTO> getAchievements(@PathVariable Long rawgId) {
+        gameService.getGameContent(rawgId);
         return gameService.getAchievements(rawgId);
     }
 
     @GetMapping("/{rawgId}/trailers")
     public List<GameTrailerDTO> getTrailers(@PathVariable Long rawgId) {
+        gameService.getGameContent(rawgId);
         return gameService.getTrailers(rawgId);
     }
 }

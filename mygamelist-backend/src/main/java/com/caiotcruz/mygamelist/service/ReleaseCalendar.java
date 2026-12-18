@@ -41,7 +41,7 @@ public class ReleaseCalendar {
         if(data==null || data.results()==null)
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Calendário indisponível.");
         var releases=new LinkedHashMap<Long,Release>();
-        for(var game:data.results()) {
+        for(var game:games.catalog(data.results())) {
             if(game==null || game.id()==null || game.id()<=0 || game.name()==null || game.name().isBlank()
                     || game.released()==null || Boolean.TRUE.equals(game.tba())) continue;
             LocalDate date;

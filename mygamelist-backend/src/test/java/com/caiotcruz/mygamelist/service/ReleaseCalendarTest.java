@@ -11,7 +11,7 @@ import static org.mockito.Mockito.*;
 
 class ReleaseCalendarTest {
     private final RawgClient rawg=mock(RawgClient.class);
-    private final GameService games=new GameService(null,null,rawg,null,null,null,null,null);
+    private final GameService games=new GameService(null,null,rawg,null,null,null,null,null,ContentFixture.open());
     private final ReleaseCalendar calendar=new ReleaseCalendar(rawg,games,"test");
     private final YearMonth month=YearMonth.now(ZoneId.of("America/Sao_Paulo")).plusMonths(1);
 

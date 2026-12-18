@@ -14,6 +14,8 @@ import java.util.List;
 @Entity
 @Table(name = "tb_activities")
 public class Activity {
+    @Column(nullable=false, columnDefinition="boolean default false")
+    private boolean sensitive;
 
     @Column(name = "is_private", nullable = false)
     private boolean privateEntry = false;

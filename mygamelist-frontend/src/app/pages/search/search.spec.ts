@@ -70,11 +70,13 @@ describe('Search', () => {
     expect(request.request.params.get('genre')).toBe('puzzle');
     expect(request.request.params.get('minMetacritic')).toBe('80');
     expect(request.request.params.get('ordering')).toBe('-metacritic');
-    request.flush(Array.from({length:16},(_,id)=>({id,name:'Game'})));
+    expect(request.request.params.get('paged')).toBe('true');
+    request.flush({items:[],more:true});
+    expect(fixture.nativeElement.querySelector('.load-more-footer')).toBeTruthy();
     component.carregarMais();await new Promise(resolve=>setTimeout(resolve,350));
     const more=http.expectOne(r=>r.url.endsWith('/games/search'));
     expect(more.request.params.get('page')).toBe('2');expect(more.request.params.get('genre')).toBe('puzzle');
-    more.flush([]);expect(component.hasMore).toBe(false);
+    more.flush({items:[{id:1,name:"Game"}],more:false});expect(component.games.length).toBe(1);expect(component.hasMore).toBe(false);
   });
   it('cancels obsolete filters and distinguishes errors from empty results', async()=>{
     const http=TestBed.inject(HttpTestingController);
@@ -96,14 +98,14 @@ describe('Search', () => {
     expect(component.genre).toBe('puzzle');expect(component.activeFilterCount).toBe(2);
     await new Promise(resolve=>setTimeout(resolve,350));
     const request=TestBed.inject(HttpTestingController).expectOne(r=>r.url.endsWith('/games/search'));
-    expect(request.request.params.get('minMetacritic')).toBe('80');request.flush([]);
+    expect(request.request.params.get('minMetacritic')).toBe('80');request.flush({items:[],more:false});
   });
 
   it('forwards console without a title and clears it with the other filters',async()=>{
     component.console='NINTENDO';component.filtersChanged();expect(component.hasSearch).toBe(true);expect(component.activeFilterCount).toBe(1);
     await new Promise(resolve=>setTimeout(resolve,350));
     const request=TestBed.inject(HttpTestingController).expectOne(r=>r.url.endsWith('/games/search'));
-    expect(request.request.params.get('console')).toBe('NINTENDO');request.flush([]);
+    expect(request.request.params.get('console')).toBe('NINTENDO');request.flush({items:[],more:false});
     component.clearFilters();expect(component.console).toBe('');expect(component.activeFilterCount).toBe(0);expect(component.hasSearch).toBe(false);
   });
 

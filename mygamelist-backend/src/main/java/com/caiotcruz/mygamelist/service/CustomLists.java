@@ -49,6 +49,7 @@ public class CustomLists {
                 FROM tb_custom_entries e JOIN tb_games g ON g.id=e.game_id
                 LEFT JOIN tb_user_game_list u ON u.game_id=g.id AND u.user_id=l.owner_id
                 WHERE e.list_id=l.id AND (? OR NOT coalesce(u.is_hidden,e.withheld))
+                 AND ((SELECT show_explicit FROM tb_users WHERE id=?) OR NOT EXISTS (SELECT 1 FROM tb_content_ratings cr WHERE cr.rawg_id=g.rawg_id AND coalesce(cr.manual,cr.detected)='EXPLICIT'))
             ) v
             WHERE l.owner_id=? AND (l.published OR ?) ORDER BY l.updated_at DESC,l.id DESC
             """, (rs,n) -> {
@@ -56,7 +57,7 @@ public class CustomLists {
                 return new Card(rs.getLong("id"),rs.getString("title"),rs.getBoolean("published"),
                         rs.getInt("total"),array==null ? List.of() : Arrays.asList((String[])array.getArray()),
                         rs.getBoolean("included"));
-            }, game,me==owner,owner,me==owner);
+            }, game,me==owner,me,owner,me==owner);
     }
 
     private Header access(long id,long me,boolean edit,boolean write) {
@@ -84,8 +85,8 @@ public class CustomLists {
         long me=safety.me().getId();
         var info=access(id,me,false,false);
         var items=db.query("SELECT g.rawg_id,g.title,g.cover_url,coalesce(u.is_hidden,e.withheld) AS hidden "
-            +ITEMS+" WHERE l.id=? AND (? OR NOT coalesce(u.is_hidden,e.withheld)) ORDER BY e.position",
-            (rs,n)->new Item(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getBoolean(4)),id,info.mine());
+            +ITEMS+" WHERE l.id=? AND (? OR NOT coalesce(u.is_hidden,e.withheld)) AND ((SELECT show_explicit FROM tb_users WHERE id=?) OR NOT EXISTS (SELECT 1 FROM tb_content_ratings cr WHERE cr.rawg_id=g.rawg_id AND coalesce(cr.manual,cr.detected)='EXPLICIT')) ORDER BY e.position",
+            (rs,n)->new Item(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getBoolean(4)),id,info.mine(),me);
         Object[] args={id,me,info.ownerId(),me,info.ownerId()};
         long likes=db.queryForObject("SELECT count(*) FROM tb_custom_likes s WHERE s.list_id=? "+VISIBLE,Long.class,args);
         boolean liked=db.queryForObject("SELECT exists(SELECT 1 FROM tb_custom_likes WHERE list_id=? AND user_id=?)",
@@ -184,13 +185,18 @@ public class CustomLists {
     @Transactional
     public void reorder(long id,Order order) {
         check(access(id,safety.me().getId(),true,true),order.revision());
-        var existing=db.queryForList("""
-            SELECT g.rawg_id FROM tb_custom_entries e JOIN tb_games g ON g.id=e.game_id WHERE e.list_id=?
-            """,Long.class,id);
+        // Move only visible items, retaining protected entries in their original positions.
+        var slots=db.query("""
+            SELECT g.rawg_id,e.position FROM tb_custom_entries e JOIN tb_games g ON g.id=e.game_id
+            WHERE e.list_id=? AND ((SELECT show_explicit FROM tb_users WHERE id=?) OR NOT EXISTS (
+                SELECT 1 FROM tb_content_ratings cr WHERE cr.rawg_id=g.rawg_id AND coalesce(cr.manual,cr.detected)='EXPLICIT'))
+            ORDER BY e.position
+            """,(rs,n)->Map.entry(rs.getLong(1),rs.getInt(2)),id,safety.me().getId());
+        var existing=slots.stream().map(Map.Entry::getKey).toList();
         if(existing.size()!=order.ids().size() || !new HashSet<>(existing).equals(new HashSet<>(order.ids())))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"A ordem deve incluir cada jogo uma vez.");
         List<Object[]> changes=new ArrayList<>();
-        for(int i=0;i<order.ids().size();i++) changes.add(new Object[]{i,id,order.ids().get(i)});
+        for(int i=0;i<order.ids().size();i++) changes.add(new Object[]{slots.get(i).getValue(),id,order.ids().get(i)});
         if(!changes.isEmpty()) db.batchUpdate("""
             UPDATE tb_custom_entries e SET position=? FROM tb_games g
             WHERE e.list_id=? AND e.game_id=g.id AND g.rawg_id=?

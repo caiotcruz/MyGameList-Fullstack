@@ -29,7 +29,7 @@ export class Feed implements OnInit, OnDestroy {
   keepDraft() {
     if (!this.myId) return;
     try {
-      if(this.draft.text || this.draft.gameId || this.draft.spoiler)
+      if(this.draft.text || this.draft.gameId || this.draft.spoiler || this.draft.sensitive)
         sessionStorage.setItem(this.draftKey,JSON.stringify(this.draft));
       else sessionStorage.removeItem(this.draftKey);
     } catch { /* Storage may be disabled; keep the draft in memory. */ }
@@ -60,7 +60,9 @@ export class Feed implements OnInit, OnDestroy {
         item.pending=false;
         item.reviewText=item.edit.text.trim();
         item.reviewSpoiler=item.edit.spoiler;
+        item.sensitive=!!item.edit.sensitive;
         item.edit=null;
+        if(item.sensitive) this.reload();
         item.showSpoilerText=false;
         if(this.filters.hideSpoilers && item.reviewSpoiler) this.activities=this.activities.filter(a=>a.id!==item.id);
         this.cdr.markForCheck();

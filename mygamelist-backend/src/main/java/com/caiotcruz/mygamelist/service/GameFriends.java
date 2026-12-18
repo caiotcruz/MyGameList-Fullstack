@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @lombok.RequiredArgsConstructor
 public class GameFriends {
+    private final com.caiotcruz.mygamelist.service.ContentPolicy content;
     private final JdbcTemplate db;
     private final CommunitySafety safety;
     private static final int PAGE_SIZE = 6;
@@ -43,6 +44,7 @@ public class GameFriends {
     @Transactional(readOnly=true, isolation=Isolation.REPEATABLE_READ)
     public Page find(long rawgId, Scope requested, int page) {
         if (rawgId<=0 || page<0 || page>100000 || requested==null) throw new IllegalArgumentException();
+        content.requireAllowed(rawgId);
         long viewer = safety.me().getId();
         var counts = db.queryForObject(VISIBLE + """
             SELECT count(*) FILTER (WHERE mutual), count(rating) FILTER (WHERE mutual),

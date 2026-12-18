@@ -1485,3 +1485,6 @@ css
 
 .hero-content>*,.stats-grid-container>*,.review-card-glass{min-width:0;}.game-title-main,.rev-text{overflow-wrap:anywhere;}@media(max-width:480px){.game-title-main{font-size:clamp(1.6rem,8vw,2.2rem);}.hero-actions-row,.review-header{flex-wrap:wrap;}.user-status-glass{max-width:100%;}.stats-grid-container{grid-template-columns:minmax(0,1fr);}}
 
+
+.content-notice{max-width:480px;margin:15vh auto;padding:28px;border:1px solid #ffffff20;border-radius:20px;background:#11191e;color:#eef5f6;text-align:center;}
+.content-notice a{display:inline-block;padding:14px;color:var(--mgl-accent);}

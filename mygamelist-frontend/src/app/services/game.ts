@@ -110,13 +110,17 @@ export class GameService {
     };
   }
 
-  searchGames(query: string, page: number = 1, filters: {genre?: string; minMetacritic?: number | null; ordering?: string; console?: string} = {}) {
+  searchGames(query:string) {
+    return this.http.get<any[]>(`${this.apiUrl}/games/search`,{params:{query,page:1}});
+  }
+
+  searchPage(query: string, page: number = 1, filters: {genre?: string; minMetacritic?: number | null; ordering?: string; console?: string} = {}) {
     let params = new HttpParams().set('query', query).set('page', page);
     if (filters.genre) params = params.set('genre', filters.genre);
     if (filters.minMetacritic != null) params = params.set('minMetacritic', filters.minMetacritic);
     if (filters.ordering) params = params.set('ordering', filters.ordering);
     if (filters.console) params = params.set('console', filters.console);
-    return this.http.get<any[]>(`${this.apiUrl}/games/search`, {params});
+    return this.http.get<{items:any[];more:boolean}>(`${this.apiUrl}/games/search`, {params:params.set("paged",true)});
   }
 
   getPlatformOptions(rawgId:number) {

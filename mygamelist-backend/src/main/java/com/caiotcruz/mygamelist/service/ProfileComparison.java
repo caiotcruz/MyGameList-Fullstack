@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @lombok.RequiredArgsConstructor
 public class ProfileComparison {
+    private final com.caiotcruz.mygamelist.service.ContentPolicy content;
     private final CommunitySafety safety;
     private final UserRepository users;
     private final UserGameListRepository library;
@@ -31,7 +32,7 @@ public class ProfileComparison {
         safety.requireVisible(viewer, target);
         var other = users.findById(target).filter(u -> u.isEnabled())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Perfil indisponível."));
-        return calculate(viewer, other.getName(), library.publicPlayedForComparison(viewer, target));
+        return calculate(viewer, other.getName(), content.visible(library.publicPlayedForComparison(viewer, target),ComparisonEntry::rawgId));
     }
 
     private static class Taste {

@@ -14,12 +14,13 @@ import java.util.UUID;
 @Service
 @lombok.RequiredArgsConstructor
 public class FeedPosts {
+    private final com.caiotcruz.mygamelist.service.ContentPolicy content;
     private final CommunitySafety safety;
     private final ActivityRepository activities;
     private final UserGameListRepository library;
     private final UserLocks locks;
 
-    public record Draft(@NotBlank @Size(max=5000) String text, Boolean spoiler, @Positive Long gameId) {}
+    public record Draft(@NotBlank @Size(max=5000) String text, Boolean spoiler, @Positive Long gameId, Boolean sensitive) {}
 
     @Transactional
     public Long create(Draft draft) {
@@ -34,6 +35,7 @@ public class FeedPosts {
                     .filter(e -> !e.isHidden())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                             "Escolha um jogo público da sua biblioteca."));
+            content.requireAllowed(entry.getGame().getRawgId());
             post.setGame(entry.getGame());
         }
         setText(post, draft);
@@ -60,6 +62,7 @@ public class FeedPosts {
 
     private void setText(Activity post, Draft draft) {
         post.setDetail(draft.text().strip());
+        post.setSensitive(Boolean.TRUE.equals(draft.sensitive()));
         post.setSpoiler(Boolean.TRUE.equals(draft.spoiler()));
     }
 

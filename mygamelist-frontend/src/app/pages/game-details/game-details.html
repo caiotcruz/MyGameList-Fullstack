@@ -1,3 +1,16 @@
+@if(hubFailed){
+  <section class="content-notice" role="status">
+    @if(restricted){
+      <h1>Conteúdo restrito</h1>
+      <p>Este jogo está oculto pelas suas preferências de conteúdo adulto.</p>
+      <a routerLink="/privacy">Revisar preferências</a>
+    } @else {
+      <h1>Não foi possível carregar o jogo</h1>
+      <p>Tente novamente em alguns instantes.</p>
+    }
+    <a routerLink="/search">Voltar à busca</a>
+  </section>
+}
 <div class="loading-overlay" *ngIf="isLoading">
   <div class="spinner-neon"></div>
 </div>

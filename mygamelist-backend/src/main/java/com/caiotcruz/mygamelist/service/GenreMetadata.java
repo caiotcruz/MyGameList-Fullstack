@@ -13,7 +13,8 @@ public class GenreMetadata {
     private final GameRepository games;
     private final RawgClient rawg;
     @Value("${api.rawg.key}") private String apiKey;
-    public GenreMetadata(GameRepository games,RawgClient rawg){this.games=games;this.rawg=rawg;}
+    private final ContentPolicy content;
+    public GenreMetadata(GameRepository games,RawgClient rawg,ContentPolicy content){this.content=content;this.games=games;this.rawg=rawg;}
     public static String slugs(List<RawgGenre> genres){
         return genres.stream().filter(Objects::nonNull).map(RawgGenre::slug).filter(Objects::nonNull)
             .filter(s->s.matches("[a-z0-9-]+")).distinct().sorted().collect(java.util.stream.Collectors.joining(","));
@@ -24,6 +25,7 @@ public class GenreMetadata {
         for(var game:games.pendingGenres(java.time.LocalDateTime.now(),PageRequest.of(0,8))){
             try {
                 var details=rawg.getGameDetails(apiKey,game.getRawgId());
+                if(details!=null) content.catalog(List.of(details));
                 if(details==null || details.genres()==null) throw new IllegalStateException("Missing genres");
                 games.updateGenres(game.getId(),slugs(details.genres()),null);
             } catch(Exception e){

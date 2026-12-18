@@ -89,18 +89,18 @@ export class Search implements OnInit {
 
     this.searchSubject.pipe(
       switchMap(params => {
-        if (!params.active) return of({params,results:[] as any[],error:''});
-        return timer(300).pipe(switchMap(() => this.gameService.searchGames(params.query,params.page,params)),
+        if (!params.active) return of({params,results:[] as any[],more:false,error:''});
+        return timer(300).pipe(switchMap(() => this.gameService.searchPage(params.query,params.page,params)),
           // Carry the request snapshot so pagination never mixes different filters.
-          map(results => ({params,results,error:''})),
-          catchError(error => of({params,results:[] as any[],error:errorMessage(error)})));
+          map(page => ({params,results:page.items,more:page.more,error:''})),
+          catchError(error => of({params,results:[] as any[],more:false,error:errorMessage(error)})));
       }),
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe(({params,results,error}) => {
+    ).subscribe(({params,results,more,error}) => {
       this.searchError=error;this.isLoading=false;
       if(!error){
         this.games=params.page===1?results:[...new Map([...this.games,...results].map(game=>[game.id,game])).values()];
-        this.currentPage=params.page;this.hasMore=results.length===16 && params.page<100;
+        this.currentPage=params.page;this.hasMore=more;
       }
       this.cdr.detectChanges();
     });

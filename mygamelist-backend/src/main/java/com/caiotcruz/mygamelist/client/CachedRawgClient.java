@@ -22,7 +22,7 @@ public class CachedRawgClient implements RawgClient {
  private <T> T cached(String method, Object[] args, Class<T> type, int seconds, Supplier<T> loader) {
   String key;
   try {
-   key="mgl:rawg:v1:"+method+":"+java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(json.writeValueAsBytes(args)));
+   key="mgl:rawg:v2:"+method+":"+java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(json.writeValueAsBytes(args)));
   } catch(Exception e) { throw new IllegalStateException("Cache key error",e); }
   try {
    String value=redis.opsForValue().get(key);

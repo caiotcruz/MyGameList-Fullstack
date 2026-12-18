@@ -8,7 +8,9 @@ export interface Report {id:number;target_type:string;target_id:number;reason:st
 @Injectable({providedIn:'root'})
 export class SafetyService {
  private http=inject(HttpClient);private url=environment.apiUrl+'/safety';
- me(){return this.http.get<{messagePolicy:MessagePolicy;moderator:boolean}>(this.url+'/me');}
+ me(){return this.http.get<{messagePolicy:MessagePolicy;moderator:boolean;showExplicit:boolean}>(this.url+'/me');}
+ content(showExplicit:boolean){return this.http.put<void>(this.url+'/content',{showExplicit});}
+ classify(id:number,rating:string){return this.http.put<void>(this.url+'/moderation/games/'+id,{rating});}
  preferences(messagePolicy:MessagePolicy){return this.http.put<void>(this.url+'/preferences',{messagePolicy});}
  blocks(){return this.http.get<BlockedUser[]>(this.url+'/blocks');}
  relationship(id:number){return this.http.get<{blockedByMe:boolean;interactionAllowed:boolean}>(this.url+'/relationship/'+id);}

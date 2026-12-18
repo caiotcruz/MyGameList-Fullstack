@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/community")
 public class CommunityController {
+    private final com.caiotcruz.mygamelist.service.ContentPolicy content;
     private final com.caiotcruz.mygamelist.service.CommunitySafety safety;
 
 
@@ -34,7 +35,8 @@ public class CommunityController {
 
     public CommunityController(UserRepository userRepository, 
                                UserGameListRepository listRepository, 
-                               UserFollowRepository followRepository, AchievementService achievementService, com.caiotcruz.mygamelist.service.CommunitySafety safety) {
+                               UserFollowRepository followRepository, AchievementService achievementService, com.caiotcruz.mygamelist.service.CommunitySafety safety, com.caiotcruz.mygamelist.service.ContentPolicy content) {
+        this.content=content;
         this.safety = safety;
         this.userRepository = userRepository;
         this.listRepository = listRepository;
@@ -68,7 +70,7 @@ public class CommunityController {
     @GetMapping("/users/{userId}/list")
     public List<UserGameDTO> getUserList(@PathVariable Long userId) {
         safety.requireProfile(userId);
-        return (safety.me().getId().equals(userId) ? listRepository.findByUserId(userId) : listRepository.findByUserIdAndHiddenFalse(userId)).stream().map(UserGameDTO::from).toList(); 
+        return content.visible((safety.me().getId().equals(userId) ? listRepository.findByUserId(userId) : listRepository.findByUserIdAndHiddenFalse(userId)), e->e.getGame().getRawgId()).stream().map(UserGameDTO::from).toList(); 
     }
 
     public record UnlockedAchievementDTO(String title, String icon, String tier, String description) {}

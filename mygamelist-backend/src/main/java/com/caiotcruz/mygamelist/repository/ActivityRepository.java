@@ -28,6 +28,7 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
             SELECT f.followed_id FROM tb_follows f WHERE f.follower_id = :userId
         ))
         AND a.is_private = false
+        AND ((SELECT show_explicit FROM tb_users WHERE id=:userId) OR (NOT a.sensitive AND NOT EXISTS (SELECT 1 FROM tb_games cg JOIN tb_content_ratings cr ON cr.rawg_id=cg.rawg_id WHERE cg.id=a.game_id AND coalesce(cr.manual,cr.detected)='EXPLICIT')))
         AND ((a.type='POST' AND a.game_id IS NULL) OR EXISTS (SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false))
         AND NOT EXISTS(SELECT 1 FROM tb_user_blocks b WHERE (b.blocker_id=:userId AND b.blocked_id=a.user_id) OR (b.blocked_id=:userId AND b.blocker_id=a.user_id))
         AND (:scope='ALL' OR (:scope='MINE' AND a.user_id=:userId)
@@ -53,6 +54,7 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
               SELECT f.followed_id FROM tb_follows f WHERE f.follower_id = :userId
           ))
         AND a.is_private = false
+        AND ((SELECT show_explicit FROM tb_users WHERE id=:userId) OR (NOT a.sensitive AND NOT EXISTS (SELECT 1 FROM tb_games cg JOIN tb_content_ratings cr ON cr.rawg_id=cg.rawg_id WHERE cg.id=a.game_id AND coalesce(cr.manual,cr.detected)='EXPLICIT')))
         AND ((a.type='POST' AND a.game_id IS NULL) OR EXISTS (SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false))
         AND NOT EXISTS(SELECT 1 FROM tb_user_blocks b WHERE (b.blocker_id=:userId AND b.blocked_id=a.user_id) OR (b.blocked_id=:userId AND b.blocker_id=a.user_id))
         ORDER BY a.id DESC

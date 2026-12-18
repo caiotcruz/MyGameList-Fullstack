@@ -71,12 +71,19 @@ export class GameDetails implements OnInit {
     });
   }
 
+  restricted=false;
+  hubFailed=false;
+  private hubRequest=0;
   carregarHub(id: string) {
+    const request=++this.hubRequest;
+    this.restricted=this.hubFailed=false;
+    if(String(this.data?.externalId)!==id) this.data=null;
     this.isLoading = true;
     this.resetExtras();
 
     this.gameService.getGameHub(id).subscribe({
       next: (res) => {
+        if(request!==this.hubRequest) return;
         if (res.latestReviews) {
           res.latestReviews = res.latestReviews.map((r: any) => ({
             ...r,
@@ -90,8 +97,12 @@ export class GameDetails implements OnInit {
         this.carregarExtras(id);
       },
       error: (err) => {
-        console.error(err);
+        if(request!==this.hubRequest) return;
+        this.data=null;
+        this.restricted=err.status===403;
+        this.hubFailed=true;
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }

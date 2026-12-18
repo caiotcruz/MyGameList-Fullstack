@@ -14,3 +14,9 @@
 @media(max-width:768px){:host{padding:24px 16px 110px;}.privacy-card{padding:20px;}.privacy-page h1{font-size:1.8rem;}.privacy-card>button{width:100%;}}
 
 .privacy-page,.privacy-card{min-width:0;}.privacy-page h1,.privacy-card h2,.blocked-row span{overflow-wrap:anywhere;}@media(max-width:360px){:host{padding-inline:12px;}.privacy-card{padding:16px;}}
+
+.privacy-page .content-option {display:flex;align-items:center;gap:14px;cursor:pointer;line-height:1.5;border:1px solid #304047;border-radius:14px;padding:16px;background:#080d10;margin:18px 0;}
+.content-option:focus-within {outline:2px solid var(--mgl-accent);outline-offset:3px;}
+.privacy-page .content-option input {width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--mgl-accent);}
+.privacy-page .rawg-number {box-sizing:border-box;display:block;width:100%;padding:12px;background:#080d10;color:inherit;border:1px solid #304047;border-radius:10px;margin:10px 0 16px;}
+.content-card p {line-height:1.6;color:#b8c8ce;}

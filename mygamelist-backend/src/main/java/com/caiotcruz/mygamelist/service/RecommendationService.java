@@ -9,15 +9,16 @@ import java.util.*;
 
 @Service
 public class RecommendationService {
+    private final com.caiotcruz.mygamelist.service.ContentPolicy content;
     public record Response(String state,int pendingGenres,List<RecommendationEngine.Preference> genres,List<RecommendationEngine.Pick> games) {}
     private final UserGameListRepository lists;
     private final RawgClient rawg;
     @Value("${api.rawg.key}") private String apiKey;
-    public RecommendationService(UserGameListRepository lists,RawgClient rawg){this.lists=lists;this.rawg=rawg;}
+    public RecommendationService(UserGameListRepository lists,RawgClient rawg,ContentPolicy content){this.content=content;this.lists=lists;this.rawg=rawg;}
 
     public Response recommend(Long userId) {
         var entries=lists.recommendationHistory(userId);
-        var played=entries.stream().filter(e->e.getStatus()!=null && e.getStatus()!=GameStatus.PLAN_TO_PLAY).toList();
+        var played=content.visible(entries,e->e.getGame().getRawgId()).stream().filter(e->e.getStatus()!=null && e.getStatus()!=GameStatus.PLAN_TO_PLAY).toList();
         if(played.isEmpty()) return new Response("EMPTY_HISTORY",0,List.of(),List.of());
         int pending=(int)played.stream().filter(e->e.getGame().getGenreSlugs()==null).count();
         var history=played.stream().map(e->new RecommendationEngine.History(e.getGame().getRawgId(),
@@ -30,7 +31,7 @@ public class RecommendationService {
             var page=rawg.recommendationCandidates(apiKey,preference.genre(),40,1,"-added");
             if(page==null || page.results()==null) throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,"Recomendações indisponíveis. Tente novamente.");
-            for(var c:page.results()) if(c!=null && c.id()!=null && c.name()!=null && c.genres()!=null) {
+            for(var c:content.catalog(page.results())) if(c!=null && c.id()!=null && c.name()!=null && c.genres()!=null) {
                 candidates.add(new RecommendationEngine.Candidate(c.id(),c.name(),c.cover(),
                     GenreMetadata.split(GenreMetadata.slugs(c.genres())),c.rating()==null?0:c.rating(),c.ratingsCount()==null?0:c.ratingsCount()));
             }

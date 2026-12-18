@@ -43,6 +43,7 @@ import java.util.Optional;
 
 @Service
 public class GameService {
+    private final com.caiotcruz.mygamelist.service.ContentPolicy content;
     private final UserLocks locks;
 
     private final CommunitySafety safety;
@@ -60,7 +61,8 @@ public class GameService {
     @Value("${api.rawg.key}")
     private String apiKey;
 
-    public GameService(GameRepository gameRepository, UserGameListRepository userGameListRepository, RawgClient rawgClient, ReviewVoteRepository reviewVoteRepository, UserRepository userRepository, ActivityRepository activityRepository, CommunitySafety safety, UserLocks locks) {
+    public GameService(GameRepository gameRepository, UserGameListRepository userGameListRepository, RawgClient rawgClient, ReviewVoteRepository reviewVoteRepository, UserRepository userRepository, ActivityRepository activityRepository, CommunitySafety safety, UserLocks locks, ContentPolicy content) {
+        this.content=content;
         this.locks = locks;
         this.safety = safety;
         this.gameRepository = gameRepository;
@@ -69,6 +71,10 @@ public class GameService {
         this.reviewVoteRepository = reviewVoteRepository;
         this.userRepository = userRepository;
         this.activityRepository = activityRepository;
+    }
+
+    <T extends com.caiotcruz.mygamelist.dto.CatalogGame> List<T> catalog(List<T> items) {
+        return content.catalog(items);
     }
 
     public List<GameResultDTO> searchGames(String query, Integer page) {
@@ -106,6 +112,8 @@ public class GameService {
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
                 "Não foi possível consultar as plataformas. Tente novamente.");
         }
+        content.catalog(List.of(details));
+        content.requireAllowed(rawgId);
         return GamePlatformAvailability.from(details);
     }
     public void validatePlatform(Long rawgId,com.caiotcruz.mygamelist.model.enums.GamePlatform platform) {
@@ -115,11 +123,14 @@ public class GameService {
     }
 
     public Game getGameContent(Long rawgId) {
+        content.requireAllowed(rawgId);
         return gameRepository.findByRawgId(rawgId)
                 .orElseGet(() -> {
                     log.info("🔍 Jogo não encontrado no DB. Buscando na RAWG API: {}", rawgId);
                     GameDetailsDTO externalGame = rawgClient.getGameDetails(apiKey, rawgId);
 
+                    content.catalog(List.of(externalGame));
+                    content.requireAllowed(externalGame.id());
                     Game newGame = new Game();
                     newGame.setRawgId(externalGame.id());
                     newGame.setTitle(externalGame.name());
@@ -205,7 +216,7 @@ public class GameService {
 
     public List<RelatedGameDTO> getAdditions(Long rawgId) {
         try {
-            return rawgClient.getAdditions(apiKey, rawgId).results().stream()
+            return content.catalog(rawgClient.getAdditions(apiKey, rawgId).results()).stream()
                     .map(g -> new RelatedGameDTO(g.id(), g.name(), g.backgroundImage(), g.released(), g.metacritic()))
                     .toList();
         } catch (Exception e) {
@@ -216,7 +227,7 @@ public class GameService {
 
     public List<RelatedGameDTO> getGameSeries(Long rawgId) {
         try {
-            return rawgClient.getGameSeries(apiKey, rawgId).results().stream()
+            return content.catalog(rawgClient.getGameSeries(apiKey, rawgId).results()).stream()
                     .map(g -> new RelatedGameDTO(g.id(), g.name(), g.backgroundImage(), g.released(), g.metacritic()))
                     .toList();
         } catch (Exception e) {

@@ -5,13 +5,15 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.beans.factory.annotation.Value;
 @Component
+@org.springframework.core.annotation.Order(1)
 public class CommunitySchema implements ApplicationRunner {
  private final JdbcTemplate db;private final boolean enabled;
  public CommunitySchema(JdbcTemplate db,@Value("${app.community.migrate:true}") boolean enabled){this.db=db;this.enabled=enabled;}
  public void run(ApplicationArguments args){
   if(!enabled)return;
   new org.springframework.jdbc.datasource.init.ResourceDatabasePopulator(
-      new org.springframework.core.io.ClassPathResource("db/010_custom_lists.sql"))
+      new org.springframework.core.io.ClassPathResource("db/010_custom_lists.sql"),
+      new org.springframework.core.io.ClassPathResource("db/012_content.sql"))
       .execute(db.getDataSource());
   Long duplicates=db.queryForObject("SELECT COUNT(*) FROM (SELECT user_id FROM tb_user_game_list WHERE is_favorite=true GROUP BY user_id HAVING COUNT(*)>1) d",Long.class);
   if(duplicates!=null && duplicates>0)throw new IllegalStateException("Há usuários com mais de um favorito. Consulte MIGRATION.md antes de iniciar; nenhum registro foi removido.");

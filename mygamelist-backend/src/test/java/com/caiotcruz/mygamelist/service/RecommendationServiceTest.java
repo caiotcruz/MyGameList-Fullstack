@@ -22,7 +22,7 @@ class RecommendationServiceTest {
   when(rawg.recommendationCandidates(isNull(),eq("action"),eq(40),eq(1),eq("-added"))).thenReturn(new RawgRecommendationPage(List.of(
    new RawgRecommendationPage.Candidate(1L,"Played",null,4.0,100,genre),new RawgRecommendationPage.Candidate(2L,"Planned",null,4.0,100,genre),
    new RawgRecommendationPage.Candidate(3L,"Added during request",null,4.0,100,genre),new RawgRecommendationPage.Candidate(4L,"New",null,4.0,100,genre))));
-  var result=new RecommendationService(lists,rawg).recommend(7L);
+  var result=new RecommendationService(lists,rawg,ContentFixture.open()).recommend(7L);
   assertEquals(List.of(4L),result.games().stream().map(RecommendationEngine.Pick::rawgId).toList());
   assertEquals("action",result.genres().get(0).genre());verify(lists,times(2)).recommendationHistory(7L);
  }
@@ -30,7 +30,7 @@ class RecommendationServiceTest {
   var lists=mock(UserGameListRepository.class);var rawg=mock(RawgClient.class);
   when(lists.recommendationHistory(1L)).thenReturn(List.of(entry(1,GameStatus.PLAYING,null)));
   when(lists.recommendationHistory(2L)).thenReturn(List.of());
-  var service=new RecommendationService(lists,rawg);
+  var service=new RecommendationService(lists,rawg,ContentFixture.open());
   assertEquals("PREPARING",service.recommend(1L).state());assertEquals("EMPTY_HISTORY",service.recommend(2L).state());
   verifyNoInteractions(rawg);
  }

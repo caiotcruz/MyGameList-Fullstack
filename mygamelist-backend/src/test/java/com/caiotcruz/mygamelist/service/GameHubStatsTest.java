@@ -14,7 +14,7 @@ class GameHubStatsTest {
   when(games.findByRawgId(20L)).thenReturn(Optional.of(game));
   when(lists.countByGameIdAndStatus(10L,GameStatus.DROPPED)).thenReturn(7L);
   when(lists.countByGameIdAndStatus(10L,GameStatus.PLAYING)).thenReturn(3L);
-  var service=new GameService(games,lists,mock(RawgClient.class),mock(ReviewVoteRepository.class),mock(UserRepository.class),mock(ActivityRepository.class),mock(CommunitySafety.class),mock(UserLocks.class));
+  var service=new GameService(games,lists,mock(RawgClient.class),mock(ReviewVoteRepository.class),mock(UserRepository.class),mock(ActivityRepository.class),mock(CommunitySafety.class),mock(UserLocks.class),ContentFixture.open());
   var result=service.getGameHubData(20L,null);
   assertEquals(7L,result.droppedCount());assertEquals(3L,result.playingCount());assertEquals(0L,result.platinumCount());
  }

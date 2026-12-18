@@ -12,10 +12,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/my-games")
 public class MyListController {
+    private final com.caiotcruz.mygamelist.service.ContentPolicy content;
 
     private final UserGameListService listService;
 
-    public MyListController(UserGameListService listService) {
+    public MyListController(UserGameListService listService, com.caiotcruz.mygamelist.service.ContentPolicy content) {
+        this.content=content;
         this.listService = listService;
     }
 
@@ -26,7 +28,7 @@ public class MyListController {
 
     @GetMapping
     public List<UserGameDTO> getMyList() {
-        return listService.getMyList().stream().map(UserGameDTO::from).toList();
+        return content.visible(listService.getMyList(), e->e.getGame().getRawgId()).stream().map(UserGameDTO::from).toList();
     }
 
     @DeleteMapping("/{id}")

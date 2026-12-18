@@ -7,9 +7,11 @@
       @for(game of games; track game.id){<option [ngValue]="game.id">{{game.title}}</option>}
     </select>
     <label><input type="checkbox" [(ngModel)]="draft.spoiler" (ngModelChange)="keepDraft()" [disabled]="saving"> Contém spoiler</label>
+    <label><input type="checkbox" [(ngModel)]="draft.sensitive" (ngModelChange)="keepDraft()" [disabled]="saving"> Conteúdo sexual explícito (+18)</label>
     <small>{{draft.text.length}} / {{limits.POST}}</small>
     <button class="publish" type="button" (click)="publish()" [disabled]="saving || !draft.text.trim() || draft.text.length>limits.POST">{{saving?'Enviando…':'Publicar'}}</button>
   </div>
+  @if(draft.sensitive){<p class="hint">Só quem ativou conteúdo adulto verá esta publicação, inclusive você.</p>}
   @if(draft.gameId){<p class="hint">Se você ocultar ou remover o jogo, esta publicação também sairá do feed.</p>}
 </section>
 <div class="filters">
@@ -61,6 +63,7 @@
             <span class="fa-solid fa-file-lines"></span> Review
           </span>
 
+          @if(item.sensitive){<span class="mini-tag spoiler">+18</span>}
           <span class="mini-tag spoiler" *ngIf="item.reviewSpoiler">
             <span class="fa-solid fa-triangle-exclamation"></span> Spoiler
           </span>
@@ -70,6 +73,7 @@
           <div class="composer inline-editor">
             <textarea rows="5" aria-label="Editar texto" [(ngModel)]="item.edit.text" [maxLength]="limits.POST" [disabled]="item.pending"></textarea>
             <div class="composer-tools">
+              <label><input type="checkbox" [(ngModel)]="item.edit.sensitive" [disabled]="item.pending"> Conteúdo sexual explícito (+18)</label>
               <label><input type="checkbox" [(ngModel)]="item.edit.spoiler" [disabled]="item.pending"> Contém spoiler</label>
               <small>{{item.edit.text.length}} / {{limits.POST}}</small>
               <button type="button" class="action-btn" (click)="item.edit=null" [disabled]="item.pending">Cancelar</button>
@@ -118,7 +122,7 @@
           <span class="count">{{ item.comments?.length || 0 }}</span>
         </button>
         @if(hasAction(item,'POST') && item.user.id===myId && !item.edit){
-          <button type="button" class="more own" [disabled]="item.pending" (click)="item.edit={text:item.reviewText,spoiler:item.reviewSpoiler,gameId:item.game?.id ?? null}">Editar</button>
+          <button type="button" class="more own" [disabled]="item.pending" (click)="item.edit={text:item.reviewText,spoiler:item.reviewSpoiler,sensitive:item.sensitive,gameId:item.game?.id ?? null}">Editar</button>
           <button type="button" class="more danger" [disabled]="item.pending" (click)="remove(item)">Excluir</button>
         }
         <app-safety-actions targetType="ACTIVITY" [targetId]="item.id" [ownerId]="item.user.id" />

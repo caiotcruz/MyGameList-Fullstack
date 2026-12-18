@@ -26,11 +26,11 @@ public class CommunitySafety {
  public void requireVisible(Long a,Long b){if(blocked(a,b))throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Conteúdo indisponível devido a um bloqueio.");}
  public void requireProfile(Long id){requireVisible(me().getId(),id);}
  public boolean isPublicActivity(Long id){
-  return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM tb_activities a WHERE a.id=? AND a.is_private=false AND ((a.type='POST' AND a.game_id IS NULL) OR EXISTS (SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false)))",Boolean.class,id));
+  return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM tb_activities a WHERE a.id=? AND ((SELECT show_explicit FROM tb_users WHERE id=?) OR (NOT a.sensitive AND NOT EXISTS (SELECT 1 FROM tb_games cg JOIN tb_content_ratings cr ON cr.rawg_id=cg.rawg_id WHERE cg.id=a.game_id AND coalesce(cr.manual,cr.detected)='EXPLICIT'))) AND a.is_private=false AND ((a.type='POST' AND a.game_id IS NULL) OR EXISTS (SELECT 1 FROM tb_user_game_list e WHERE e.user_id=a.user_id AND e.game_id=a.game_id AND e.is_hidden=false)))",Boolean.class,id,me().getId()));
  }
  public void requirePublicActivity(Long id){if(!isPublicActivity(id))throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Conteúdo indisponível.");}
  public void requirePublicReview(Long id){
-  if(!Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM tb_user_game_list WHERE id=? AND is_hidden=false)",Boolean.class,id)))throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Review indisponível.");
+  if(!Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM tb_user_game_list WHERE id=? AND is_hidden=false AND ((SELECT show_explicit FROM tb_users WHERE id=?) OR (NOT EXISTS (SELECT 1 FROM tb_games cg JOIN tb_content_ratings cr ON cr.rawg_id=cg.rawg_id WHERE cg.id=tb_user_game_list.game_id AND coalesce(cr.manual,cr.detected)='EXPLICIT'))))",Boolean.class,id,me().getId())))throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Review indisponível.");
  }
  public boolean canSend(User sender,User recipient){
   if(sender.getId().equals(recipient.getId())||blocked(sender.getId(),recipient.getId()))return false;

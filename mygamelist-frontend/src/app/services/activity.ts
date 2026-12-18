@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { GroupedActivity } from '../models/activity.model';
 
-export interface Draft { text:string; spoiler:boolean; gameId:number|null }
+export interface Draft { sensitive?:boolean; text:string; spoiler:boolean; gameId:number|null }
 export interface Filters { scope:string; kind:string; hideSpoilers:boolean }
 export interface FeedPage { items: GroupedActivity[]; nextCursor: number | null; hasMore: boolean; }
 

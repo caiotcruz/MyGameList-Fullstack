@@ -42,7 +42,8 @@ public class PeopleDiscovery {
             FROM tb_user_game_list mine
             JOIN tb_user_game_list other ON other.game_id=mine.game_id
             JOIN candidates c ON c.id=other.user_id
-            WHERE mine.user_id=:me AND NOT mine.is_hidden AND NOT other.is_hidden
+            WHERE mine.user_id=:me
+              AND ((SELECT show_explicit FROM tb_users WHERE id=:me) OR (NOT EXISTS (SELECT 1 FROM tb_games cg JOIN tb_content_ratings cr ON cr.rawg_id=cg.rawg_id WHERE cg.id=mine.game_id AND coalesce(cr.manual,cr.detected)='EXPLICIT'))) AND NOT mine.is_hidden AND NOT other.is_hidden
               AND mine.status<>'PLAN_TO_PLAY' AND other.status<>'PLAN_TO_PLAY'
         ), games AS (
             SELECT id, count(*) AS shared, count(*) FILTER (WHERE together) AS playing,
