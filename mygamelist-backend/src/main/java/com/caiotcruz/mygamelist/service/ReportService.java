@@ -12,7 +12,7 @@ public class ReportService {
  public enum Reason { SPAM, HARASSMENT, HATE, INAPPROPRIATE, OTHER }
  public enum Status { OPEN, REVIEWING, RESOLVED, DISMISSED }
  public record Request(@NotNull Target targetType,@NotNull @Positive Long targetId,@NotNull Reason reason,@NotNull @Size(max=2000) String details){}
- public record Decision(@NotNull Status status,@NotBlank @Size(max=2000) String note){}
+ public record Decision(@NotNull @PositiveOrZero Long revision,@NotNull Status status,@NotBlank @Size(max=2000) String note){}
  private final JdbcTemplate db;private final CommunitySafety safety;private final UserLocks locks;
  public ReportService(JdbcTemplate db,CommunitySafety safety,UserLocks locks){this.db=db;this.safety=safety;this.locks=locks;}
  @Transactional public long submit(Request request){
@@ -49,9 +49,80 @@ public class ReportService {
   String snapshot=Objects.toString(rows.get(0).get("text"),"");snapshot=snapshot.substring(0,Math.min(snapshot.length(),2000));
   return db.queryForObject("INSERT INTO tb_content_reports(reporter_id,reported_user_id,target_type,target_id,reason,details,snapshot,status,created_at) VALUES(?,?,?,?,?,?,?,'OPEN',CURRENT_TIMESTAMP) RETURNING id",Long.class,reporter,owner,request.targetType().name(),request.targetId(),request.reason().name(),request.details().trim(),snapshot);
  }
- public List<Map<String,Object>> list(int page){safety.requireModerator();if(page<0||page>10000)throw new IllegalArgumentException("Página inválida.");return db.queryForList("SELECT id,reporter_id,reported_user_id,target_type,target_id,reason,details,snapshot,status,created_at,reviewed_at,reviewer_id,moderator_note FROM tb_content_reports ORDER BY created_at DESC,id DESC LIMIT 30 OFFSET ?",page*30);}
+public record QueuePage(List<Map<String,Object>> items,Map<String,Long> counts,long total) {}
+ private static final String SUMMARY="""
+     SELECT r.id,r.target_type,r.target_id,r.reason,r.status,r.created_at,r.revision,
+            r.reported_user_id,u.name AS reported,v.name AS reviewer,r.reviewer_id
+     FROM tb_content_reports r JOIN tb_users u ON u.id=r.reported_user_id
+     LEFT JOIN tb_users v ON v.id=r.reviewer_id
+     """;
+
+ public QueuePage list(int page,Status status,Target type,Reason reason,Long number,boolean mine) {
+  safety.requireModerator();
+  if(page<0 || page>100000) throw new IllegalArgumentException("Página inválida.");
+  var where=new StringBuilder(" WHERE r.reported_user_id<>? AND r.reporter_id<>?");
+  long actor=safety.me().getId();
+  var params=new ArrayList<Object>(List.of(actor,actor));
+  if(type!=null){where.append(" AND r.target_type=?");params.add(type.name());}
+  if(reason!=null){where.append(" AND r.reason=?");params.add(reason.name());}
+  if(number!=null){where.append(" AND r.id=?");params.add(number);}
+  if(mine){where.append(" AND r.reviewer_id=?");params.add(actor);}
+  var counts=new LinkedHashMap<String,Long>();
+  for(var item:Status.values())counts.put(item.name(),0L);
+  db.query("SELECT r.status,count(*) FROM tb_content_reports r"+where+" GROUP BY r.status",
+    (org.springframework.jdbc.core.RowCallbackHandler) rs->{counts.put(rs.getString(1),rs.getLong(2));},params.toArray());
+  if(status!=null){where.append(" AND r.status=?");params.add(status.name());}
+  params.add(page*15);
+  var items=db.queryForList(SUMMARY+where+" ORDER BY r.created_at DESC,r.id DESC LIMIT 15 OFFSET ?",params.toArray());
+  return new QueuePage(items,counts,status==null?counts.values().stream().mapToLong(Long::longValue).sum():counts.get(status.name()));
+ }
+
+ private ResponseStatusException missing(){return new ResponseStatusException(HttpStatus.NOT_FOUND,"Denúncia indisponível.");}
+
+ public Map<String,Object> detail(long id){
+  safety.requireModerator();
+  long actor=safety.me().getId();
+  var row=db.queryForList("""
+    SELECT r.id,r.details,r.snapshot,r.revision,r.status,r.target_type,r.target_id,r.reason,r.created_at,
+           r.reported_user_id,u.name AS reported,v.name AS reviewer,r.reviewer_id
+    FROM tb_content_reports r JOIN tb_users u ON u.id=r.reported_user_id
+    LEFT JOIN tb_users v ON v.id=r.reviewer_id
+    WHERE r.id=? AND r.reported_user_id<>? AND r.reporter_id<>?
+    """,id,actor,actor).stream().findFirst().orElseThrow(this::missing);
+  row.put("history",db.queryForList("""
+    SELECT h.revision,h.status,h.note,h.created_at,u.name AS reviewer FROM tb_report_history h
+    LEFT JOIN tb_users u ON u.id=h.actor_id WHERE h.report_id=? ORDER BY h.revision DESC
+    """,id));
+  return row;
+ }
+
  @Transactional public void review(long id,Decision decision){
-  safety.requireModerator();int changed=db.update("UPDATE tb_content_reports SET status=?,moderator_note=?,reviewer_id=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=?",decision.status().name(),decision.note().trim(),safety.me().getId(),id);
-  if(changed==0)throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Denúncia não encontrada.");
+  safety.requireModerator();
+  long actor=safety.me().getId();
+  locks.lock(actor);
+  safety.requireModerator();
+  var row=db.queryForList("""
+    SELECT status,revision,reviewer_id FROM tb_content_reports
+    WHERE id=? AND reported_user_id<>? AND reporter_id<>? FOR UPDATE
+    """,id,actor,actor).stream().findFirst().orElseThrow(this::missing);
+  long revision=((Number)row.get("revision")).longValue();
+  if(revision!=decision.revision()) throw new ResponseStatusException(HttpStatus.CONFLICT,"Outro revisor atualizou a denúncia.");
+  Status current=Status.valueOf((String)row.get("status"));
+  boolean manager=safety.role()!=StaffAccess.Role.MODERATOR;
+  if(current==Status.REVIEWING && row.get("reviewer_id")!=null && !Objects.equals(row.get("reviewer_id"),actor) && !manager)
+    throw new ResponseStatusException(HttpStatus.CONFLICT,"Outro moderador está analisando esta denúncia.");
+  boolean valid=switch(current){
+    case OPEN -> decision.status()==Status.REVIEWING;
+    case REVIEWING -> decision.status()!=Status.REVIEWING || manager;
+    case RESOLVED,DISMISSED -> manager && decision.status()==Status.OPEN;
+  };
+  if(!valid) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Mudança de status não permitida.");
+  String note=decision.note().strip();
+  db.update("""
+    UPDATE tb_content_reports SET status=?,moderator_note=?,reviewer_id=?,reviewed_at=CURRENT_TIMESTAMP,
+        revision=revision+1 WHERE id=?
+    """,decision.status().name(),note,decision.status()==Status.OPEN?null:actor,id);
+  db.update("INSERT INTO tb_report_history(report_id,revision,actor_id,status,note) VALUES (?,?,?,?,?)",
+    id,revision+1,actor,decision.status().name(),note);
  }
 }

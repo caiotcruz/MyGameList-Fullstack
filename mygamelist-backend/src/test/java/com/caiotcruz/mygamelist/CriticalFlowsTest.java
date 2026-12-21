@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
  "app.outbox-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
  "api.rawg.key=unused-test-key", "spring.mail.username=test@example.test", "spring.mail.password=unused",
  "app.recommendations.metadata-enabled=false",
- "RECAP_PREVIEW_EMAIL=recap-test@example.test", "app.moderator-ids="
+ "RECAP_PREVIEW_EMAIL=recap-test@example.test", "app.moderator-ids=", "app.owner-id=900000001"
 })
 class CriticalFlowsTest {
  @org.springframework.test.context.bean.override.mockito.MockitoBean
@@ -570,5 +570,51 @@ alice=user();bob=user();charlie=user();game1=game();game2=game();}
   var result=json.readTree(response.body);
   assertTrue(result.get("more").asBoolean());
   assertEquals(0,result.get("items").size());
+ }
+
+ @Test void onlyOwnerManagesAdminsAndRevocationIsImmediate() throws Exception {
+  User initial=user();
+  db.update("UPDATE tb_users SET id=900000001 WHERE id=?",initial.getId());
+  User owner=users.findById(900000001L).orElseThrow();
+  String team="/safety/moderation/team";
+  var promote=Map.of("expected","USER","role","ADMIN");
+  var grant=Map.of("expected","USER","role","MODERATOR");
+  assertEquals(403,call(alice,"PUT",team+"/"+bob.getId(),promote).status);
+  ok(call(owner,"PUT",team+"/"+alice.getId(),promote));
+  assertEquals(403,call(alice,"PUT",team+"/"+bob.getId(),promote).status);
+  assertEquals(403,call(alice,"PUT",team+"/"+owner.getId(),grant).status);
+  ok(call(alice,"PUT",team+"/"+bob.getId(),grant));
+  assertEquals(403,call(bob,"GET",team,null).status);
+  ok(call(bob,"GET","/safety/moderation/reports",null));
+  ok(call(alice,"PUT",team+"/"+bob.getId(),Map.of("expected","MODERATOR","role","USER")));
+  assertEquals(403,call(bob,"GET","/safety/moderation/reports",null).status);
+  assertTrue(call(owner,"GET",team+"/log",null).body.contains(bob.getName()));
+  assertTrue(call(owner,"GET",team+"?id="+alice.getId(),null).body.contains("ADMIN"));
+ }
+
+ @Test void reportConflictsHistoryAndRecusal() throws Exception {
+  var admin=user();
+  db.update("INSERT INTO tb_staff(user_id,role) VALUES (?,'MODERATOR'),(?,'ADMIN'),(?,'MODERATOR'),(?,'MODERATOR')",
+      charlie.getId(),admin.getId(),alice.getId(),bob.getId());
+  var submitted=call(alice,"POST","/safety/reports",Map.of("targetType","USER","targetId",bob.getId(),"reason","SPAM","details","private context"));
+  ok(submitted);
+  long id=json.readTree(submitted.body).get("id").asLong();
+  String queue="/safety/moderation/reports",url=queue+"/"+id;
+  var page=call(charlie,"GET",queue+"?number="+id+"&status=OPEN&type=USER&reason=SPAM",null);ok(page);
+  assertTrue(page.body.contains(bob.getName()));assertFalse(page.body.contains("private context"));
+  assertFalse(page.body.contains(alice.getName()));
+  assertEquals(404,call(bob,"GET",url,null).status);
+  assertEquals(404,call(alice,"GET",url,null).status);
+  var claim=Map.of("status","REVIEWING","revision",0,"note","Iniciada");
+  var results=parallel(List.of(()->call(charlie,"PUT",url,claim),()->call(admin,"PUT",url,claim)));
+  assertEquals(1,results.stream().filter(x->x.status==409).count());
+  assertEquals(1,results.stream().filter(x->x.status==200).count());
+  ok(call(admin,"PUT",url,Map.of("status","RESOLVED","revision",1,"note","Concluída")));
+  var reopen=Map.of("status","OPEN","revision",2,"note","Novo contexto");
+  assertEquals(400,call(charlie,"PUT",url,reopen).status);
+  ok(call(admin,"PUT",url,reopen));
+  var detail=call(charlie,"GET",url,null);ok(detail);
+  assertEquals(3,json.readTree(detail.body).get("history").size());
+  assertTrue(detail.body.contains("private context"));
  }
 }

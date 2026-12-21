@@ -49,6 +49,10 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de conteudo.' }
         docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/012_content.sql
         if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de conteudo.' }
+        docker compose --env-file .env cp src/main/resources/db/013_admin.sql postgres:/tmp/013_admin.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de administracao.' }
+        docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/013_admin.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de administracao.' }
     }
     & ./mvnw.cmd spring-boot:run
 } finally { Pop-Location }

@@ -19,6 +19,11 @@
       <span class="nav-badge-count" *ngIf="unreadMessages > 0">{{ unreadMessages > 9 ? '9+' : unreadMessages }}</span>
       <span class="label">Mensagens</span>
     </a>
+    @if(staff){
+      <a routerLink="/admin" routerLinkActive="active" class="nav-item admin-link" title="Administração" aria-label="Administração">
+        <svg width="21" height="23" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg><span class="label">Administração</span>
+      </a>
+    }
   </div>
 
   <div class="nav-bottom">

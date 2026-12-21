@@ -255,3 +255,13 @@
 .sidebar-brand img{width:43px;height:43px}.sidebar-brand:focus-visible,.nav-item:focus-visible,.btn-sidebar-action:focus-visible,.btn-logout:focus-visible{outline:3px solid #bfdfff;outline-offset:3px}
 .notif-item{width:100%;text-align:left;background:transparent;color:inherit;border-left:3px solid transparent;border-top:0;border-right:0;cursor:pointer}
 @media(max-width:768px){.sidebar-brand{display:none}}
+
+@media(max-width:500px){
+ .sidebar-nav:has(.admin-link){padding:0 4px;justify-content:space-evenly;}
+ .sidebar-nav:has(.admin-link) :is(.nav-links,.nav-bottom){gap:0;}
+ .sidebar-nav:has(.admin-link) :is(.nav-item,.btn-sidebar-action,.user-avatar-link,.btn-logout,.notification-container){width:min(11vw,44px);min-width:0;}
+}
+@media(min-width:769px) and (max-height:680px){
+ .sidebar-nav:has(.admin-link){gap:6px;overflow-y:auto;padding-block:10px;}
+ .sidebar-nav:has(.admin-link) :is(.nav-links,.nav-bottom){gap:6px;}
+}

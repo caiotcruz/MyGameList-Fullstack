@@ -1,8 +1,18 @@
 import { authGuard } from './guards/auth.guard';
+import { inject } from '@angular/core';
+import { Router, CanActivateFn } from '@angular/router';
+import { SafetyService } from './services/safety';
+import { catchError, map, of } from 'rxjs';
 import { Routes } from '@angular/router';
 
 
+const staffGuard:CanActivateFn=()=>{
+  const fallback=inject(Router).createUrlTree(['/home']);
+  return inject(SafetyService).me().pipe(map(me=>me.moderator || fallback),catchError(()=>of(fallback)));
+};
+
 export const routes: Routes = [
+    { path:'admin',canActivate:[authGuard,staffGuard],loadComponent:()=>import('./pages/admin/admin').then(m=>m.Admin) },
     { path: 'lists/:id', canActivate: [authGuard], loadComponent: () => import('./components/custom-lists/list-page').then(m => m.ListPage) },
     { path: 'privacy', canActivate: [authGuard], loadComponent: () => import('./pages/privacy/privacy').then(m => m.Privacy) },
     { path: '', redirectTo: 'landing', pathMatch: 'full' },

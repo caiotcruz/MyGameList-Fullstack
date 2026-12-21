@@ -1,0 +1,128 @@
+<main>
+  <header>
+    <div><div class="eyebrow"><i class="fa-solid fa-shield-halved"></i> MyGameList</div>
+    <h1>Administração</h1></div>
+    @if(role()!=='USER'){<span class="role">{{roles[role()]}}</span>}
+  </header>
+  <nav aria-label="Áreas administrativas">
+    <button [class.active]="tab==='reports'" (click)="switchTab('reports')">Denúncias</button>
+    @if(manager){<button [class.active]="tab==='team'" (click)="switchTab('team')">Equipe</button>}
+    <button [class.active]="tab==='games'" (click)="switchTab('games')">Classificação</button>
+  </nav>
+  @if(error() && !detail() && !pending()){<p role="alert">{{error()}} <button (click)="refresh()">Atualizar</button></p>}
+  @if(tab==='reports'){
+    <div class="metrics">
+      @for(state of states;track state){
+        <button [attr.data-status]="state" [attr.aria-pressed]="status===state" (click)="status=status===state?'':state;filter()">
+          <span><i></i>{{labels[state]}}</span><strong>{{queue()?.counts?.[state] ?? '–'}}</strong>
+        </button>
+      }
+    </div>
+    <section>
+      <div class="heading"><h2>Fila de denúncias</h2><button (click)="refresh()" [disabled]="busy()"><i class="fa-solid fa-rotate-right"></i> Atualizar</button></div>
+      <form (ngSubmit)="status='';filter()">
+        <input type="number" aria-label="Número da denúncia" placeholder="Nº da denúncia" min="1" name="number" [(ngModel)]="number">
+        <select aria-label="Tipo de conteúdo" [(ngModel)]="type" name="type" (change)="filter()"><option value="">Todo conteúdo</option>
+          @for(t of typesList;track t){<option [value]="t">{{types[t]}}</option>}
+        </select>
+        <select aria-label="Motivo" [(ngModel)]="reason" name="reason" (change)="filter()"><option value="">Todos os motivos</option>
+          @for(r of reasonsList;track r){<option [value]="r">{{reasons[r]}}</option>}
+        </select>
+        <button class="primary" type="submit">Buscar em todos</button>
+      </form>
+      <div class="row"><label><input type="checkbox" [(ngModel)]="mine" (change)="status=mine?'REVIEWING':'';filter()"> Minhas análises</label>
+        <button class="plain" (click)="reset()">Limpar filtros</button></div>
+      @if(busy()){<p class="empty" role="status">Carregando…</p>}
+      @else if(queue();as q){
+        @for(item of q.items;track item.id){
+          <button class="case" (click)="open(item.id)">
+            <i class="tile fa-solid fa-{{icons[item.target_type]}}"></i>
+            <span><b>{{types[item.target_type]}} · #{{item.id}}</b><small>{{item.reported}} · {{item.created_at|date:'dd/MM/yyyy HH:mm'}}</small></span>
+            <span>{{reasons[item.reason]}}<small>{{item.reviewer||'Sem responsável'}}</small></span>
+            <span class="pill" [attr.data-status]="item.status">{{singular[item.status]}}</span>
+            <i class="fa-solid fa-angle-right"></i>
+          </button>
+        }@empty{
+          <div class="empty"><i class="fa-regular fa-circle-check"></i><h3>{{status==='OPEN'?'Nenhuma denúncia aberta':'Nenhum resultado'}}</h3>
+          <p>Não há casos disponíveis para estes filtros.</p><button (click)="reset()">Ver todos os casos</button></div>
+        }
+        @if(q.total){<footer><button (click)="filter(page-1)" [disabled]="!page">Anterior</button><span>Página {{page+1}} · {{q.total}} no total</span><button (click)="filter(page+1)" [disabled]="(page+1)*15>=q.total">Próxima</button></footer>}
+      }
+    </section>
+  }
+  @if(tab==='team' && manager){
+    <section>
+      <h2>Gerenciar acessos</h2>
+      <p>Use o número no fim do endereço do perfil. Confira o nome antes de confirmar.</p>
+      <form (ngSubmit)="find()"><input name="user" type="number" min="1" placeholder="ID do perfil" aria-label="ID do perfil" [(ngModel)]="lookup" (ngModelChange)="candidate.set(null)" [disabled]="busy()">
+      <button class="primary" [disabled]="!lookup||busy()">Localizar perfil</button></form>
+      @if(candidate();as person){<div class="match"><ng-container [ngTemplateOutlet]="personRow" [ngTemplateOutletContext]="{$implicit:person}"/></div>}
+    </section>
+    <section><h2>Equipe</h2>
+      @for(m of members();track m.id){<ng-container [ngTemplateOutlet]="personRow" [ngTemplateOutletContext]="{$implicit:m}"/>}
+      <p>Contas definidas no servidor só podem ser alteradas no arquivo de configuração.</p>
+    </section>
+    <section><h2>Últimas alterações de acesso</h2>
+      @for(l of log();track l.id){<article><b>{{l.actor||'#'+l.actor_id}}</b> alterou {{l.subject||'#'+l.subject_id}} · {{roles[l.previous_role]}} → {{roles[l.next_role]}}<small>{{l.created_at|date:'dd/MM/yyyy HH:mm'}}</small></article>}
+      @empty{<p>Nenhuma permissão alterada pelo painel.</p>}
+    </section>
+  }
+  @if(tab==='games'){
+    <section><h2>Classificação de jogos</h2>
+      <p>A correção vale para toda a comunidade. Use o ID da RAWG no fim da URL do jogo.</p>
+      <form (ngSubmit)="classify()">
+        <input type="number" required min="1" name="rawg" aria-label="ID RAWG" placeholder="ID RAWG" [(ngModel)]="rawgId">
+        <select aria-label="Classificação" name="rating" [(ngModel)]="rating">
+          <option value="AUTO">Usar detecção automática</option><option value="STANDARD">Geral</option>
+          <option value="MATURE">Temas maduros</option><option value="EXPLICIT">Sexual explícito</option>
+        </select>
+        <button class="primary" [disabled]="saving()||!rawgId||rawgId<1">Aplicar classificação</button>
+      </form>
+    </section>
+  }
+</main>
+<ng-template #personRow let-m>
+  <article class="row"><div><a [routerLink]="['/profile',m.id]">{{m.name}} · #{{m.id}}</a>
+    <small>{{roleName(m.role)}} {{m.fixed?'· Definido no servidor':''}}</small></div>
+    @if(canChange(m)){<div class="buttons">
+      @if(m.role!=='MODERATOR'){<button (click)="confirmRole(m,'MODERATOR')">Tornar moderador</button>}
+      @if(role()==='OWNER' && m.role!=='ADMIN'){<button (click)="confirmRole(m,'ADMIN')">Tornar administrador</button>}
+      @if(m.role!=='USER'){<button class="danger" (click)="confirmRole(m,'USER')">Revogar acesso</button>}
+    </div>}
+  </article>
+</ng-template>
+<dialog #dialog aria-labelledby="dialog-title" (close)="closed()" (cancel)="cancel($event)">
+  <div class="heading"><h2 id="dialog-title">{{detail()?'Denúncia #'+detail()?.id:'Alterar acesso'}}</h2><button aria-label="Fechar" [disabled]="saving()" (click)="dialog.close()">✕</button></div>
+  @if(pending();as p){
+    <p>Alterar o acesso de <strong>{{p.member.name}} (#{{p.member.id}})</strong> de {{roles[p.member.role]}} para {{roles[p.role]}}?</p>
+    <p>{{p.role==='USER'?'Perderá acesso ao painel.':p.role==='ADMIN'?'Poderá analisar denúncias, classificar jogos e gerenciar moderadores.':'Poderá analisar denúncias, ler o conteúdo reportado e classificar jogos.'}}</p>
+    <div class="buttons"><button [disabled]="saving()" (click)="dialog.close()">Cancelar</button><button class="primary" [disabled]="saving()||conflict()" (click)="change(p.member,p.role)">Confirmar alteração</button></div>
+  }
+  @if(detail();as d){
+    <span class="pill" [attr.data-status]="d.status">{{singular[d.status]}}</span>
+    <h3>{{reasons[d.reason]}} · {{types[d.target_type]}} #{{d.target_id}}</h3>
+    <p>{{d.reported}} (#{{d.reported_user_id}}) · {{d.created_at|date:'dd/MM/yyyy HH:mm'}}<br>Responsável: {{d.reviewer||'Ninguém'}}</p>
+    <h4>Relato</h4><blockquote>{{d.details||'Sem informações adicionais.'}}</blockquote>
+    <details><summary>Ver conteúdo denunciado</summary><blockquote>{{d.snapshot||'Sem texto registrado.'}}</blockquote><small>Registro feito no envio · até 2.000 caracteres</small></details>
+    @if(d.history.length){
+      <details><summary>Histórico ({{d.history.length}})</summary>
+        @for(h of d.history;track h.revision){<article><strong>{{singular[h.status]}} · {{h.reviewer||'Equipe'}}</strong><small>{{h.created_at|date:'dd/MM/yyyy HH:mm'}}</small><blockquote>{{h.note}}</blockquote></article>}
+      </details>
+    }
+    @if(manager || d.status==='OPEN' || (d.status==='REVIEWING' && (!d.reviewer_id || d.reviewer_id===self))){
+      <label for="note">Nota interna</label>
+      <textarea id="note" maxlength="2000" rows="4" [(ngModel)]="note" placeholder="Registre o motivo da decisão ou a próxima ação."></textarea>
+      <p>Resolver ou descartar não remove a publicação nem pune a conta.</p>
+      <fieldset [disabled]="saving()||conflict()||!note.trim()" class="buttons">
+        @if(d.status==='OPEN'){<button class="primary" (click)="decide(d,'REVIEWING')">Assumir análise</button>}
+        @else if(d.status==='REVIEWING'){
+          @if(manager && d.reviewer_id!==self){<button (click)="decide(d,'REVIEWING')">Assumir análise</button>}
+          <button (click)="decide(d,'OPEN')">Devolver à fila</button>
+          <button (click)="decide(d,'DISMISSED')">Descartar</button>
+          <button class="primary" (click)="decide(d,'RESOLVED')">Resolver</button>
+        }@else{<button (click)="decide(d,'OPEN')">Reabrir caso</button>}
+      </fieldset>
+    }
+  }
+  @if(error()){<p role="alert">{{error()}}</p>}
+</dialog>

@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router, NavigationEnd } from '@angular/router'; 
+import { SafetyService } from '../../services/safety';
 import { AuthService } from '../../services/auth';
 import { NotificationService } from '../../services/notification';
 import { MessageService } from '../../services/message';
@@ -33,18 +34,36 @@ export class Navbar implements OnInit, OnDestroy {
 
   private intervalId: any;
 
+  private safety=inject(SafetyService);
+  private staffUser:string|null=null;
+  staff=false;
+  private checkStaff(force=false){
+    const id=this.shouldShowNavbar()?this.myId:null;
+    if(!force && id===this.staffUser) return;
+    if(id!==this.staffUser) this.staff=false;
+    this.staffUser=id;
+    if(!id) return;
+    this.safety.me().pipe(takeUntil(this.destroyed$)).subscribe({
+      next:me=>{if(this.staffUser===id){this.staff=me.moderator;this.cdr.markForCheck();}},
+      error:()=>{this.staff=false;this.cdr.markForCheck();}
+    });
+  }
+
   ngOnInit() {
+    this.checkStaff();
     this.checarNotificacoes();
     this.checarMensagens();
 
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd), takeUntil(this.destroyed$)
     ).subscribe(() => {
+      this.checkStaff();
       this.checarNotificacoes();
       this.checarMensagens();
     });
 
     this.intervalId = setInterval(() => {
+      this.checkStaff(true);
       this.checarNotificacoes();
       this.checarMensagens();
     }, 30000);
@@ -120,7 +139,8 @@ export class Navbar implements OnInit, OnDestroy {
               .pipe(takeUntil(this.destroyed$)).subscribe({
                 next: () => {
                   unread.forEach(n => n.read = true);
-                  this.checarNotificacoes();
+                  this.checkStaff();
+      this.checarNotificacoes();
                   this.cdr.markForCheck();
                 },
                 error: () => {

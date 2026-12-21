@@ -13,13 +13,14 @@ import java.util.*;
 @Service
 public class CommunitySafety {
  private final JdbcTemplate db; private final UserRepository users; private final UserLocks locks;
- private final UserFollowRepository follows; private final LevelService levels; private final Set<Long> moderators;
- public CommunitySafety(JdbcTemplate db,UserRepository users,UserLocks locks,UserFollowRepository follows,LevelService levels,@Value("${app.moderator-ids:}") String moderatorIds){
+ private final UserFollowRepository follows; private final LevelService levels; private final StaffAccess staff;
+ public CommunitySafety(JdbcTemplate db,UserRepository users,UserLocks locks,UserFollowRepository follows,LevelService levels,StaffAccess staff){
   this.db=db;this.users=users;this.locks=locks;this.follows=follows;this.levels=levels;
-  this.moderators=Arrays.stream(moderatorIds.split(",")).map(String::trim).filter(s->!s.isEmpty()).map(Long::valueOf).collect(java.util.stream.Collectors.toUnmodifiableSet());
+  this.staff=staff;
  }
  public User me(){var auth=SecurityContextHolder.getContext().getAuthentication();User user=auth==null?null:users.findByEmail(auth.getName());if(user==null)throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Entre novamente.");return user;}
- public boolean isModerator(){return moderators.contains(me().getId());}
+ public StaffAccess.Role role(){return staff.role(me().getId());}
+ public boolean isModerator(){return role()!=StaffAccess.Role.USER;}
  public void requireModerator(){if(!isModerator())throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Acesso restrito à moderação.");}
  public Set<Long> hiddenIds(Long viewer){if(viewer==null)return Set.of();return new HashSet<>(db.queryForList("SELECT blocked_id FROM tb_user_blocks WHERE blocker_id=? UNION SELECT blocker_id FROM tb_user_blocks WHERE blocked_id=?",Long.class,viewer,viewer));}
  public boolean blocked(Long a,Long b){return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM tb_user_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?))",Boolean.class,a,b,b,a));}
