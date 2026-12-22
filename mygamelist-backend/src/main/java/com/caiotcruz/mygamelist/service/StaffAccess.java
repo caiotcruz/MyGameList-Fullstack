@@ -69,8 +69,8 @@ public class StaffAccess {
         if(current!=expected || current==next) throw new ResponseStatusException(CONFLICT,"Atualize a equipe antes de continuar.");
         if(next==Role.USER) db.update("DELETE FROM tb_staff WHERE user_id=?",target);
         else {
-            if(!Boolean.TRUE.equals(db.queryForObject("SELECT enabled FROM tb_users WHERE id=?",Boolean.class,target)))
-                throw new ResponseStatusException(CONFLICT,"Conta inativa.");
+            if(!Boolean.TRUE.equals(db.queryForObject("SELECT enabled AND NOT banned AND (suspended_until IS NULL OR suspended_until<=clock_timestamp()) FROM tb_users WHERE id=?",Boolean.class,target)))
+                throw new ResponseStatusException(CONFLICT,"Conta inativa ou com restrição de acesso.");
             db.update("INSERT INTO tb_staff(user_id,role) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET role=excluded.role",target,next.name());
         }
         db.update("INSERT INTO tb_staff_log(actor_id,subject_id,previous_role,next_role) VALUES (?,?,?,?)",

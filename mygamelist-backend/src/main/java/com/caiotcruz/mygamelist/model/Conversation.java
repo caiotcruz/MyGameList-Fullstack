@@ -17,11 +17,11 @@ public class Conversation {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "user_a_id", nullable = false)
+    @JoinColumn(name = "user_a_id")
     private User userA;
 
     @ManyToOne
-    @JoinColumn(name = "user_b_id", nullable = false)
+    @JoinColumn(name = "user_b_id")
     private User userB;
 
     @Column(columnDefinition = "TEXT")

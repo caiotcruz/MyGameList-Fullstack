@@ -41,7 +41,7 @@ export class SafetyActions {
  open(mode:'report'|'block'){this.mode=mode;this.error='';this.dialog.nativeElement.showModal();}
  onCancel(event:Event){if(this.busy)event.preventDefault();}
  submit(){if(this.busy)return;this.busy=true;this.error='';
- const request:Observable<unknown>=this.mode==='block'?this.safety.block(this.ownerId):this.safety.report(this.targetType,this.targetId,this.reason,this.details);
- request.pipe(finalize(()=>this.cdr.markForCheck())).subscribe({next:()=>{this.busy=false;this.dialog.nativeElement.close();this.feedback.show(this.mode==='block'?'Usuário bloqueado.':'Denúncia recebida para análise.');if(this.mode==='block')this.blocked.emit();this.details='';},error:(e)=>{this.busy=false;this.error=errorMessage(e);}});
+ const request:Observable<void|{id:number}>=this.mode==='block'?this.safety.block(this.ownerId):this.safety.report(this.targetType,this.targetId,this.reason,this.details);
+ request.pipe(finalize(()=>this.cdr.markForCheck())).subscribe({next:receipt=>{this.busy=false;this.dialog.nativeElement.close();this.feedback.show(receipt?'Denúncia registrada · #'+receipt.id:'Usuário bloqueado.');if(this.mode==='block')this.blocked.emit();this.details='';},error:(e)=>{this.busy=false;this.error=errorMessage(e);}});
  }
 }

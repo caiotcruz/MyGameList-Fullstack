@@ -1,10 +1,11 @@
+import { DeleteAccount } from './delete-account';
 import { finalize } from 'rxjs';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SafetyService, MessagePolicy, BlockedUser } from '../../services/safety';
 import { Feedback, errorMessage } from '../../services/feedback';
-@Component({selector:'app-privacy',standalone:true,imports:[FormsModule,RouterModule],styleUrl:'./privacy.css',template:`
+@Component({selector:'app-privacy',standalone:true,imports:[DeleteAccount,FormsModule,RouterModule],styleUrl:'./privacy.css',template:`
 <main class="privacy-page">
  <a [routerLink]="['/profile',myId]">← Voltar ao perfil</a>
  <h1>Privacidade e segurança</h1><p>Escolha como você quer participar da comunidade.</p>
@@ -28,11 +29,16 @@ import { Feedback, errorMessage } from '../../services/feedback';
  <p>Desbloquear não restaura os follows anteriores.</p></section>
  @if(moderator){<section class="privacy-card"><h2>Administração</h2>
  <a routerLink="/admin">Abrir painel de administração →</a></section>}
+ @if(loaded){
+ <section class="privacy-card"><h2>Excluir minha conta</h2>
+ @if(owner){<p>Você é proprietário do site. Transfira a propriedade no servidor antes de excluir sua conta.</p>}
+ @else{<app-delete-account/>}
+ </section>}
 </main>`})
 export class Privacy implements OnInit {
  cdr=inject(ChangeDetectorRef);
  safety=inject(SafetyService);feedback=inject(Feedback);myId=Number(localStorage.getItem('userId'));
- policy:MessagePolicy='PEOPLE_I_FOLLOW';blocks:BlockedUser[]=[];moderator=false;saving=false;loaded=false;error='';unblocking:number|null=null;
+ policy:MessagePolicy='PEOPLE_I_FOLLOW';blocks:BlockedUser[]=[];moderator=false;owner=false;saving=false;loaded=false;error='';unblocking:number|null=null;
  showExplicit=false; savedExplicit=false; savingContent=false;
 
  saveContent(){
@@ -43,7 +49,7 @@ export class Privacy implements OnInit {
      error:e=>{this.showExplicit=this.savedExplicit;this.feedback.error(e);}
    });
  }
- ngOnInit(){this.safety.me().pipe(finalize(()=>this.cdr.markForCheck())).subscribe({next:r=>{this.savedExplicit=this.showExplicit=!!r.showExplicit;this.policy=r.messagePolicy;this.moderator=r.moderator;this.loaded=true;},error:e=>this.error=errorMessage(e)});this.loadBlocks();}
+ ngOnInit(){this.safety.me().pipe(finalize(()=>this.cdr.markForCheck())).subscribe({next:r=>{this.savedExplicit=this.showExplicit=!!r.showExplicit;this.policy=r.messagePolicy;this.moderator=r.moderator;this.owner=r.role==='OWNER';this.loaded=true;},error:e=>this.error=errorMessage(e)});this.loadBlocks();}
  loadBlocks(){this.safety.blocks().pipe(finalize(()=>this.cdr.markForCheck())).subscribe({next:r=>this.blocks=r,error:e=>this.error=errorMessage(e)});}
  save(){this.saving=true;this.error='';this.safety.preferences(this.policy).pipe(finalize(()=>this.cdr.markForCheck())).subscribe({next:()=>{this.saving=false;this.feedback.show('Preferência salva.');},error:e=>{this.saving=false;this.error=errorMessage(e);}});}
  unblock(id:number){this.unblocking=id;this.safety.unblock(id).pipe(finalize(()=>this.cdr.markForCheck())).subscribe({next:()=>{this.unblocking=null;this.blocks=this.blocks.filter(u=>u.id!==id);this.feedback.show('Usuário desbloqueado.');},error:e=>{this.unblocking=null;this.feedback.error(e);}});}

@@ -53,11 +53,13 @@ public class User implements UserDetails {
     private int tokenVersion = 0;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable=false, columnDefinition="varchar(32) default 'PEOPLE_I_FOLLOW'")
+    @Column(nullable=false, length=32)
+    @org.hibernate.annotations.ColumnDefault("'PEOPLE_I_FOLLOW'")
     private com.caiotcruz.mygamelist.model.enums.MessagePolicy messagePolicy = com.caiotcruz.mygamelist.model.enums.MessagePolicy.PEOPLE_I_FOLLOW;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable=false, columnDefinition="varchar(16) default 'TEAL'")
+    @Column(nullable=false, length=16)
+    @org.hibernate.annotations.ColumnDefault("'TEAL'")
     private com.caiotcruz.mygamelist.model.enums.ThemePreference theme = com.caiotcruz.mygamelist.model.enums.ThemePreference.TEAL;
 
     @Convert(converter = PlatformSetConverter.class)
@@ -81,6 +83,22 @@ public class User implements UserDetails {
     public boolean isRotatingAvatar() { return rotatingAvatar; }
 
     private boolean enabled = false;
+
+    // Updated only by SanctionService, in the same transaction as the audit trail.
+    @JsonIgnore @Column(nullable=false,insertable=false,updatable=false)
+    @org.hibernate.annotations.ColumnDefault("false")
+    private boolean banned;
+
+    @JsonIgnore @Column(insertable=false,updatable=false)
+    private java.time.Instant suspendedUntil;
+
+    @JsonIgnore @Column(length=300,insertable=false,updatable=false)
+    private String restrictionReason;
+
+    @JsonIgnore
+    public boolean isRestricted() {
+        return banned || (suspendedUntil!=null && suspendedUntil.isAfter(java.time.Instant.now()));
+    }
 
     @JsonIgnore
     private String verificationCode;

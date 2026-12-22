@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 @Entity @Data @Table(name="tb_content_reports",uniqueConstraints=@UniqueConstraint(columnNames={"reporter_id","target_type","target_id"}))
 public class ContentReport {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
- @ManyToOne @JoinColumn(name="reporter_id",nullable=false) private User reporter;
+ @ManyToOne @JoinColumn(name="reporter_id") private User reporter;
  @ManyToOne @JoinColumn(name="reported_user_id",nullable=false) private User reportedUser;
  @Column(nullable=false,length=20) private String targetType;
  @Column(nullable=false) private Long targetId;

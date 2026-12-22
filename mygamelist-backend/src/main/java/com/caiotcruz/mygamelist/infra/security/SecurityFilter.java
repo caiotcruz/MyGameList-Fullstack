@@ -55,7 +55,7 @@ public class SecurityFilter extends OncePerRequestFilter {
                     UserDetails user = authorizationService.loadUserByUsername(login);
 
                     if (user instanceof com.caiotcruz.mygamelist.model.User account
-                            && account.isEnabled() && tokenService.matchesVersion(token, account)) {
+                            && account.isEnabled() && !account.isRestricted() && tokenService.matchesVersion(token, account)) {
                         UsernamePasswordAuthenticationToken authentication =
                                 new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
                         

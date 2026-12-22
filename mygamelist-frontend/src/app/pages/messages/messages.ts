@@ -155,7 +155,7 @@ export class Messages implements OnInit, OnDestroy {
         if(foiNoFinal)this.scrollToBottom();
         this.cdr.detectChanges();
       },
-      error:err=>{if(userId!==this.activeUserId)return;this.canSend=false;if(err.status===403){this.thread=[];this.threadError=errorMessage(err);}this.cdr.detectChanges();}
+      error:err=>{if(userId!==this.activeUserId)return;this.canSend=false;if(err.status===403 || err.status===404){this.thread=[];this.activeUserName="";this.activeUserAvatar=null;this.threadError=errorMessage(err);}this.cdr.detectChanges();}
     });
   }
 

@@ -51,7 +51,7 @@ public class ReportService {
  }
 public record QueuePage(List<Map<String,Object>> items,Map<String,Long> counts,long total) {}
  private static final String SUMMARY="""
-     SELECT r.id,r.target_type,r.target_id,r.reason,r.status,r.created_at,r.revision,
+     SELECT COALESCE(r.reporter_id=?,false) AS submitted_by_me,r.id,r.target_type,r.target_id,r.reason,r.status,r.created_at,r.revision,
             r.reported_user_id,u.name AS reported,v.name AS reviewer,r.reviewer_id
      FROM tb_content_reports r JOIN tb_users u ON u.id=r.reported_user_id
      LEFT JOIN tb_users v ON v.id=r.reviewer_id
@@ -60,9 +60,9 @@ public record QueuePage(List<Map<String,Object>> items,Map<String,Long> counts,l
  public QueuePage list(int page,Status status,Target type,Reason reason,Long number,boolean mine) {
   safety.requireModerator();
   if(page<0 || page>100000) throw new IllegalArgumentException("Página inválida.");
-  var where=new StringBuilder(" WHERE r.reported_user_id<>? AND r.reporter_id<>?");
+  var where=new StringBuilder(" WHERE r.reported_user_id<>?");
   long actor=safety.me().getId();
-  var params=new ArrayList<Object>(List.of(actor,actor));
+  var params=new ArrayList<Object>(List.of(actor));
   if(type!=null){where.append(" AND r.target_type=?");params.add(type.name());}
   if(reason!=null){where.append(" AND r.reason=?");params.add(reason.name());}
   if(number!=null){where.append(" AND r.id=?");params.add(number);}
@@ -72,6 +72,7 @@ public record QueuePage(List<Map<String,Object>> items,Map<String,Long> counts,l
   db.query("SELECT r.status,count(*) FROM tb_content_reports r"+where+" GROUP BY r.status",
     (org.springframework.jdbc.core.RowCallbackHandler) rs->{counts.put(rs.getString(1),rs.getLong(2));},params.toArray());
   if(status!=null){where.append(" AND r.status=?");params.add(status.name());}
+  params.add(0,actor);
   params.add(page*15);
   var items=db.queryForList(SUMMARY+where+" ORDER BY r.created_at DESC,r.id DESC LIMIT 15 OFFSET ?",params.toArray());
   return new QueuePage(items,counts,status==null?counts.values().stream().mapToLong(Long::longValue).sum():counts.get(status.name()));
@@ -83,12 +84,17 @@ public record QueuePage(List<Map<String,Object>> items,Map<String,Long> counts,l
   safety.requireModerator();
   long actor=safety.me().getId();
   var row=db.queryForList("""
-    SELECT r.id,r.details,r.snapshot,r.revision,r.status,r.target_type,r.target_id,r.reason,r.created_at,
+    SELECT COALESCE(r.reporter_id=?,false) AS submitted_by_me,r.id,r.details,r.snapshot,r.revision,r.status,r.target_type,r.target_id,r.reason,r.created_at,
            r.reported_user_id,u.name AS reported,v.name AS reviewer,r.reviewer_id
     FROM tb_content_reports r JOIN tb_users u ON u.id=r.reported_user_id
     LEFT JOIN tb_users v ON v.id=r.reviewer_id
-    WHERE r.id=? AND r.reported_user_id<>? AND r.reporter_id<>?
-    """,id,actor,actor).stream().findFirst().orElseThrow(this::missing);
+    WHERE r.id=? AND r.reported_user_id<>?
+    """,actor,id,actor).stream().findFirst().orElseThrow(this::missing);
+  // The reporter may track the case, but must not read private reviewer notes.
+  if(Boolean.TRUE.equals(row.get("submitted_by_me"))){
+   row.put("history",List.of());
+   return row;
+  }
   row.put("history",db.queryForList("""
     SELECT h.revision,h.status,h.note,h.created_at,u.name AS reviewer FROM tb_report_history h
     LEFT JOIN tb_users u ON u.id=h.actor_id WHERE h.report_id=? ORDER BY h.revision DESC
@@ -103,7 +109,7 @@ public record QueuePage(List<Map<String,Object>> items,Map<String,Long> counts,l
   safety.requireModerator();
   var row=db.queryForList("""
     SELECT status,revision,reviewer_id FROM tb_content_reports
-    WHERE id=? AND reported_user_id<>? AND reporter_id<>? FOR UPDATE
+    WHERE id=? AND reported_user_id<>? AND reporter_id IS DISTINCT FROM ? FOR UPDATE
     """,id,actor,actor).stream().findFirst().orElseThrow(this::missing);
   long revision=((Number)row.get("revision")).longValue();
   if(revision!=decision.revision()) throw new ResponseStatusException(HttpStatus.CONFLICT,"Outro revisor atualizou a denúncia.");

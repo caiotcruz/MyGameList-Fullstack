@@ -41,6 +41,11 @@ class CriticalFlowsTest {
  @Autowired JdbcTemplate db; @Autowired TokenService tokens; @Autowired JsonMapper json; @Autowired Environment env;
  private final HttpClient http=HttpClient.newHttpClient();
  private User alice,bob,charlie; private Game game1,game2;
+ @BeforeAll static void isolateJdbcFixtures(@Autowired JdbcTemplate testDb){
+  // Hibernate recreates entity tables, but not the JDBC-only moderation history.
+  assertEquals("mygamelist_critical_tests",testDb.queryForObject("SELECT current_database()",String.class));
+  testDb.execute("TRUNCATE tb_account_deletion,mail_outbox,tb_sanctions,tb_report_history,tb_staff_log,tb_staff,tb_content_ratings");
+ }
  @BeforeEach void fixtures(){
   org.mockito.Mockito.when(platformCatalog.getGameDetails(org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyLong()))
    .thenAnswer(call->new com.caiotcruz.mygamelist.dto.GameDetailsDTO(call.getArgument(1),"Fixture",null,null,null,null));
@@ -576,6 +581,7 @@ alice=user();bob=user();charlie=user();game1=game();game2=game();}
   User initial=user();
   db.update("UPDATE tb_users SET id=900000001 WHERE id=?",initial.getId());
   User owner=users.findById(900000001L).orElseThrow();
+  assertEquals(403,call(owner,"POST","/account/deletion/request",Map.of()).status);
   String team="/safety/moderation/team";
   var promote=Map.of("expected","USER","role","ADMIN");
   var grant=Map.of("expected","USER","role","MODERATOR");
@@ -604,7 +610,9 @@ alice=user();bob=user();charlie=user();game1=game();game2=game();}
   assertTrue(page.body.contains(bob.getName()));assertFalse(page.body.contains("private context"));
   assertFalse(page.body.contains(alice.getName()));
   assertEquals(404,call(bob,"GET",url,null).status);
-  assertEquals(404,call(alice,"GET",url,null).status);
+  var tracked=call(alice,"GET",url,null);ok(tracked);
+  assertTrue(json.readTree(tracked.body).get("submitted_by_me").asBoolean());
+  assertEquals(404,call(alice,"PUT",url,Map.of("status","REVIEWING","revision",0,"note","Self")).status);
   var claim=Map.of("status","REVIEWING","revision",0,"note","Iniciada");
   var results=parallel(List.of(()->call(charlie,"PUT",url,claim),()->call(admin,"PUT",url,claim)));
   assertEquals(1,results.stream().filter(x->x.status==409).count());
@@ -616,5 +624,147 @@ alice=user();bob=user();charlie=user();game1=game();game2=game();}
   var detail=call(charlie,"GET",url,null);ok(detail);
   assertEquals(3,json.readTree(detail.body).get("history").size());
   assertTrue(detail.body.contains("private context"));
+  assertFalse(call(alice,"GET",url,null).body.contains("Novo contexto"));
+ }
+
+ private static final String SANCTIONS="/safety/moderation/sanctions";
+ private void grantAdmin(User u){
+  db.update("INSERT INTO tb_staff(user_id,role) VALUES (?,'ADMIN')",u.getId());
+ }
+ private Map<String,Object> suspension(){
+  return Map.of("kind","SUSPEND","days",7,"reason","Spam repetido","note","Somente equipe","expectedLastId",0);
+ }
+ @Test void suspensionLocksSessionsAndExpiresWithoutRestoringOldToken() throws Exception {
+  grantAdmin(alice);
+  bob.setPassword(new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("TesteSenha123"));
+  users.saveAndFlush(bob);
+  String url=SANCTIONS+"/"+bob.getId();
+  var credential=Map.of("email",bob.getEmail(),"password","TesteSenha123");
+  ok(call(bob,"POST","/auth/login",credential));
+  ok(call(alice,"POST",url,suspension()));
+  assertEquals(401,call(bob,"GET","/safety/me",null).status);
+  var denied=call(bob,"POST","/auth/login",credential);
+  assertEquals(403,denied.status,denied.body);
+  assertTrue(denied.body.contains("ACCOUNT_SUSPENDED") && denied.body.contains("Spam repetido"));
+  assertFalse(denied.body.contains("Somente equipe"));
+  var wrong=call(bob,"POST","/auth/login",Map.of("email",bob.getEmail(),"password","invalidPass"));
+  assertFalse(wrong.body.contains("Spam repetido"));
+  assertEquals(409,call(alice,"PUT","/safety/moderation/team/"+bob.getId(),Map.of("expected","USER","role","MODERATOR")).status);
+  db.update("UPDATE tb_sanctions SET started_at=now()-interval '8 days',ends_at=now()-interval '1 day' WHERE user_id=?",bob.getId());
+  db.update("UPDATE tb_users SET suspended_until=now()-interval '1 day' WHERE id=?",bob.getId());
+  ok(call(bob,"POST","/auth/login",credential));
+  assertEquals(401,call(bob,"GET","/safety/me",null).status);
+  assertTrue(call(alice,"GET",SANCTIONS+"?filter=EXPIRED&userId="+bob.getId(),null).body.contains("EXPIRED"));
+ }
+ @Test void bansAreAuditableAndRevocationIsSpecific() throws Exception {
+  grantAdmin(alice);
+  String url=SANCTIONS+"/"+bob.getId();
+  db.update("INSERT INTO tb_staff(user_id,role) VALUES (?,'MODERATOR')",charlie.getId());
+  assertEquals(403,call(charlie,"GET",SANCTIONS,null).status);
+  assertEquals(403,call(charlie,"POST",url,suspension()).status);
+  assertEquals(403,call(alice,"POST",SANCTIONS+"/"+charlie.getId(),suspension()).status);
+  assertEquals(403,call(alice,"POST",SANCTIONS+"/"+alice.getId(),suspension()).status);
+  var ban=Map.of("kind","BAN","note","Caso confirmado","reason","Assédio","expectedLastId",0);
+  var attempts=parallel(List.of(()->call(alice,"POST",url,ban),()->call(alice,"POST",url,ban)));
+  assertEquals(1,attempts.stream().filter(a->a.status==409).count());
+  assertEquals(1,attempts.stream().filter(a->a.status==200).count());
+  assertEquals(401,call(bob,"GET","/safety/me",null).status);
+  var state=call(alice,"GET",url,null);ok(state);
+  long sid=json.readTree(state.body).get("activeId").asLong();
+  assertTrue(json.readTree(state.body).get("banned").asBoolean());
+  String revoke=url+"/"+sid+"/revoke";
+  ok(call(alice,"POST",revoke,Map.of("note","Recurso aceito")));
+  assertEquals(409,call(alice,"POST",revoke,Map.of("note","Repetida")).status);
+  assertEquals(401,call(bob,"GET","/safety/me",null).status);
+  ok(call(users.findById(bob.getId()).orElseThrow(),"GET","/safety/me",null));
+  assertTrue(call(alice,"GET",SANCTIONS+"?filter=REVOKED&userId="+bob.getId(),null).body.contains("Recurso aceito"));
+ }
+ @Test void sanctionAndReportShareARevisionAndTransaction() throws Exception {
+  grantAdmin(alice);
+  var created=call(charlie,"POST","/safety/reports",Map.of("targetType","USER","targetId",bob.getId(),"reason","SPAM","details",""));
+  long id=json.readTree(created.body).get("id").asLong();
+  String path="/safety/moderation/reports/"+id;
+  ok(call(alice,"PUT",path,Map.of("status","REVIEWING","revision",0,"note","Análise")));
+  var payload=new HashMap<>(suspension());payload.put("reportId",id);payload.put("revision",0);
+  assertEquals(409,call(alice,"POST",SANCTIONS+"/"+bob.getId(),payload).status);
+  ok(call(bob,"GET","/safety/me",null));
+  payload.put("revision",1);
+  assertEquals(404,call(alice,"POST",SANCTIONS+"/"+charlie.getId(),payload).status);
+  ok(call(alice,"POST",SANCTIONS+"/"+bob.getId(),payload));
+  assertTrue(call(alice,"GET",path,null).body.contains("RESOLVED"));
+  assertEquals(id,db.queryForObject("SELECT report_id FROM tb_sanctions WHERE user_id=?",Long.class,bob.getId()));
+ }
+
+ @Test void staffCanTrackTheirOwnReportsForPostsGameUpdatesAndMessages() throws Exception {
+  grantAdmin(alice);
+  var post=call(bob,"POST",FEED+"/posts",Map.of("text","Post livre"));ok(post);
+  ok(add(bob,game1,false));
+  long update=db.queryForObject("SELECT max(id) FROM tb_activities WHERE user_id=? AND game_id=?",Long.class,bob.getId(),game1.getId());
+  ok(call(alice,"PUT","/safety/preferences",Map.of("messagePolicy","EVERYONE")));
+  ok(call(bob,"POST","/messages/conversations/"+alice.getId(),Map.of("content","Mensagem teste")));
+  long message=db.queryForObject("SELECT max(id) FROM tb_messages WHERE sender_id=?",Long.class,bob.getId());
+  String queue="/safety/moderation/reports";
+  for(var target:List.of(Map.entry("ACTIVITY",Long.parseLong(post.body)),Map.entry("ACTIVITY",update),Map.entry("MESSAGE",message))){
+   var form=Map.of("targetType",target.getKey(),"targetId",target.getValue(),"reason","SPAM","details","Teste");
+   var receipt=call(alice,"POST","/safety/reports",form);ok(receipt);
+   long id=json.readTree(receipt.body).get("id").asLong();
+   var page=call(alice,"GET",queue+"?status=OPEN&number="+id,null);ok(page);
+   var body=json.readTree(page.body);
+   assertEquals(1,body.get("counts").get("OPEN").asInt());
+   assertTrue(body.get("items").get(0).get("submitted_by_me").asBoolean());
+   assertEquals(id,body.get("items").get(0).get("id").asLong());
+   ok(call(alice,"GET",queue+"/"+id,null));
+   assertEquals(403,call(charlie,"GET",queue+"/"+id,null).status);
+  }
+  grantAdmin(bob);
+  var hidden=call(bob,"GET",queue+"?number="+json.readTree(call(alice,"GET",queue+"?status=OPEN",null).body).get("items").get(0).get("id").asLong(),null);
+  ok(hidden);assertEquals(0,json.readTree(hidden.body).get("total").asInt());
+ }
+
+ @Autowired com.caiotcruz.mygamelist.infra.messaging.OutboxCrypto outboxCrypto;
+ String deletionCode(User user)throws Exception{
+  ok(call(user,"POST","/account/deletion/request",Map.of()));
+  var encrypted=db.queryForObject("SELECT body FROM mail_outbox WHERE account_id=?",String.class,user.getId());
+  var pattern=java.util.regex.Pattern.compile("[0-9]{8}").matcher(outboxCrypto.decrypt(encrypted));
+  assertTrue(pattern.find());return pattern.group();
+ }
+ Result confirmDeletion(User user,String code)throws Exception{
+  return call(user,"POST","/account/deletion/confirm",Map.of("confirmation","EXCLUIR","code",code));
+ }
+ @Test void deletionRequiresCurrentCodeAndLimitsAttempts()throws Exception{
+  var code=deletionCode(alice);
+  assertEquals(429,call(alice,"POST","/account/deletion/request",Map.of()).status);
+  assertEquals(400,confirmDeletion(bob,code).status);
+  assertEquals(400,call(alice,"POST","/account/deletion/confirm",Map.of("confirmation","delete","code",code)).status);
+  for(int i=0;i<5;i++)assertEquals(400,confirmDeletion(alice,code.equals("00000000")?"11111111":"00000000").status);
+  assertEquals(400,confirmDeletion(alice,code).status);
+  assertTrue(users.existsById(alice.getId()));
+  var expired=deletionCode(bob);
+  db.update("UPDATE tb_account_deletion SET expires_at=now() WHERE user_id=?",bob.getId());
+  assertEquals(400,confirmDeletion(bob,expired).status);
+ }
+ @Test void permanentDeletionIsScopedAndOldTokenCannotAccessRecreatedAccount()throws Exception{
+  ok(add(alice,game1,false));ok(add(bob,game1,false));
+  ok(call(alice,"POST","/lists?game="+game1.getRawgId(),form(false,0)));
+  ok(call(alice,"POST","/safety/reports",Map.of("targetType","USER","targetId",bob.getId(),"reason","SPAM","details","private")));
+  for(var u:List.of(alice,bob))ok(call(u,"PUT","/safety/preferences",Map.of("messagePolicy","EVERYONE")));
+  ok(call(alice,"POST","/messages/conversations/"+bob.getId(),Map.of("content","Remove this")));
+  ok(call(bob,"POST","/messages/conversations/"+alice.getId(),Map.of("content","Keep this")));
+  var chat=db.queryForObject("SELECT id FROM tb_conversations WHERE user_a_id=? OR user_b_id=?",Long.class,alice.getId(),alice.getId());
+  ok(call(charlie,"POST","/safety/reports",Map.of("targetType","USER","targetId",bob.getId(),"reason","SPAM","details","")));
+  db.update("UPDATE tb_content_reports SET reviewer_id=?,status='REVIEWING' WHERE reporter_id=?",alice.getId(),charlie.getId());
+  ok(confirmDeletion(alice,deletionCode(alice)));
+  assertEquals(1,db.queryForObject("SELECT count(*) FROM tb_content_reports WHERE reporter_id=? AND status='OPEN' AND reviewer_id IS NULL",Integer.class,charlie.getId()));
+  assertFalse(users.existsById(alice.getId()));assertTrue(lists.findByUserId(alice.getId()).isEmpty());
+  assertEquals(1,lists.findByUserId(bob.getId()).size());
+  assertEquals(0,db.queryForObject("SELECT count(*) FROM mail_outbox WHERE account_id=?",Integer.class,alice.getId()));
+  assertEquals(1,db.queryForObject("SELECT count(*) FROM tb_content_reports WHERE reporter_id IS NULL AND details='' AND reported_user_id=?",Integer.class,bob.getId()));
+  String archive="/messages/conversations/-"+chat;
+  var history=call(bob,"GET",archive,null);ok(history);
+  assertTrue(history.body.contains("Keep this"));assertFalse(history.body.contains("Remove this"));
+  assertEquals(404,call(charlie,"GET",archive,null).status);
+  var replacement=user();replacement.setEmail(alice.getEmail());users.saveAndFlush(replacement);
+  assertTrue(call(alice,"GET","/safety/me",null).status>=400);
+  ok(call(replacement,"GET","/safety/me",null));
  }
 }

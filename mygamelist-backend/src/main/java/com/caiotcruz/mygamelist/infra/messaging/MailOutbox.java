@@ -9,7 +9,7 @@ public class MailOutbox {
  public MailOutbox(JdbcTemplate db,OutboxCrypto crypto){this.db=db;this.crypto=crypto;}
  @Transactional
  public void enqueue(String to,String subject,String html,int minutes) {
-  db.update("INSERT INTO mail_outbox(id,recipient,subject,body,expires_at) VALUES(?,?,?,?,CURRENT_TIMESTAMP + (? * INTERVAL '1 minute'))",
-    UUID.randomUUID().toString(),crypto.encrypt(to),crypto.encrypt(subject),crypto.encrypt(html),minutes);
+  db.update("INSERT INTO mail_outbox(id,recipient,subject,body,expires_at,account_id) VALUES(?,?,?,?,CURRENT_TIMESTAMP + (? * INTERVAL '1 minute'),(SELECT id FROM tb_users WHERE email=?))",
+    UUID.randomUUID().toString(),crypto.encrypt(to),crypto.encrypt(subject),crypto.encrypt(html),minutes,to);
  }
 }

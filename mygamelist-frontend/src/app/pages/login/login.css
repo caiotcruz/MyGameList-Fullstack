@@ -36,6 +36,7 @@ input:focus { outline: none; border-color: var(--mgl-accent-strong); background-
 input:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .msg-error {
+  overflow-wrap:anywhere;
   color: #ff4757; font-size: 0.85rem; font-weight: 700;
   margin-bottom: 20px; padding: 12px; background: #fff1f2;
   border-radius: 8px; animation: shake 0.4s;

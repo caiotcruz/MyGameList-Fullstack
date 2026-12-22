@@ -65,3 +65,8 @@ fieldset{border:0;padding:0;margin:0}
 }
 @media(max-width:768px){:host{padding:24px 15px 115px}section,dialog{padding:16px}nav{gap:16px}nav button{font-size:13px}.metrics strong{font-size:23px}footer{font-size:12px}form button{flex:auto}}
 @media(max-width:520px){.case{grid-template-columns:1fr auto}.case .tile{display:none}.case span:nth-child(3){grid-column:1/-1}.case .pill{grid-column:2}.heading h2{font-size:17px}.heading button,footer button{padding:8px}header .role{font-size:11px}nav{gap:11px}footer{gap:4px}.metrics button{padding:10px}.metrics button span{gap:6px}}
+
+dialog select,dialog input:not([type=checkbox]){display:block;width:100%;margin-top:6px}
+dialog .confirm{padding-block:10px;cursor:pointer}
+.heading select{max-width:230px}
+@media(max-width:410px){nav{display:grid;grid-template-columns:1fr 1fr;gap:4px}nav button{padding:8px 0}}

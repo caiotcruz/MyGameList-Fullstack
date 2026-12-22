@@ -53,6 +53,14 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de administracao.' }
         docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/013_admin.sql
         if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de administracao.' }
+        docker compose --env-file .env cp src/main/resources/db/014_sanctions.sql postgres:/tmp/014_sanctions.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de sancoes.' }
+        docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/014_sanctions.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de sancoes.' }
+        docker compose --env-file .env cp src/main/resources/db/015_account_deletion.sql postgres:/tmp/015_account_deletion.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de exclusao de conta.' }
+        docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/015_account_deletion.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de exclusao de conta.' }
     }
     & ./mvnw.cmd spring-boot:run
 } finally { Pop-Location }

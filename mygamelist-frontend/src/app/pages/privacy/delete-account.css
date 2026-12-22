@@ -1,0 +1,17 @@
+:host{display:block;color:#edf5f5}
+dialog{box-sizing:border-box;width:min(480px,94vw);max-height:90dvh;overflow:auto;border-radius:18px;background:#111b21;color:inherit;border:1px solid #35434c;padding:clamp(16px,5vw,28px);margin:auto}
+dialog::backdrop{background:#020609cf}
+h2{margin:0;font-size:1.35rem}
+p{color:#c0cdd2;line-height:1.55;margin:0 0 16px}
+dialog p{margin:14px 0;font-size:.94rem}
+label{display:block;font-size:.93rem;margin:14px 0 6px}
+input{box-sizing:border-box;width:100%;background:#050607;border:1px solid #415057;border-radius:9px;color:white;font-size:16px;padding:12px}
+footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:20px}
+button{background:transparent;color:inherit;border:1px solid #49606a;font:inherit;font-weight:600;padding:10px 15px;min-height:44px;border-radius:10px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mgl-accent);outline-offset:3px}
+.request,.resend{color:var(--mgl-accent)}
+.resend{border:none;padding-inline:0;font-size:.9rem}
+.danger,.error{color:#ffadae;border-color:#a55660}
+.danger:hover:enabled,footer .danger:enabled{background:#9b283b;color:white}
+@media(max-width:450px){button{width:100%}}

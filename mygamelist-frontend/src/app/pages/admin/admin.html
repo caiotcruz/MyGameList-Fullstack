@@ -6,10 +6,11 @@
   </header>
   <nav aria-label="Áreas administrativas">
     <button [class.active]="tab==='reports'" (click)="switchTab('reports')">Denúncias</button>
+    @if(manager){<button [class.active]="tab==='sanctions'" (click)="switchTab('sanctions')">Sanções</button>}
     @if(manager){<button [class.active]="tab==='team'" (click)="switchTab('team')">Equipe</button>}
     <button [class.active]="tab==='games'" (click)="switchTab('games')">Classificação</button>
   </nav>
-  @if(error() && !detail() && !pending()){<p role="alert">{{error()}} <button (click)="refresh()">Atualizar</button></p>}
+  @if(error() && !detail() && !pending() && !target() && !lifting()){<p role="alert">{{error()}} <button (click)="refresh()">Atualizar</button></p>}
   @if(tab==='reports'){
     <div class="metrics">
       @for(state of states;track state){
@@ -38,7 +39,9 @@
           <button class="case" (click)="open(item.id)">
             <i class="tile fa-solid fa-{{icons[item.target_type]}}"></i>
             <span><b>{{types[item.target_type]}} · #{{item.id}}</b><small>{{item.reported}} · {{item.created_at|date:'dd/MM/yyyy HH:mm'}}</small></span>
-            <span>{{reasons[item.reason]}}<small>{{item.reviewer||'Sem responsável'}}</small></span>
+            <span>{{reasons[item.reason]}}
+              @if(item.submitted_by_me){<small class="plain">Enviada por você</small>}
+              <small>{{item.reviewer||'Sem responsável'}}</small></span>
             <span class="pill" [attr.data-status]="item.status">{{singular[item.status]}}</span>
             <i class="fa-solid fa-angle-right"></i>
           </button>
@@ -47,6 +50,60 @@
           <p>Não há casos disponíveis para estes filtros.</p><button (click)="reset()">Ver todos os casos</button></div>
         }
         @if(q.total){<footer><button (click)="filter(page-1)" [disabled]="!page">Anterior</button><span>Página {{page+1}} · {{q.total}} no total</span><button (click)="filter(page+1)" [disabled]="(page+1)*15>=q.total">Próxima</button></footer>}
+      }
+    </section>
+  }
+@if(tab==='sanctions' && manager){
+    <section>
+      <div class="heading"><h2>Sanções</h2><button (click)="refresh()" [disabled]="busy()">Atualizar</button></div>
+      <p>Localize o perfil pelo número no fim da URL para consultar o histórico ou restringir o acesso.</p>
+      <form (ngSubmit)="searchHistory()">
+        <input type="number" name="sanctionId" min="1" placeholder="ID do perfil" aria-label="ID do perfil" [(ngModel)]="sanctionId">
+        <button class="primary" [disabled]="busy() || !sanctionId">Localizar perfil</button>
+        @if(selectedId){<button type="button" (click)="sanctionId=null;searchHistory()">Todos os perfis</button>}
+      </form>
+      @if(account();as a){
+        <div class="match">
+          <article class="row">
+            <div><b>{{a.name}} · #{{a.id}}</b>
+              <small>{{a.protectedAccount?'Conta protegida':a.activeId?(a.banned?'Banimento ativo':'Suspensão ativa'):'Sem restrições ativas'}}</small>
+            </div>
+            @if(!a.protectedAccount && !a.activeId){<button (click)="startAction(a,null)">Restringir acesso</button>}
+            @if(a.activeId){<button (click)="sanctionFilter='ACTIVE';history()">Ver sanção ativa</button>}
+          </article>
+        </div>
+      }
+    </section>
+    <section>
+      <div class="heading"><h2>Histórico {{selectedId?'· #'+selectedId:''}}</h2>
+        <select aria-label="Filtrar sanções" [(ngModel)]="sanctionFilter" (change)="history()">
+          @for(state of sanctionStates;track state){<option [value]="state">{{sanctionLabels[state]}}</option>}
+        </select>
+      </div>
+      @if(busy()){<p role="status">Consultando…</p>}
+      @if(records();as pageData){
+        @for(s of pageData.items;track s.id){
+          <article>
+            <div class="heading"><div><strong>{{s.name}} · #{{s.userId}}</strong>
+              <small>{{s.endsAt?'Suspensão':'Banimento'}} · {{s.actor || 'Equipe'}} · {{s.startedAt|date:'dd/MM/yyyy HH:mm'}}
+              @if(s.reportId){ · Denúncia #{{s.reportId}}}</small></div>
+              <span class="pill" [class.danger]="s.state==='BANNED'">{{s.state==='BANNED'?'Banimento ativo':s.state==='SUSPENDED'?'Suspensão ativa':s.state==='REVOKED'?'Revogada':'Expirada'}}</span>
+            </div>
+            <p>{{s.reason}}</p>
+            @if(s.endsAt){<small>Término previsto: {{s.endsAt|date:'dd/MM/yyyy HH:mm'}}</small>}
+            @if(s.revokedAt){<small>Revogada por {{s.revokedBy||'Equipe'}} em {{s.revokedAt|date:'dd/MM/yyyy HH:mm'}}</small>}
+            <details><summary>Notas internas</summary><blockquote>{{s.note}}</blockquote>
+              @if(s.revocationNote){<h4>Motivo da revogação</h4><blockquote>{{s.revocationNote}}</blockquote>}
+            </details>
+            @if(s.state==='BANNED'||s.state==='SUSPENDED'){
+              <div class="row"><button (click)="startAction(null,s)">Revogar {{s.endsAt?'suspensão':'banimento'}}</button></div>
+            }
+          </article>
+        }@empty{<p class="empty">Nenhuma sanção encontrada neste filtro.</p>}
+        @if(sanctionPage || pageData.more){
+          <footer><button [disabled]="!sanctionPage" (click)="history(sanctionPage-1)">Anterior</button>
+            Página {{sanctionPage+1}} <button [disabled]="!pageData.more" (click)="history(sanctionPage+1)">Próxima</button></footer>
+        }
       }
     </section>
   }
@@ -92,27 +149,72 @@
   </article>
 </ng-template>
 <dialog #dialog aria-labelledby="dialog-title" (close)="closed()" (cancel)="cancel($event)">
-  <div class="heading"><h2 id="dialog-title">{{detail()?'Denúncia #'+detail()?.id:'Alterar acesso'}}</h2><button aria-label="Fechar" [disabled]="saving()" (click)="dialog.close()">✕</button></div>
+  <div class="heading"><h2 id="dialog-title">{{target()?'Restringir acesso':lifting()?'Revogar sanção':detail()?'Denúncia #'+detail()?.id:'Alterar acesso'}}</h2><button aria-label="Fechar" [disabled]="saving()" (click)="dialog.close()">✕</button></div>
   @if(pending();as p){
     <p>Alterar o acesso de <strong>{{p.member.name}} (#{{p.member.id}})</strong> de {{roles[p.member.role]}} para {{roles[p.role]}}?</p>
     <p>{{p.role==='USER'?'Perderá acesso ao painel.':p.role==='ADMIN'?'Poderá analisar denúncias, classificar jogos e gerenciar moderadores.':'Poderá analisar denúncias, ler o conteúdo reportado e classificar jogos.'}}</p>
     <div class="buttons"><button [disabled]="saving()" (click)="dialog.close()">Cancelar</button><button class="primary" [disabled]="saving()||conflict()" (click)="change(p.member,p.role)">Confirmar alteração</button></div>
   }
-  @if(detail();as d){
+@if(target() || lifting()){
+    <h3>{{target()?.name || lifting()?.name}} · #{{target()?.id || lifting()?.userId}}</h3>
+    @if(target()){
+      @if(detail()){<p>Esta ação também resolve a denúncia #{{detail()?.id}}.</p>}
+      <label for="penalty">Ação</label>
+      <select id="penalty" [(ngModel)]="kind" (change)="confirmed=false;banWord=''">
+        <option value="SUSPEND">Suspensão temporária</option>
+        <option value="BAN">Banimento sem prazo</option>
+      </select>
+      @if(kind==='SUSPEND'){
+        <label for="days">Duração</label>
+        <select id="days" [(ngModel)]="days" (change)="confirmed=false">
+          @for(n of [1,3,7,14,30];track n){<option [ngValue]="n">{{n===1?'24 horas':n+' dias'}}</option>}
+        </select>
+      }
+      <label for="publicReason">Motivo exibido ao usuário</label>
+      <textarea id="publicReason" rows="3" maxlength="300" [(ngModel)]="publicReason" placeholder="Explique a regra violada, sem identificar quem denunciou."></textarea>
+      <p>O acesso será interrompido na próxima requisição. As publicações e os registros da conta serão preservados.</p>
+    }@else{
+      <p>A conta poderá entrar novamente. As sessões anteriores permanecerão inválidas.</p>
+    }
+    <label for="internal">{{lifting()?'Motivo da revogação':'Justificativa'}} · somente administração</label>
+    <textarea id="internal" rows="3" maxlength="2000" [(ngModel)]="internal"></textarea>
+    @if(kind==='BAN' && target()){
+      <label for="banWord">Digite BANIR para confirmar</label>
+      <input id="banWord" autocomplete="off" [(ngModel)]="banWord">
+    }
+    <label class="confirm"><input type="checkbox" [(ngModel)]="confirmed">Conferi o perfil e a ação.</label>
+    <div class="buttons">
+      <button [disabled]="saving()" (click)="detail()?target.set(null):dialog.close()">Voltar</button>
+      <button class="primary" [disabled]="saving()||conflict()||!confirmed||!internal.trim()||(!!target()&&(!publicReason.trim()||(kind==='BAN'&&banWord!=='BANIR')))" (click)="perform()">
+        {{saving()?'Salvando…':lifting()?'Confirmar revogação':kind==='BAN'?'Confirmar banimento':'Confirmar suspensão'}}
+      </button>
+    </div>
+  }
+  @else if(detail();as d){
     <span class="pill" [attr.data-status]="d.status">{{singular[d.status]}}</span>
     <h3>{{reasons[d.reason]}} · {{types[d.target_type]}} #{{d.target_id}}</h3>
     <p>{{d.reported}} (#{{d.reported_user_id}}) · {{d.created_at|date:'dd/MM/yyyy HH:mm'}}<br>Responsável: {{d.reviewer||'Ninguém'}}</p>
     <h4>Relato</h4><blockquote>{{d.details||'Sem informações adicionais.'}}</blockquote>
     <details><summary>Ver conteúdo denunciado</summary><blockquote>{{d.snapshot||'Sem texto registrado.'}}</blockquote><small>Registro feito no envio · até 2.000 caracteres</small></details>
-    @if(d.history.length){
+    @if(!d.submitted_by_me && d.history.length){
       <details><summary>Histórico ({{d.history.length}})</summary>
         @for(h of d.history;track h.revision){<article><strong>{{singular[h.status]}} · {{h.reviewer||'Equipe'}}</strong><small>{{h.created_at|date:'dd/MM/yyyy HH:mm'}}</small><blockquote>{{h.note}}</blockquote></article>}
       </details>
     }
-    @if(manager || d.status==='OPEN' || (d.status==='REVIEWING' && (!d.reviewer_id || d.reviewer_id===self))){
+    @if(d.submitted_by_me){
+      <p role="status">Enviada por você · Somente leitura. Outro membro da equipe deve analisar esta denúncia.</p>
+    }
+    @else if(manager || d.status==='OPEN' || (d.status==='REVIEWING' && (!d.reviewer_id || d.reviewer_id===self))){
       <label for="note">Nota interna</label>
       <textarea id="note" maxlength="2000" rows="4" [(ngModel)]="note" placeholder="Registre o motivo da decisão ou a próxima ação."></textarea>
-      <p>Resolver ou descartar não remove a publicação nem pune a conta.</p>
+      @if(d.status==='OPEN'){
+        <p>Escreva uma nota interna e clique em <strong>Assumir análise</strong>. O caso vai para Minhas análises.</p>
+      }@else if(d.status==='REVIEWING'){
+        <p>Registre uma nota interna e escolha a decisão. Resolver ou descartar não remove a publicação nem pune a conta.</p>
+      }@else{<p>Escreva uma nota interna para reabrir o caso.</p>}
+      @if(manager && d.status==='REVIEWING'){
+        <button class="danger" [disabled]="saving()||busy()||conflict()" (click)="fromReport(d)">Resolver com sanção…</button>
+      }
       <fieldset [disabled]="saving()||conflict()||!note.trim()" class="buttons">
         @if(d.status==='OPEN'){<button class="primary" (click)="decide(d,'REVIEWING')">Assumir análise</button>}
         @else if(d.status==='REVIEWING'){

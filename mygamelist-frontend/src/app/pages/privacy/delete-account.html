@@ -1,0 +1,26 @@
+<p>Apague definitivamente seu perfil e seus dados do MyGameList. Essa ação não pode ser desfeita.</p>
+<button type="button" class="danger" (click)="box.showModal()">Iniciar exclusão</button>
+<dialog #box aria-labelledby="delete-heading" (close)="clear()" (cancel)="busy() && $event.preventDefault()">
+  <h2 id="delete-heading">Excluir minha conta</h2>
+  <p>Seu perfil, jogos, avaliações, listas, publicações e mensagens enviadas serão apagados. Outras pessoas mantêm as próprias mensagens.</p>
+  <p>Denúncias que você fez ficam sem seu vínculo e sem a descrição. Registros de moderação podem permanecer. Sua conta Google não será excluída.</p>
+  @if(!sent()){
+    <p>Enviaremos um código para o e-mail da conta. Solicitar o código não apaga nada.</p>
+  }@else{
+    <p role="status">Código solicitado. Use o último código recebido em até 10 minutos.</p>
+    <label for="delete-code">Código de 8 dígitos</label>
+    <input id="delete-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" [(ngModel)]="code" [disabled]="busy()">
+    <label for="delete-word">Digite <strong>EXCLUIR</strong> para confirmar</label>
+    <input id="delete-word" autocomplete="off" spellcheck="false" [(ngModel)]="confirmation" [disabled]="busy()">
+    <button class="resend" [disabled]="busy() || wait()>0" (click)="request()">Reenviar código{{wait()?' em '+wait()+' s':''}}</button>
+  }
+  @if(error()){<p class="error" role="alert">{{error()}}</p>}
+  <footer>
+    <button type="button" autofocus [disabled]="busy()" (click)="box.close()">Cancelar</button>
+    @if(sent()){
+      <button type="button" class="danger" [disabled]="!ready" (click)="confirm()">Excluir definitivamente</button>
+    }@else{
+      <button type="button" class="request" [disabled]="busy()" (click)="request()">{{busy()?'Solicitando…':'Enviar código'}}</button>
+    }
+  </footer>
+</dialog>

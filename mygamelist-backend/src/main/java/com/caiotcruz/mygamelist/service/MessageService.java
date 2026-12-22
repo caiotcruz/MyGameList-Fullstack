@@ -51,7 +51,7 @@ public class MessageService {
 
     public List<ConversationSummaryDTO> getConversations() {
         User me = getCurrentUser();
-        List<Conversation> conversations = conversationRepository.findAllForUser(me).stream().filter(c -> !safety.blocked(me.getId(), partner(c,me).getId())).toList();
+        List<Conversation> conversations = conversationRepository.findAllForUser(me).stream().filter(c -> partner(c,me)==null || !safety.blocked(me.getId(), partner(c,me).getId())).toList();
 
         Map<Long, Long> unreadByConversation = new HashMap<>();
         for (Object[] row : messageRepository.countUnreadByConversations(conversations, me)) {
@@ -68,8 +68,19 @@ public class MessageService {
 
     @Transactional
     public MessageThreadDTO getThread(Long otherUserId,Long before) {
-        if(otherUserId==null||otherUserId<1||before!=null&&before<1)throw new IllegalArgumentException("Invalid cursor");
+        if(otherUserId==null||otherUserId==0 || otherUserId==Long.MIN_VALUE||before!=null&&before<1)throw new IllegalArgumentException("Invalid cursor");
         User me=getCurrentUser();
+        // Negative ids address read-only archives, never a live account.
+        if(otherUserId<0){
+            var archive=conversationRepository.findById(-otherUserId)
+                .filter(c->(c.getUserA()==null && c.getUserB()!=null && me.getId().equals(c.getUserB().getId())) ||
+                           (c.getUserB()==null && c.getUserA()!=null && me.getId().equals(c.getUserA().getId())))
+                .orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+            var history=messageRepository.findTop51ByConversationAndIdLessThanOrderByIdDesc(archive,before==null?Long.MAX_VALUE:before);
+            var own=history.stream().limit(50).filter(m->m.getSender().getId().equals(me.getId()))
+                .sorted(java.util.Comparator.comparing(Message::getId)).map(m->toMessageDTO(m,me)).toList();
+            return new MessageThreadDTO(new ActivityUserDTO(otherUserId,"Conta excluída",null),own,false,history.size()>50?history.get(49).getId():null);
+        }
         User other=userRepository.findById(otherUserId).orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Usuário não encontrado"));
         safety.requireVisible(me.getId(),other.getId());
         var conversation=conversationRepository.findBetween(me,other);
@@ -115,7 +126,7 @@ public class MessageService {
 
     public long getUnreadTotal() {
         User me = getCurrentUser();
-        List<Conversation> conversations = conversationRepository.findAllForUser(me).stream().filter(c -> !safety.blocked(me.getId(), partner(c,me).getId())).toList();
+        List<Conversation> conversations = conversationRepository.findAllForUser(me).stream().filter(c -> partner(c,me)==null || !safety.blocked(me.getId(), partner(c,me).getId())).toList();
 
         long total = 0;
         for (Object[] row : messageRepository.countUnreadByConversations(conversations, me)) {
@@ -124,7 +135,7 @@ public class MessageService {
         return total;
     }
 
-    private User partner(Conversation c,User me){return c.getUserA().getId().equals(me.getId())?c.getUserB():c.getUserA();}
+    private User partner(Conversation c,User me){return c.getUserA()!=null && c.getUserA().getId().equals(me.getId())?c.getUserB():c.getUserA();}
 
     private Conversation createConversation(User a, User b) {
         Conversation conversation = new Conversation();
@@ -139,13 +150,13 @@ public class MessageService {
     }
 
     private ConversationSummaryDTO toSummaryDTO(Conversation c, User me, long unreadCount) {
-        User other = c.getUserA().getId().equals(me.getId()) ? c.getUserB() : c.getUserA();
+        User other = partner(c,me);
         boolean lastFromMe = c.getLastMessageSender() != null
                 && c.getLastMessageSender().getId().equals(me.getId());
 
         return new ConversationSummaryDTO(
                 c.getId(),
-                ActivityUserDTO.from(other),
+                other==null ? new ActivityUserDTO(-c.getId(),"Conta excluída",null) : ActivityUserDTO.from(other),
                 c.getLastMessagePreview(),
                 c.getLastMessageAt(),
                 lastFromMe,
@@ -179,7 +190,7 @@ public class MessageService {
         User me = getCurrentUser();
 
         Set<Long> conversationPartnerIds = conversationRepository.findAllForUser(me).stream()
-                .map(c -> c.getUserA().getId().equals(me.getId()) ? c.getUserB().getId() : c.getUserA().getId())
+                .map(c -> partner(c,me)).filter(java.util.Objects::nonNull).map(User::getId)
                 .collect(Collectors.toSet());
 
         List<ActivityUserDTO> following = followRepository.findFollowingOf(me);

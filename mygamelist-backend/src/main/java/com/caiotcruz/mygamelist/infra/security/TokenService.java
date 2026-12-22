@@ -21,11 +21,21 @@ public class TokenService {
         throw new IllegalStateException("JWT_SECRET must contain at least 32 bytes");}
 
     public String generateToken(User user) {
+        // Both password and Google sign-in arrive here after proof of identity.
+        if (user.isRestricted()) {
+            String message = user.isBanned() ? "Conta banida por tempo indeterminado." :
+                    "Conta suspensa até " + java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
+                            .withZone(java.time.ZoneId.of("America/Sao_Paulo")).format(user.getSuspendedUntil())
+                            + " (horário de Brasília).";
+            throw new SecurityRejection(403, user.isBanned() ? "ACCOUNT_BANNED" : "ACCOUNT_SUSPENDED",
+                    message + " Motivo: " + user.getRestrictionReason(), 0);
+        }
         try {
             Algorithm algorithm = Algorithm.HMAC256(secret);
             return JWT.create()
                     .withIssuer("mygamelist") 
                     .withSubject(user.getEmail())
+                    .withClaim("uid", user.getId())
                     .withClaim("version", user.getTokenVersion()) 
                     .withExpiresAt(genExpirationDate()) 
                     .sign(algorithm); 
@@ -50,9 +60,11 @@ public class TokenService {
 
     public boolean matchesVersion(String token, User user) {
         try {
-            Integer version = JWT.require(Algorithm.HMAC256(secret))
-                    .withIssuer("mygamelist").build().verify(token).getClaim("version").asInt();
-            return version != null && version == user.getTokenVersion();
+            var verified = JWT.require(Algorithm.HMAC256(secret))
+                    .withIssuer("mygamelist").build().verify(token);
+            Long id = verified.getClaim("uid").asLong();
+            Integer version = verified.getClaim("version").asInt();
+            return id != null && id.equals(user.getId()) && version != null && version == user.getTokenVersion();
         } catch (JWTVerificationException ex) {
             return false;
         }
