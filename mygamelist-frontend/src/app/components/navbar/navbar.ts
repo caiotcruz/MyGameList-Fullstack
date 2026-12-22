@@ -109,7 +109,7 @@ export class Navbar implements OnInit, OnDestroy {
   shouldShowNavbar(): boolean {
     if (!this.authService.isLoggedIn()) return false;
     const currentUrl = this.router.url;
-    return !(currentUrl.includes('/login') || currentUrl.includes('/register'));
+    return !(currentUrl.startsWith('/termos') || currentUrl.startsWith('/politica-de-privacidade') || currentUrl.includes('/login') || currentUrl.includes('/register'));
   }
 
   toggleNotifications() {

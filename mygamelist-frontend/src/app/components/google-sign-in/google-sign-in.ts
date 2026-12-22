@@ -1,3 +1,5 @@
+import { Acceptance } from '../../pages/legal/acceptance';
+import { LEGAL_VERSION } from '../../pages/legal/edition';
 import { Component, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -33,7 +35,7 @@ function loadGoogle() {
 
 @Component({
   selector: 'app-google-sign-in',
-  imports: [FormsModule],
+  imports: [Acceptance, FormsModule],
   templateUrl: './google-sign-in.html',
   styleUrl: './google-sign-in.css'
 })
@@ -56,6 +58,7 @@ export class GoogleSignIn {
   readonly error = signal('');
   readonly step = signal<'CREATE' | 'LINK' | null>(null);
   readonly max = TEXT_LIMITS.NAME;
+  accepted = false;
   value = '';
 
   ngAfterViewInit() { this.start(); }
@@ -126,7 +129,11 @@ export class GoogleSignIn {
   submit() {
     if (!this.credential || this.busy()) return;
     const step = this.step();
-    const fields = step === 'LINK' ? {password:this.value} : step === 'CREATE' ? {name:this.value.trim()} : {};
+    if(step==='CREATE' && !this.accepted){
+      this.error.set('Confira os Termos e a Política de Privacidade para continuar.');
+      return;
+    }
+    const fields = step === 'LINK' ? {password:this.value} : step === 'CREATE' ? {name:this.value.trim(),acceptedVersion:LEGAL_VERSION} : {};
     this.busy.set(true);
     this.error.set('');
     this.auth.googleLogin(this.credential, fields).pipe(takeUntilDestroyed(this.destroy)).subscribe({
@@ -158,6 +165,7 @@ export class GoogleSignIn {
     this.problem.set('');
     this.value = this.credential = '';
     this.error.set('');
+    this.accepted=false;
     this.step.set(null);
     this.active.set(false);
     this.ready.set(false);

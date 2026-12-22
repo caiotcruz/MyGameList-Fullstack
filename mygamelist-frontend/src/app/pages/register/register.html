@@ -42,13 +42,14 @@
       [disabled]="isLoading">
   </div>
 
-  <div class="msg-error" *ngIf="errorMessage">
+  <app-acceptance [(checked)]="accepted" [disabled]="isLoading" />
+  <div role="alert" class="msg-error" *ngIf="errorMessage">
     {{ errorMessage }}
   </div>
 
   <button class="btn-submit"
     (click)="onRegister()"
-    [disabled]="isLoading"
+    [disabled]="isLoading || !accepted"
     [class.btn-loading]="isLoading">
 
     <div class="spinner-mini" *ngIf="isLoading"></div>

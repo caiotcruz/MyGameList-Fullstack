@@ -767,4 +767,29 @@ alice=user();bob=user();charlie=user();game1=game();game2=game();}
   assertTrue(call(alice,"GET","/safety/me",null).status>=400);
   ok(call(replacement,"GET","/safety/me",null));
  }
+
+ @Test void existingAccountsNeverInheritAnotherAcceptance()throws Exception{
+  var path="/account/legal";
+  String current=com.caiotcruz.mygamelist.service.LegalTerms.VERSION;
+  assertNull(users.findById(alice.getId()).orElseThrow().getLegalVersion());
+  assertEquals(400,call(alice,"POST",path,Map.of("acceptedVersion","old")).status);
+  ok(call(alice,"POST",path,Map.of("acceptedVersion",current)));
+  var receipt=call(alice,"GET",path,null);ok(receipt);
+  assertTrue(receipt.body.contains(current));
+  assertFalse(call(bob,"GET",path,null).body.contains(current));
+  assertNull(users.findById(bob.getId()).orElseThrow().getLegalVersion());
+ }
+
+ @Test void emailRegistrationNeedsAnExplicitCurrentEdition()throws Exception{
+  String email=UUID.randomUUID()+"@example.test";
+  var form=new HashMap<String,String>();
+  form.put("name","Legal"+alice.getId());form.put("password","Example!123456");form.put("email",email);
+  assertEquals(400,call(alice,"POST","/auth/register",form).status);
+  assertNull(users.findByEmail(email));
+  var version=com.caiotcruz.mygamelist.service.LegalTerms.VERSION;
+  form.put("acceptedVersion",version);
+  ok(call(alice,"POST","/auth/register",form));
+  assertEquals(version,users.findByEmail(email).getLegalVersion());
+  assertNotNull(users.findByEmail(email).getLegalAcceptedAt());
+ }
 }

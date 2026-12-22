@@ -22,7 +22,7 @@ export function validTheme(value: unknown): ThemeId {
   return THEMES.some(t => t.id === value) ? value as ThemeId : 'TEAL';
 }
 export function isPublicThemeRoute(url: string): boolean {
-  return /^\/(?:landing|login|register|verify|forgot-password|reset-password)(?:[/?#]|$)/.test(url) || url === '/';
+  return /^\/(?:termos|politica-de-privacidade|landing|login|register|verify|forgot-password|reset-password)(?:[/?#]|$)/.test(url) || url === '/';
 }
 
 @Injectable({providedIn:'root'})

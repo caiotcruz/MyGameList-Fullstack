@@ -12,6 +12,8 @@ const staffGuard:CanActivateFn=()=>{
 };
 
 export const routes: Routes = [
+    { path:'termos',title:'Termos de Uso · MyGameList',loadComponent:()=>import('./pages/legal/legal').then(m=>m.Legal) },
+    { path:'politica-de-privacidade',title:'Política de Privacidade · MyGameList',loadComponent:()=>import('./pages/legal/legal').then(m=>m.Legal) },
     { path:'admin',canActivate:[authGuard,staffGuard],loadComponent:()=>import('./pages/admin/admin').then(m=>m.Admin) },
     { path: 'lists/:id', canActivate: [authGuard], loadComponent: () => import('./components/custom-lists/list-page').then(m => m.ListPage) },
     { path: 'privacy', canActivate: [authGuard], loadComponent: () => import('./pages/privacy/privacy').then(m => m.Privacy) },

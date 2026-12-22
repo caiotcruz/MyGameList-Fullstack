@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { LEGAL_VERSION } from '../legal/edition';
 import { Privacy } from './privacy';
 
 describe('Content preferences',()=>{
@@ -15,6 +16,18 @@ describe('Content preferences',()=>{
     http.expectOne(r=>r.url.endsWith('/safety/me')).flush({messagePolicy:'NOBODY',moderator:false});
     http.expectOne(r=>r.url.endsWith('/safety/blocks')).flush([]);
     await fixture.whenStable();
+    http.expectOne(r=>r.url.endsWith('/account/legal')).flush({version:null,acceptedAt:null});
+    fixture.detectChanges();
+    const receipt=fixture.nativeElement.querySelector('app-legal-receipt');
+    expect(receipt.querySelector('button').disabled).toBe(true);
+    receipt.querySelector('input').click();
+    fixture.detectChanges();
+    receipt.querySelector('button').click();
+    const accept=http.expectOne(r=>r.url.endsWith('/account/legal') && r.method==='POST');
+    expect(accept.request.body).toEqual({acceptedVersion:LEGAL_VERSION});
+    accept.flush({version:LEGAL_VERSION,acceptedAt:'2026-12-22T12:00:00Z'});
+    fixture.detectChanges();
+    expect(receipt.textContent).toContain('Aceite registrado');
     const checkbox:HTMLInputElement=fixture.nativeElement.querySelector('.content-option input');
     const save:HTMLButtonElement=fixture.nativeElement.querySelector('.content-card button');
     expect(checkbox.checked).toBe(false);

@@ -16,7 +16,8 @@ public class CommunitySchema implements ApplicationRunner {
       new org.springframework.core.io.ClassPathResource("db/012_content.sql"),
       new org.springframework.core.io.ClassPathResource("db/013_admin.sql"),
       new org.springframework.core.io.ClassPathResource("db/014_sanctions.sql"),
-      new org.springframework.core.io.ClassPathResource("db/015_account_deletion.sql"))
+      new org.springframework.core.io.ClassPathResource("db/015_account_deletion.sql"),
+      new org.springframework.core.io.ClassPathResource("db/016_legal.sql"))
       .execute(db.getDataSource());
   Long duplicates=db.queryForObject("SELECT COUNT(*) FROM (SELECT user_id FROM tb_user_game_list WHERE is_favorite=true GROUP BY user_id HAVING COUNT(*)>1) d",Long.class);
   if(duplicates!=null && duplicates>0)throw new IllegalStateException("Há usuários com mais de um favorito. Consulte MIGRATION.md antes de iniciar; nenhum registro foi removido.");

@@ -78,6 +78,8 @@ public class AuthController {
     @org.springframework.transaction.annotation.Transactional
     @PostMapping("/register")
     public ResponseEntity<ApiResponseDTO<Void>> register(@RequestBody @Valid RegisterDTO data) {
+        User newUser = new User();
+        com.caiotcruz.mygamelist.service.LegalTerms.accept(newUser,data.acceptedVersion());
         String encryptedPassword = passwordWork.encode(data.password());
         if (userRepository.existsByEmail(data.email())) return registrationAccepted();
 
@@ -91,7 +93,6 @@ public class AuthController {
 
         String code = String.format("%06d", new java.security.SecureRandom().nextInt(1_000_000));
 
-        User newUser = new User();
         newUser.setEmail(data.email());
         newUser.setName(data.name());
         newUser.setPassword(encryptedPassword);

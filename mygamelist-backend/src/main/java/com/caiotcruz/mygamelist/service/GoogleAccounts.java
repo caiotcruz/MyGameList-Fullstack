@@ -23,7 +23,7 @@ public class GoogleAccounts {
     private final RateLimits limits;
 
     @Transactional
-    public Result login(GoogleIdentity.Identity id, String name, String password) {
+    public Result login(GoogleIdentity.Identity id, String name, String password, String acceptedVersion) {
         User user = users.findByGoogleSubject(id.subject());
         if (user != null) {
             locks.lock(user.getId());
@@ -53,6 +53,7 @@ public class GoogleAccounts {
                     throw new SecurityRejection(409, "NAME_INVALID", "Escolha outro nome de usuário com pelo menos 2 caracteres.", 0);
                 limits.check("registration_global", "all", 30, 3600);
                 user = new User();
+                LegalTerms.accept(user,acceptedVersion);
                 user.setEmail(id.email());
                 user.setName(name);
                 user.setEnabled(true);

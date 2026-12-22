@@ -29,27 +29,29 @@ class GoogleAccountsTest {
     }
 
     @Test void registrationRequiresChosenName() {
-        assertEquals("CREATE",accounts.login(id,null,null).step());
+        assertEquals("CREATE",accounts.login(id,null,null,null).step());
         verifyNoInteractions(tokens);
         when(passwords.encode(anyString())).thenReturn("hash");
-        var result = accounts.login(id,"  Player  ",null);
+        assertThrows(SecurityRejection.class,()->accounts.login(id,"Player",null,null));
+        verify(users,never()).saveAndFlush(any());
+        var result = accounts.login(id,"  Player  ",null,LegalTerms.VERSION);
         assertEquals("Player",result.session().name());
-        verify(users).saveAndFlush(argThat(u -> u.isEnabled() && "subject".equals(u.getGoogleSubject())
+        verify(users).saveAndFlush(argThat(u -> u.isEnabled() && LegalTerms.VERSION.equals(u.getLegalVersion()) && u.getLegalAcceptedAt()!=null && "subject".equals(u.getGoogleSubject())
                 && "hash".equals(u.getPassword()) && id.email().equals(u.getEmail())));
         verify(google).consume(id);
     }
 
     @Test void externalEmailRequiresLocalVerification() {
         var other = new GoogleIdentity.Identity("sub","test@example.org",false,"nonce");
-        assertThrows(SecurityRejection.class,()->accounts.login(other,"Player",null));
+        assertThrows(SecurityRejection.class,()->accounts.login(other,"Player",null,null));
         verifyNoInteractions(tokens);
     }
 
     @Test void emailMatchAndWrongPasswordNeverLink() {
         var user = local();
-        assertEquals("LINK",accounts.login(id,"Player",null).step());
+        assertEquals("LINK",accounts.login(id,"Player",null,null).step());
         when(passwords.authenticate(manager,id.email(),"bad")).thenThrow(new BadCredentialsException("bad"));
-        assertThrows(BadCredentialsException.class,()->accounts.login(id,null,"bad"));
+        assertThrows(BadCredentialsException.class,()->accounts.login(id,null,"bad",null));
         assertNull(user.getGoogleSubject());
         verifyNoInteractions(tokens);
     }
@@ -58,7 +60,7 @@ class GoogleAccountsTest {
         var user = local();
         when(passwords.authenticate(manager,id.email(),"proof"))
                 .thenReturn(new UsernamePasswordAuthenticationToken(user,null,user.getAuthorities()));
-        assertEquals(42L,accounts.login(id,null,"proof").session().userId());
+        assertEquals(42L,accounts.login(id,null,"proof",null).session().userId());
         assertEquals(id.subject(),user.getGoogleSubject());
         verify(google).consume(id);
     }
@@ -67,16 +69,16 @@ class GoogleAccountsTest {
         var user = local();
         user.setGoogleSubject(id.subject());
         when(users.findByGoogleSubject(id.subject())).thenReturn(user);
-        assertEquals("Player",accounts.login(id,"Other",null).session().name());
+        assertEquals("Player",accounts.login(id,"Other",null,null).session().name());
         user.setEnabled(false);
-        assertThrows(SecurityRejection.class,()->accounts.login(id,null,null));
+        assertThrows(SecurityRejection.class,()->accounts.login(id,null,null,null));
         verify(tokens,times(1)).generateToken(user);
         verifyNoInteractions(passwords);
     }
 
     @Test void differentSubjectCannotReplaceBinding() {
         local().setGoogleSubject("other");
-        assertThrows(SecurityRejection.class,()->accounts.login(id,null,"proof"));
+        assertThrows(SecurityRejection.class,()->accounts.login(id,null,"proof",null));
         verifyNoInteractions(tokens,passwords);
     }
 }

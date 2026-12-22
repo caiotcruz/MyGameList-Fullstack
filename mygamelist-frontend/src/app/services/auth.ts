@@ -23,7 +23,7 @@ export class AuthService {
     return this.http.post<{clientId: string; nonce: string}>(this.apiUrl + '/google/start', {});
   }
 
-  googleLogin(credential: string, fields: { name?: string; password?: string }) {
+  googleLogin(credential: string, fields: { name?: string; password?: string; acceptedVersion?: string }) {
     return this.http.post<{step: 'LINK' | 'CREATE' | 'DONE'; session: LoginResponse | null}>(
       this.apiUrl + '/google', {credential, ...fields}
     );

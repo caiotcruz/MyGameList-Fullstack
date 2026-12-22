@@ -152,3 +152,5 @@ a:hover { text-decoration: underline; }
 :host{--mgl-accent:#126e64;}
 
 :host{min-height:100dvh;}form,.form-group{min-width:0;}h2,.subtitle,.error-message{overflow-wrap:anywhere;}@media(max-width:480px){:host{padding:16px 12px;}input,select,textarea{font-size:16px;}}
+
+.legal-links{margin:18px auto 8px;font-size:.84rem;line-height:1.9;color:#12665d}.legal-links a{color:inherit;text-underline-offset:3px;white-space:nowrap;display:inline-block}

@@ -1,5 +1,7 @@
 import { passwordError } from '../../shared/password-policy';
 import { TEXT_LIMITS } from '../../shared/text-limits';
+import { Acceptance } from '../../pages/legal/acceptance';
+import { LEGAL_VERSION } from '../../pages/legal/edition';
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -13,7 +15,7 @@ import { GoogleSignIn } from '../../components/google-sign-in/google-sign-in';
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [GoogleSignIn, FormsModule, RouterLink, CommonModule],
+  imports: [Acceptance, GoogleSignIn, FormsModule, RouterLink, CommonModule],
   templateUrl: './register.html',
   styleUrl: './register.css'
 })
@@ -24,6 +26,7 @@ export class Register {
   public router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
 
+  accepted = false;
   name = '';
   email = '';
   password = '';
@@ -45,6 +48,10 @@ export class Register {
       return;
     }
 
+    if(!this.accepted){
+      this.errorMessage='Confira os Termos de Uso e a Política de Privacidade para continuar.';
+      return;
+    }
     this.isLoading = true;
     this.errorMessage = '';
     this.cdr.detectChanges();
@@ -52,7 +59,8 @@ export class Register {
     const userData = {
       name: this.name,
       email: this.email,
-      password: this.password
+      password: this.password,
+      acceptedVersion: LEGAL_VERSION
     };
 
     this.authService.register(userData)

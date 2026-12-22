@@ -61,6 +61,10 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de exclusao de conta.' }
         docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/015_account_deletion.sql
         if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de exclusao de conta.' }
+        docker compose --env-file .env cp src/main/resources/db/016_legal.sql postgres:/tmp/016_legal.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao dos termos.' }
+        docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/016_legal.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao dos termos.' }
     }
     & ./mvnw.cmd spring-boot:run
 } finally { Pop-Location }

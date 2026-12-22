@@ -52,6 +52,14 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private int tokenVersion = 0;
 
+    @JsonIgnore
+    @Column(name="legal_version",length=32)
+    private String legalVersion;
+
+    @JsonIgnore
+    @Column(name="legal_accepted_at")
+    private java.time.Instant legalAcceptedAt;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable=false, length=32)
     @org.hibernate.annotations.ColumnDefault("'PEOPLE_I_FOLLOW'")

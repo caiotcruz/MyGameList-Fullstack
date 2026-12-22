@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
+import { LEGAL_VERSION } from '../../pages/legal/edition';
 import { GoogleSignIn } from './google-sign-in';
 import { environment } from '../../../environments/environment';
 
@@ -65,9 +66,14 @@ describe('GoogleSignIn', () => {
       expect(fixture.nativeElement.querySelector('input').type).toBe(step==='CREATE'?'text':'password');
       expect(localStorage.length).toBe(0);
       fixture.componentInstance.value = 'chosen';
+      if(step==='CREATE'){
+        fixture.componentInstance.submit();
+        http.expectNone(url);
+        fixture.nativeElement.querySelector('input[type=checkbox]').click();
+      }
       fixture.componentInstance.submit();
       const req = http.expectOne(url);
-      expect(req.request.body).toEqual({credential:'google-token',[step==='CREATE'?'name':'password']:'chosen'});
+      expect(req.request.body).toEqual({credential:'google-token',[step==='CREATE'?'name':'password']:'chosen',...(step==='CREATE'?{acceptedVersion:LEGAL_VERSION}:{})});
       req.flush({step:'DONE',session:{token:'app-token',userId:4,name:'Player'}});
       expect(localStorage.getItem('token')).toBe('app-token');
       expect(JSON.stringify(localStorage)).not.toContain('google-token');
