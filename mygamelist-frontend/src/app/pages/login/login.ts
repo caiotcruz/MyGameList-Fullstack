@@ -1,5 +1,5 @@
 import { LanguagePicker, translate as translateUi } from '../../i18n';
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
@@ -12,6 +12,7 @@ import { GoogleSignIn } from '../../components/google-sign-in/google-sign-in';
   standalone: true,
   imports: [LanguagePicker, GoogleSignIn, FormsModule, CommonModule],
   templateUrl: './login.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './login.css'
 })
 export class Login {

@@ -1,5 +1,5 @@
 import { translate as translateUi } from '../../i18n';
-import { Component, ElementRef, OnChanges, OnDestroy, computed, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnChanges, OnDestroy, computed, inject, input, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -32,6 +32,7 @@ interface Comparison {
   selector: 'app-profile-comparison',
   imports: [RouterLink],
   templateUrl: './profile-comparison.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './profile-comparison.css'
 })
 export class ProfileComparison implements OnChanges, OnDestroy {

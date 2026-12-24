@@ -1,5 +1,5 @@
 import { translate as translateUi } from '../../i18n';
-import {Component, model, input} from '@angular/core';
+import {Component, model, input, ChangeDetectionStrategy} from '@angular/core';
 
 @Component({
   standalone:true, selector:'app-acceptance',
@@ -10,6 +10,7 @@ import {Component, model, input} from '@angular/core';
       <span><label [for]="field()">{{ tr('Aceito os') }} </label><a href="/termos" target="_blank" rel="noopener">{{ tr('Termos de Uso') }}</a>
       {{ tr('e estou ciente da') }} <a href="/politica-de-privacidade" target="_blank" rel="noopener">{{ tr('Política de Privacidade') }}</a>.</span>
     </div>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles:[`
     :host{display:block;text-align:left;color:var(--legal-text,#364549);font:400 .9rem/1.5 Inter,system-ui,sans-serif}
     div{display:flex;gap:10px;align-items:flex-start;margin:16px 0}

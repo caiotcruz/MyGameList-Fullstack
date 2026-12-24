@@ -7,7 +7,6 @@
       @for(game of games; track game.id){<option [ngValue]="game.id">{{game.title}}</option>}
     </select>
     <label><input type="checkbox" [(ngModel)]="draft.spoiler" (ngModelChange)="keepDraft()" [disabled]="saving"> {{ tr('Contém spoiler') }}</label>
-    <label><input type="checkbox" [(ngModel)]="draft.sensitive" (ngModelChange)="keepDraft()" [disabled]="saving"> {{ tr('Conteúdo sexual explícito (+18)') }}</label>
     <small>{{draft.text.length}} / {{limits.POST}}</small>
     <button class="publish" type="button" (click)="publish()" [disabled]="saving || !draft.text.trim() || draft.text.length>limits.POST">{{saving?tr('Enviando…'):tr('Publicar')}}</button>
   </div>
@@ -73,7 +72,6 @@
           <div class="composer inline-editor">
             <textarea rows="5" aria-label="{{ tr('Editar texto') }}" [(ngModel)]="item.edit.text" [maxLength]="limits.POST" [disabled]="item.pending"></textarea>
             <div class="composer-tools">
-              <label><input type="checkbox" [(ngModel)]="item.edit.sensitive" [disabled]="item.pending"> {{ tr('Conteúdo sexual explícito (+18)') }}</label>
               <label><input type="checkbox" [(ngModel)]="item.edit.spoiler" [disabled]="item.pending"> {{ tr('Contém spoiler') }}</label>
               <small>{{item.edit.text.length}} / {{limits.POST}}</small>
               <button type="button" class="action-btn" (click)="item.edit=null" [disabled]="item.pending">{{ tr('Cancelar') }}</button>

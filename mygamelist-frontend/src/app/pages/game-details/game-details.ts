@@ -8,7 +8,7 @@ import { TEXT_LIMITS, reviewLimitError } from '../../shared/text-limits';
 import { ReviewDrafts } from '../../services/review-drafts';
 import { SafetyActions } from '../../components/safety-actions/safety-actions';
 import { Feedback, errorMessage } from '../../services/feedback';
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -31,6 +31,7 @@ import { ListShelf } from '../../components/custom-lists/list-shelf';
   standalone: true,
   imports: [Avatar, ListShelf, GameFriends, PlatformCommunity, GameEntryOptions, PlatformBadge, SafetyActions, CommonModule, RouterModule, FormsModule],
   templateUrl: './game-details.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './game-details.css'
 })
 export class GameDetails implements OnInit {

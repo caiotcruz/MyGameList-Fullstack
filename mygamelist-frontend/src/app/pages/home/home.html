@@ -28,7 +28,7 @@
 
     <section class="action-hub-grid">
       
-      <div class="hub-card playing-now-card" *ngIf="currentlyPlayingGame; else searchPrompt" [routerLink]="['/game', currentlyPlayingGame.game?.rawgId]">
+      <div class="hub-card playing-now-card" *ngIf="currentlyPlayingGame?.game?.rawgId; else searchPrompt" [routerLink]="['/game', currentlyPlayingGame.game.rawgId]">
         <div class="card-bg-blur" [style.backgroundImage]="'url(' + (currentlyPlayingGame.game?.background_image || currentlyPlayingGame.game?.coverUrl) + ')'"></div>
         <div class="playing-overlay"></div>
         

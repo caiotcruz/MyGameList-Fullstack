@@ -4,7 +4,7 @@ import { TEXT_LIMITS } from '../../shared/text-limits';
 import { Subject, takeUntil } from 'rxjs';
 import { SafetyActions } from '../../components/safety-actions/safety-actions';
 import { Feedback, errorMessage } from '../../services/feedback';
-import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
@@ -15,6 +15,7 @@ import { MessageService, ConversationSummary, Message, MessageableContact } from
   standalone: true,
   imports: [Avatar, SafetyActions, CommonModule, FormsModule, RouterModule],
   templateUrl: './messages.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './messages.css'
 })
 export class Messages implements OnInit, OnDestroy {

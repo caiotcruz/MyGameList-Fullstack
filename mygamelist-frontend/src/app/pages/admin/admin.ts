@@ -1,5 +1,5 @@
 import { translate as translateUi } from '../../i18n';
-import { Component, inject, signal, OnInit, ElementRef, viewChild } from '@angular/core';
+import { Component, inject, signal, OnInit, ElementRef, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -10,7 +10,8 @@ import { Feedback, errorMessage } from '../../services/feedback';
 @Component({
   standalone:true, imports:[FormsModule,DatePipe,RouterLink,NgTemplateOutlet],
   host:{'(window:focus)':'onFocus()'},
-  templateUrl:'./admin.html',styleUrl:'./admin.css'
+  templateUrl:'./admin.html',changeDetection: ChangeDetectionStrategy.Eager,
+styleUrl:'./admin.css'
 })
 export class Admin implements OnInit {
   readonly tr = translateUi;

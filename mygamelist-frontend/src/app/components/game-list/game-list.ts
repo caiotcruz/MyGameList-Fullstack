@@ -6,7 +6,7 @@ import { PlatformBadge } from '../../components/platform-badge/platform-badge';
 import { TEXT_LIMITS, reviewLimitError } from '../../shared/text-limits';
 import { Feedback, errorMessage } from '../../services/feedback';
 import { ReviewDrafts } from '../../services/review-drafts';
-import { Component, Input, Output, EventEmitter, inject, ChangeDetectorRef, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, ChangeDetectorRef, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GameService } from '../../services/game';
@@ -17,6 +17,7 @@ import { RouterModule, Router } from '@angular/router';
   standalone: true,
   imports: [GameEntryOptions, PlatformBadge, CommonModule, FormsModule, RouterModule],
   templateUrl: './game-list.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './game-list.css'
 })
 export class GameList implements OnChanges, OnDestroy {

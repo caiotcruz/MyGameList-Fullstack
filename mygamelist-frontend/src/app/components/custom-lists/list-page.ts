@@ -1,5 +1,5 @@
 import { translate as translateUi } from '../../i18n';
-import { Component, DestroyRef, inject, signal, computed } from '@angular/core';
+import { Component, DestroyRef, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CdkDrag, CdkDropList, CdkDragHandle, moveItemInArray } from '@angular/cdk/drag-drop';
@@ -15,7 +15,8 @@ interface Candidate { id:number; name:string; background_image?:string; image?:s
 @Component({
   selector:'app-list-page',
   imports:[RouterLink,FormsModule,CdkDrag,CdkDragHandle,CdkDropList,ListFields,SafetyActions],
-  templateUrl:'./list-page.html',styleUrl:'./lists.css'
+  templateUrl:'./list-page.html',changeDetection: ChangeDetectionStrategy.Eager,
+styleUrl:'./lists.css'
 })
 export class ListPage {
   readonly tr = translateUi;

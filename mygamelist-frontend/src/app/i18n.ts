@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import pt from '@angular/common/locales/pt';
 import { english } from './english';
@@ -43,6 +43,7 @@ export function translate(value: string | null | undefined): string {
       <button type="button" lang="en" aria-label="English" title="English"
         [attr.aria-pressed]="locale()==='en-US'" (click)="select('en-US')">EN</button>
     </div>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     :host{display:inline-flex;vertical-align:middle;align-self:center}
     div{display:flex;padding:3px;background:#101719;border:1px solid #526062;border-radius:22px}

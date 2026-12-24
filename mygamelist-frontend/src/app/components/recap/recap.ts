@@ -1,5 +1,5 @@
 import { translate as translateUi } from '../../i18n';
-import { Component, ElementRef, OnDestroy, OnInit, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -19,6 +19,7 @@ export interface Story {
 @Component({
   selector:'app-recap',
   templateUrl:'./recap.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl:'./recap.css'
 })
 export class Recap implements OnInit, OnDestroy {

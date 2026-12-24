@@ -2,12 +2,13 @@ import { LanguagePicker, translate as translateUi } from '../../i18n';
 import { LegalReceipt } from '../legal/receipt';
 import { DeleteAccount } from './delete-account';
 import { finalize } from 'rxjs';
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SafetyService, MessagePolicy, BlockedUser } from '../../services/safety';
 import { Feedback, errorMessage } from '../../services/feedback';
-@Component({selector:'app-privacy',standalone:true,imports: [LanguagePicker, LegalReceipt,DeleteAccount,FormsModule,RouterModule],styleUrl:'./privacy.css',template:`
+@Component({selector:'app-privacy',standalone:true,imports: [LanguagePicker, LegalReceipt,DeleteAccount,FormsModule,RouterModule],styleUrl:'./privacy.css',changeDetection: ChangeDetectionStrategy.Eager,
+template:`
 <main class="privacy-page">
  <a [routerLink]="['/profile',myId]">{{ tr('← Voltar ao perfil') }}</a>
  <h1>{{ tr('Privacidade e segurança') }}</h1><p>{{ tr('Escolha como você quer participar da comunidade.') }}</p>

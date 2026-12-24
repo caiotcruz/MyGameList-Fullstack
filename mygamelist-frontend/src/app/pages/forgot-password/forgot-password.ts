@@ -1,5 +1,5 @@
 import { LanguagePicker, translate as translateUi } from '../../i18n';
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -10,6 +10,7 @@ import { AuthService } from '../../services/auth';
   standalone: true,
   imports: [LanguagePicker, CommonModule, FormsModule],
   templateUrl: './forgot-password.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './forgot-password.css'
 })
 export class ForgotPassword {

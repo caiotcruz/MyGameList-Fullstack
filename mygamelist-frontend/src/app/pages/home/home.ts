@@ -1,6 +1,6 @@
 import { translate as translateUi } from '../../i18n';
 import { Recap } from '../../components/recap/recap';
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { Feed } from '../../components/feed/feed'; 
@@ -14,6 +14,7 @@ import { GameService } from '../../services/game';
   standalone: true,
   imports: [CommonModule, RouterLink, Feed, Recap],
   templateUrl: './home.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './home.css'
 })
 export class Home implements OnInit {

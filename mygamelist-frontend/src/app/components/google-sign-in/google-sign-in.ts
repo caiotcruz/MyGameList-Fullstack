@@ -1,7 +1,7 @@
 import { translate as translateUi } from '../../i18n';
 import { Acceptance } from '../../pages/legal/acceptance';
 import { LEGAL_VERSION } from '../../pages/legal/edition';
-import { effect, Component, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { effect, Component, DestroyRef, ElementRef, inject, input, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -38,6 +38,7 @@ function loadGoogle() {
   selector: 'app-google-sign-in',
   imports: [Acceptance, FormsModule],
   templateUrl: './google-sign-in.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './google-sign-in.css'
 })
 export class GoogleSignIn {

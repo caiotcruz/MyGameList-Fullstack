@@ -4,7 +4,7 @@ import { GameEntryOptions } from '../../components/game-entry-options/game-entry
 import { TEXT_LIMITS, reviewLimitError } from '../../shared/text-limits';
 import { Feedback, errorMessage } from '../../services/feedback';
 import { ReviewDrafts } from '../../services/review-drafts';
-import { Component, inject, OnInit, ChangeDetectorRef, DestroyRef } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef, DestroyRef, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -20,6 +20,7 @@ import { RouterModule, Router } from '@angular/router';
   standalone: true,
   imports: [GameEntryOptions, FormsModule, CommonModule, RouterModule],
   templateUrl: './search.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './search.css'
 })
 export class Search implements OnInit {

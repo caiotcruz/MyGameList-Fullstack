@@ -1,5 +1,5 @@
 import { translate as translateUi } from '../../i18n';
-import { ChangeDetectorRef, Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router, NavigationEnd } from '@angular/router'; 
 import { SafetyService } from '../../services/safety';
@@ -15,6 +15,7 @@ import { errorMessage } from '../../services/feedback';
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './navbar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './navbar.css'
 })
 export class Navbar implements OnInit, OnDestroy {

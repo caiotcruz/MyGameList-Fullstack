@@ -1,5 +1,5 @@
 import { translate as translateUi } from '../../i18n';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -15,6 +15,7 @@ const pad=(n:number)=>String(n).padStart(2,'0');
   selector:'app-releases',
   imports:[RouterLink],
   templateUrl:'./releases.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl:'./releases.css'
 })
 export class Releases implements OnInit,OnDestroy {

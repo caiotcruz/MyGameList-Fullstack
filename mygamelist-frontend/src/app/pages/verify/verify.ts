@@ -1,5 +1,5 @@
 import { LanguagePicker, translate as translateUi } from '../../i18n';
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
@@ -11,6 +11,7 @@ import { ApiResponse } from '../../models/api-response';
   standalone: true,
   imports: [LanguagePicker, CommonModule, FormsModule],
   templateUrl: './verify.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './verify.css'
 })
 export class Verify implements OnInit {

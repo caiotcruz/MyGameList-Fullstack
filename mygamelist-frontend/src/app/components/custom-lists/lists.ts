@@ -1,5 +1,5 @@
 import { translate as translateUi } from '../../i18n';
-import { Component, Injectable, inject, input } from '@angular/core';
+import { Component, Injectable, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
@@ -42,6 +42,7 @@ export class Lists {
 
 @Component({
   selector:'app-list-fields', imports:[FormsModule], styleUrl:'./lists.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template:`
     <label>{{ tr('Nome da lista') }}
       <input [(ngModel)]="form().title" maxlength="100" required placeholder="{{ tr('Ex.: Jogos para um domingo de chuva') }}">

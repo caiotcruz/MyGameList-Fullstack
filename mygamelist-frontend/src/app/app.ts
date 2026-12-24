@@ -1,6 +1,6 @@
 import { FeedbackHost } from './components/feedback-host';
 import { ThemeService } from './services/theme';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Navbar } from './components/navbar/navbar';
 
@@ -9,6 +9,7 @@ import { Navbar } from './components/navbar/navbar';
   standalone: true,
   imports: [RouterOutlet, Navbar, FeedbackHost],
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.css'
 })
 export class App {

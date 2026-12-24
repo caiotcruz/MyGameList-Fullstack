@@ -1,5 +1,5 @@
 import { translate as translateUi } from '../../i18n';
-import {Component, inject, signal, OnInit} from '@angular/core';
+import {Component, inject, signal, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '../../../environments/environment';
@@ -14,6 +14,7 @@ interface Receipt {version:string|null; acceptedAt:string|null}
     a{color:var(--mgl-accent);text-underline-offset:3px}p{line-height:1.6}
     button{padding:12px 16px;border-radius:10px;border:1px solid var(--mgl-accent);background:transparent;color:var(--mgl-accent);cursor:pointer;font-weight:600}
     button:disabled{opacity:.55;cursor:default}`],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template:`
     @if(current() && current()?.version!==version){
       <p>{{ tr('Não há aceite registrado para a versão atual. Você pode conferir os documentos e registrar sua escolha aqui.') }}</p>

@@ -1,5 +1,5 @@
 import { translate as translateUi } from '../../i18n';
-import { Component, inject, signal, OnDestroy } from '@angular/core';
+import { Component, inject, signal, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +8,8 @@ import { Feedback, errorMessage } from '../../services/feedback';
 
 @Component({
   selector:'app-delete-account', standalone:true, imports:[FormsModule],
-  templateUrl:'./delete-account.html',styleUrl:'./delete-account.css'
+  templateUrl:'./delete-account.html',changeDetection: ChangeDetectionStrategy.Eager,
+styleUrl:'./delete-account.css'
 })
 export class DeleteAccount implements OnDestroy {
   readonly tr = translateUi;

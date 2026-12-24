@@ -3,7 +3,7 @@ import { passwordError } from '../../shared/password-policy';
 import { TEXT_LIMITS } from '../../shared/text-limits';
 import { Acceptance } from '../../pages/legal/acceptance';
 import { LEGAL_VERSION } from '../../pages/legal/edition';
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
@@ -18,6 +18,7 @@ import { GoogleSignIn } from '../../components/google-sign-in/google-sign-in';
   standalone: true,
   imports: [LanguagePicker, Acceptance, GoogleSignIn, FormsModule, RouterLink, CommonModule],
   templateUrl: './register.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './register.css'
 })
 export class Register {

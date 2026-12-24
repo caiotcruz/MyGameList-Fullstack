@@ -1,5 +1,5 @@
 import { LanguagePicker, translate as translateUi } from '../../i18n';
-import { Component, inject, OnInit, HostListener } from '@angular/core';
+import { Component, inject, OnInit, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
@@ -9,6 +9,7 @@ import { AuthService } from '../../services/auth';
   standalone: true,
   imports: [LanguagePicker, CommonModule, RouterModule],
   templateUrl: './landing.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './landing.css'
 })
 export class Landing implements OnInit {

@@ -1,6 +1,6 @@
 import { translate as translateUi } from '../../i18n';
 import { Avatar } from '../../shared/avatar';
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { Subscription, switchMap, timer } from 'rxjs';
@@ -20,6 +20,7 @@ interface Page { items:Person[]; next:string|null }
   selector:'app-community',
   imports: [Avatar, RouterLink,ProfileComparison],
   templateUrl:'./community.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl:'./community.css'
 })
 export class Community implements OnInit, OnDestroy {

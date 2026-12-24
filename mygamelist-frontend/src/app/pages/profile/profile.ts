@@ -8,7 +8,7 @@ import { TEXT_LIMITS } from '../../shared/text-limits';
 import { ThemeService, THEMES, ThemeId } from '../../services/theme';
 import { SafetyActions } from '../../components/safety-actions/safety-actions';
 import { Feedback, errorMessage } from '../../services/feedback';
-import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -33,6 +33,7 @@ import { ListShelf } from '../../components/custom-lists/list-shelf';
   standalone: true,
   imports: [AvatarEditor, Avatar, ListShelf, ProfileComparison, PlatformBadge, AchievementHint, SafetyActions, CommonModule, GameList, FormsModule, RouterModule],
   templateUrl: './profile.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './profile.css'
 })
 export class Profile implements OnInit, OnDestroy {

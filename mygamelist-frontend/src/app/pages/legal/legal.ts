@@ -1,10 +1,11 @@
 import { LanguagePicker, translate as translateUi } from '../../i18n';
-import {Component,effect,inject} from '@angular/core';
+import {Component, effect, inject, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute,RouterLink} from '@angular/router';
 import {LEGAL_CONTACT,LEGAL_VERSION} from './edition';
 
 @Component({
-  standalone:true,imports: [LanguagePicker, RouterLink],templateUrl:'./legal.html',styleUrl:'./legal.css'
+  standalone:true,imports: [LanguagePicker, RouterLink],templateUrl:'./legal.html',changeDetection: ChangeDetectionStrategy.Eager,
+styleUrl:'./legal.css'
 })
 export class Legal {
   readonly tr = translateUi;

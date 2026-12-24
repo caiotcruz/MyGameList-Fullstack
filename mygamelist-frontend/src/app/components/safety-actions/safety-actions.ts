@@ -1,10 +1,11 @@
 import { translate as translateUi } from '../../i18n';
 import { Observable, finalize } from 'rxjs';
-import { ChangeDetectorRef, Component, Input, Output, EventEmitter, inject, ViewChild, ElementRef } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, Output, EventEmitter, inject, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SafetyService, ReportTarget } from '../../services/safety';
 import { Feedback, errorMessage } from '../../services/feedback';
-@Component({selector:'app-safety-actions',standalone:true,imports:[FormsModule],template:`
+@Component({selector:'app-safety-actions',standalone:true,imports:[FormsModule],changeDetection: ChangeDetectionStrategy.Eager,
+template:`
 @if(ownerId !== myId){
  <details #actions class="safety-actions" (click)="$event.stopPropagation()">
   <summary class="safety-more" aria-label="{{ tr('Mais opções deste conteúdo') }}" title="{{ tr('Mais opções') }}">···</summary>

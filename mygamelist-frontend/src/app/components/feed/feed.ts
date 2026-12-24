@@ -3,7 +3,7 @@ import { PlatformBadge } from '../platform-badge/platform-badge';
 import { TEXT_LIMITS } from '../../shared/text-limits';
 import { SafetyActions } from '../../components/safety-actions/safety-actions';
 import { Feedback, errorMessage } from '../../services/feedback';
-import { Component, Input, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, inject, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
@@ -16,6 +16,7 @@ import { RouterModule } from '@angular/router';
   standalone: true,
   imports: [PlatformBadge, SafetyActions, CommonModule, DatePipe, FormsModule, RouterModule],
   templateUrl: './feed.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './feed.css'
 })
 export class Feed implements OnInit, OnDestroy {

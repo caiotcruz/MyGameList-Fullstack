@@ -1,5 +1,5 @@
 import { translate as translateUi } from '../../i18n';
-import {Component,ElementRef,Input,OnDestroy,signal,ViewChild} from '@angular/core';
+import {Component, ElementRef, Input, OnDestroy, signal, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {Avatar} from '../../shared/avatar';
 
 // Inspect dimensions before decoding. The server independently validates the final JPEG.
@@ -33,7 +33,8 @@ export function inspectPhoto(buffer:ArrayBuffer):boolean{
 
 @Component({
   selector:'app-avatar-editor',standalone:true,imports:[Avatar],
-  templateUrl:'./avatar-editor.html',styleUrl:'./avatar-editor.css'
+  templateUrl:'./avatar-editor.html',changeDetection: ChangeDetectionStrategy.Eager,
+styleUrl:'./avatar-editor.css'
 })
 export class AvatarEditor implements OnDestroy {
   readonly tr = translateUi;

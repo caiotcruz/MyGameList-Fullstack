@@ -1,5 +1,5 @@
 import { translate as translateUi } from '../../i18n';
-import { Component, Input, ViewChild, ElementRef, OnDestroy, HostListener } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, OnDestroy, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 let nextHintId=0;
 @Component({
@@ -13,6 +13,7 @@ let nextHintId=0;
     <div #hint popover="auto" role="tooltip" [id]="hintId" class="hint" (mouseenter)="cancelHide()" (mouseleave)="scheduleHide()">
       <strong>{{ tr(title) }}</strong><span>{{ tr(description) }}</span>
     </div>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles:[`
     :host{display:block;min-width:0;width:100%;}button{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:none;color:#e5eaf2;font:inherit;text-align:left;cursor:help;min-height:32px;}button>span:last-child{overflow-wrap:anywhere;}
     .symbol{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:rgba(var(--mgl-accent-rgb),.12);color:var(--mgl-accent);}
