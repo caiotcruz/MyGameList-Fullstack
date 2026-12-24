@@ -8,7 +8,10 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:boundary": "node scripts/check-api-boundary.mjs",
-    "test:contracts": "node scripts/check-text-contract.mjs"
+    "test:contracts": "node scripts/check-text-contract.mjs",
+    "e2e": "playwright test --project=desktop --project=mobile",
+    "e2e:full": "node e2e/full.mjs",
+    "e2e:report": "playwright show-report"
   },
   "prettier": {
     "printWidth": 100,
@@ -40,6 +43,8 @@
     "@angular/build": "^21.2.26",
     "@angular/cli": "^21.2.26",
     "@angular/compiler-cli": "^21.2.25",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
     "jsdom": "^27.4.0",
     "typescript": "~5.9.3",
     "vitest": "^4.1.11"
