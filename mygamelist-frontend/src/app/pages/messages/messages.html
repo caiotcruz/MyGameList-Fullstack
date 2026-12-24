@@ -12,7 +12,7 @@
            [class.unread]="c.unreadCount > 0"
            (click)="abrirConversa(c.otherUser.id, c.otherUser.name, c.otherUser.profilePicture)">
         <div class="avatar-mini">
-          <img *ngIf="c.otherUser.profilePicture" [src]="c.otherUser.profilePicture">
+          <img *ngIf="c.otherUser.profilePicture" [mglAvatar]="c.otherUser.profilePicture">
           <span *ngIf="!c.otherUser.profilePicture">{{ c.otherUser.name.charAt(0) }}</span>
         </div>
         <div class="conversation-info">
@@ -43,7 +43,7 @@
       <div class="contacts-grid">
         <div class="contact-card" *ngFor="let contact of contacts" (click)="abrirConversa(contact.id, contact.name, contact.profilePicture)">
           <div class="avatar-mini">
-            <img *ngIf="contact.profilePicture" [src]="contact.profilePicture">
+            <img *ngIf="contact.profilePicture" [mglAvatar]="contact.profilePicture">
             <span *ngIf="!contact.profilePicture">{{ contact.name.charAt(0) }}</span>
           </div>
           <span class="contact-name">{{ contact.name }}</span>
@@ -62,7 +62,7 @@
       <div class="thread-header">
         <div class="thread-user">
           <div class="avatar-mini">
-            <img *ngIf="activeUserAvatar" [src]="activeUserAvatar">
+            <img *ngIf="activeUserAvatar" [mglAvatar]="activeUserAvatar">
             <span *ngIf="!activeUserAvatar">{{ activeUserName.charAt(0) }}</span>
           </div>
           <span class="thread-user-name">{{ activeUserName }}</span>

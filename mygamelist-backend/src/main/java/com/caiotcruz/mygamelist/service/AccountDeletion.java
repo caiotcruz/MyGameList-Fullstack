@@ -79,6 +79,7 @@ public class AccountDeletion {
 
     private static final String[] CLEANUP = {
         "DELETE FROM mail_outbox WHERE account_id=:u",
+        "DELETE FROM tb_avatars WHERE user_id=:u",
         "DELETE FROM tb_account_deletion WHERE user_id=:u",
         "DELETE FROM tb_notifications WHERE user_id=:u OR actor_id=:u OR activity_id IN (SELECT id FROM tb_activities WHERE user_id=:u)",
         "DELETE FROM tb_likes WHERE user_id=:u OR activity_id IN (SELECT id FROM tb_activities WHERE user_id=:u)",

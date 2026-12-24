@@ -32,7 +32,7 @@
             <a [routerLink]="['/profile',player.id]">
               <span class="avatar" aria-hidden="true">
                 {{player.name.slice(0,1).toUpperCase()}}
-                @if(player.avatar){<img [src]="player.avatar" alt="" loading="lazy" (error)="$any($event.target).hidden=true">}
+                @if(player.avatar){<img [mglAvatar]="player.avatar" alt="" loading="lazy" (error)="$any($event.target).hidden=true">}
               </span>
               <span class="info">
                 <b>{{player.name}}</b>

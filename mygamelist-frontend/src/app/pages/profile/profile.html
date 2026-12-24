@@ -13,7 +13,7 @@
       <div class="avatar-container">
         <div class="avatar-border-glow" [class.spinning]="isRotatingAvatar">
           <ng-container *ngIf="userAvatar; else noAvatar">
-            <img [src]="userAvatar" class="avatar-main" alt="Avatar" />
+            <img [mglAvatar]="userAvatar" class="avatar-main" alt="Avatar" />
           </ng-container>
 
           <ng-template #noAvatar>
@@ -208,7 +208,7 @@
           <div class="follow-user-card" *ngFor="let user of statsData.followers">
             <div class="user-info-side" (click)="navegarParaPerfil(user.id)">
               <div class="avatar-mini-follow">
-                <img *ngIf="user.profilePicture" [src]="user.profilePicture">
+                <img *ngIf="user.profilePicture" [mglAvatar]="user.profilePicture">
                 <span *ngIf="!user.profilePicture">{{ user.name.charAt(0) }}</span>
               </div>
               <span class="user-name-link">{{ user.name }}</span>
@@ -233,7 +233,7 @@
           <div class="follow-user-card" *ngFor="let user of statsData.following">
             <div class="user-info-side" (click)="navegarParaPerfil(user.id)">
               <div class="avatar-mini-follow">
-                <img *ngIf="user.profilePicture" [src]="user.profilePicture">
+                <img *ngIf="user.profilePicture" [mglAvatar]="user.profilePicture">
                 <span *ngIf="!user.profilePicture">{{ user.name.charAt(0) }}</span>
               </div>
               <span class="user-name-link">{{ user.name }}</span>
@@ -262,7 +262,7 @@
     </div>
   </div>
 
-  <div class="modal-blur" *ngIf="isEditingProfile" (click)="isEditingProfile = false">
+  <div class="modal-blur" *ngIf="isEditingProfile" (click)="!savingProfile && (isEditingProfile = false)">
     <div class="modal-glass-card" (click)="$event.stopPropagation()">
       <div class="modal-header-secret">
         <h3 class="modal-title">Editar Perfil</h3>
@@ -280,10 +280,7 @@
         <label>Nome</label>
         <input [(ngModel)]="editData.name" [attr.maxlength]="limits.NAME" placeholder="Seu nome" />
       </div>
-      <div class="field-box">
-        <label>Foto (URL)</label>
-        <input [(ngModel)]="editData.profilePicture" placeholder="URL da imagem" />
-      </div>
+      <app-avatar-editor #editor [original]="userAvatar || ''" [name]="editData.name" [disabled]="savingProfile"/>
       <div class="field-box">
         <label>Bio</label>
         <textarea [(ngModel)]="editData.bio" [attr.maxlength]="limits.BIO" rows="4" placeholder="Conte sua história..."></textarea>
@@ -308,8 +305,8 @@
         </label>
       </fieldset>
       <div class="modal-footer-btns">
-        <button class="btn-cancel" (click)="isEditingProfile = false">Cancelar</button>
-        <button class="btn-save-glow" (click)="salvarPerfil()">Salvar Alterações</button>
+        <button class="btn-cancel" (click)="!savingProfile && (isEditingProfile = false)">Cancelar</button>
+        <button class="btn-save-glow" [disabled]="editor.busy() || savingProfile" (click)="salvarPerfil(editor)">{{savingProfile?'Salvando…':'Salvar Alterações'}}</button>
       </div>
     </div>
   </div>

@@ -1,3 +1,4 @@
+import { Avatar } from '../../shared/avatar';
 import { TEXT_LIMITS } from '../../shared/text-limits';
 import { Subject, takeUntil } from 'rxjs';
 import { SafetyActions } from '../../components/safety-actions/safety-actions';
@@ -11,7 +12,7 @@ import { MessageService, ConversationSummary, Message, MessageableContact } from
 @Component({
   selector: 'app-messages',
   standalone: true,
-  imports: [SafetyActions, CommonModule, FormsModule, RouterModule],
+  imports: [Avatar, SafetyActions, CommonModule, FormsModule, RouterModule],
   templateUrl: './messages.html',
   styleUrl: './messages.css'
 })

@@ -1,6 +1,8 @@
 package com.caiotcruz.mygamelist.controller;
 
 import com.caiotcruz.mygamelist.dto.UserProfileDTO;
+import com.caiotcruz.mygamelist.service.AvatarService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.caiotcruz.mygamelist.dto.PublicUserDTO;
 import jakarta.validation.Valid;
 import com.caiotcruz.mygamelist.model.User;
@@ -20,8 +22,19 @@ public class UserController {
 
 
     private final UserRepository userRepository;
+    private final AvatarService avatars;
 
-    public UserController(UserRepository userRepository, com.caiotcruz.mygamelist.service.CommunitySafety safety, com.caiotcruz.mygamelist.service.UserLocks locks) {
+    @GetMapping(value="/avatars/{revision}",produces="image/jpeg")
+    public ResponseEntity<byte[]> avatar(@PathVariable java.util.UUID revision,@AuthenticationPrincipal User viewer){
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+            .header("X-Content-Type-Options","nosniff")
+            .header("Content-Disposition","inline; filename=avatar.jpg")
+            .contentType(org.springframework.http.MediaType.IMAGE_JPEG)
+            .body(avatars.load(revision,viewer.getId()));
+    }
+
+    public UserController(UserRepository userRepository, com.caiotcruz.mygamelist.service.CommunitySafety safety, com.caiotcruz.mygamelist.service.UserLocks locks, AvatarService avatars) {
+        this.avatars=avatars;
         this.locks = locks;
         this.safety = safety;
         this.userRepository = userRepository;
@@ -38,11 +51,9 @@ public class UserController {
     @org.springframework.transaction.annotation.Transactional
     @PutMapping("/me")
     public ResponseEntity<PublicUserDTO> updateMyProfile(@Valid @RequestBody UserProfileDTO dto) {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-
-        User user = (User) userRepository.findByEmail(email);
-        locks.lock(user.getId());
-
+        User principal=(User)SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        locks.lock(principal.getId());
+        User user=userRepository.findById(principal.getId()).orElseThrow();
 
         if (dto.name() != null && !dto.name().isBlank()) {
             user.setName(dto.name());
@@ -63,14 +74,7 @@ public class UserController {
             user.setRotatingAvatar(dto.rotatingAvatar());
         }
 
-        if (dto.profilePicture() != null) {
-            String picture = dto.profilePicture().trim();
-            if (!picture.isEmpty() && !(picture.startsWith("https://") || picture.startsWith("data:image/png;base64,")
-                    || picture.startsWith("data:image/jpeg;base64,") || picture.startsWith("data:image/webp;base64,"))) {
-                throw new IllegalArgumentException("URL de avatar inválida");
-            }
-            user.setProfilePicture(picture);
-        }
+        avatars.update(user,dto.profilePicture());
 
         User updatedUser = userRepository.save(user);
 

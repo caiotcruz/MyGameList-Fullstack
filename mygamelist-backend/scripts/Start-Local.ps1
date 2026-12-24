@@ -65,6 +65,10 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao dos termos.' }
         docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/016_legal.sql
         if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao dos termos.' }
+        docker compose --env-file .env cp src/main/resources/db/017_avatars.sql postgres:/tmp/017_avatars.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de avatares.' }
+        docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/017_avatars.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de avatares.' }
     }
     if ($env:LOCALAPPDATA -and (Test-Path (Join-Path $env:LOCALAPPDATA 'MyGameList/backup/enabled'))) {
         try { & "$PSScriptRoot/Backup.ps1" Resume }

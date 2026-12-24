@@ -1,3 +1,4 @@
+import { Avatar } from '../../shared/avatar';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -16,7 +17,7 @@ interface Page { items:Person[]; next:string|null }
 
 @Component({
   selector:'app-community',
-  imports:[RouterLink,ProfileComparison],
+  imports: [Avatar, RouterLink,ProfileComparison],
   templateUrl:'./community.html',
   styleUrl:'./community.css'
 })

@@ -1,3 +1,4 @@
+import { Avatar } from '../../shared/avatar';
 import { ChangeDetectionStrategy, Component, OnChanges, OnDestroy, computed, inject, input, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -25,7 +26,7 @@ interface Page { scope:Scope; friends:Group; following:Group; players:Player[]; 
 @Component({
   selector:'app-game-friends',
   changeDetection:ChangeDetectionStrategy.OnPush,
-  imports:[RouterLink,PlatformBadge],
+  imports: [Avatar, RouterLink,PlatformBadge],
   templateUrl:'./game-friends.html',
   styleUrl:'./game-friends.css'
 })

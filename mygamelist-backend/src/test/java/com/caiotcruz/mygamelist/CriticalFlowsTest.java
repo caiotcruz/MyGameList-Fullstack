@@ -44,7 +44,7 @@ class CriticalFlowsTest {
  @BeforeAll static void isolateJdbcFixtures(@Autowired JdbcTemplate testDb){
   // Hibernate recreates entity tables, but not the JDBC-only moderation history.
   assertEquals("mygamelist_critical_tests",testDb.queryForObject("SELECT current_database()",String.class));
-  testDb.execute("TRUNCATE tb_account_deletion,mail_outbox,tb_sanctions,tb_report_history,tb_staff_log,tb_staff,tb_content_ratings");
+  testDb.execute("TRUNCATE tb_avatars,tb_account_deletion,mail_outbox,tb_sanctions,tb_report_history,tb_staff_log,tb_staff,tb_content_ratings");
  }
  @BeforeEach void fixtures(){
   org.mockito.Mockito.when(platformCatalog.getGameDetails(org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyLong()))
@@ -791,5 +791,61 @@ alice=user();bob=user();charlie=user();game1=game();game2=game();}
   ok(call(alice,"POST","/auth/register",form));
   assertEquals(version,users.findByEmail(email).getLegalVersion());
   assertNotNull(users.findByEmail(email).getLegalAcceptedAt());
+ }
+
+ String photo(int width)throws Exception{
+  var image=new java.awt.image.BufferedImage(width,320,java.awt.image.BufferedImage.TYPE_INT_RGB);
+  var bytes=new java.io.ByteArrayOutputStream();
+  javax.imageio.ImageIO.write(image,"jpeg",bytes);
+  // Insert a JPEG comment. It must be absent from the served version.
+  byte[] original=bytes.toByteArray();
+  bytes.reset();
+  bytes.write(original,0,2);
+  bytes.write(new byte[]{-1,-2,0,9});
+  bytes.write("private".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+  bytes.write(original,2,original.length-2);
+  return "data:image/jpeg;base64,"+Base64.getEncoder().encodeToString(bytes.toByteArray());
+ }
+ String avatarPath(User u){
+  return "/users/avatars/"+users.findById(u.getId()).orElseThrow().getProfilePicture().substring(7);
+ }
+ @Test void photoIsReencodedProtectedAndRevocable()throws Exception{
+  String data=photo(320);
+  ok(call(alice,"PUT","/users/me",Map.of("profilePicture",data)));
+  String path=avatarPath(alice);
+  var get=HttpRequest.newBuilder(URI.create("http://localhost:"+env.getProperty("local.server.port")+path));
+  var anon=http.send(get.GET().build(),HttpResponse.BodyHandlers.discarding());
+  assertEquals(401,anon.statusCode());
+  var response=http.send(get.header("Authorization","Bearer "+tokens.generateToken(bob)).GET().build(),HttpResponse.BodyHandlers.ofByteArray());
+  assertEquals(200,response.statusCode());
+  assertEquals("image/jpeg",response.headers().firstValue("Content-Type").orElseThrow());
+  assertEquals(320,javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(response.body())).getWidth());
+  assertFalse(new String(response.body(),java.nio.charset.StandardCharsets.ISO_8859_1).contains("private"));
+  assertEquals(400,call(bob,"PUT","/users/me",Map.of("profilePicture","avatar:"+path.substring(path.lastIndexOf('/')+1))).status);
+  assertNull(users.findById(bob.getId()).orElseThrow().getProfilePicture());
+  ok(call(alice,"PUT","/safety/blocks/"+bob.getId(),null));
+  assertEquals(404,call(bob,"GET",path,null).status);
+  ok(call(alice,"PUT","/users/me",Map.of("bio","Update")));
+  assertEquals(path,avatarPath(alice));
+  ok(call(alice,"PUT","/users/me",Map.of("profilePicture",data)));
+  assertEquals(404,call(alice,"GET",path,null).status);
+  path=avatarPath(alice);
+  ok(call(alice,"PUT","/users/me",Map.of("profilePicture","")));
+  assertEquals(404,call(alice,"GET",path,null).status);
+  ok(call(alice,"PUT","/users/me",Map.of("profilePicture",data)));
+  path=avatarPath(alice);
+  ok(confirmDeletion(alice,deletionCode(alice)));
+  assertEquals(404,call(charlie,"GET",path,null).status);
+ }
+ @Test void invalidImageRollsBackProfileChanges()throws Exception{
+  ok(call(alice,"PUT","/users/me",Map.of("profilePicture",photo(320),"bio","Original")));
+  var path=avatarPath(alice);
+  for(String bad:List.of("https://example.test/a","data:image/svg+xml;base64,PHN2Zy8+",
+    "data:image/jpeg;base64,PHN2Zy8+","data:image/jpeg;base64,/9j/2Q==",photo(321),
+    "data:image/jpeg;base64,"+"A".repeat(175000))){
+    assertEquals(400,call(alice,"PUT","/users/me",Map.of("profilePicture",bad,"bio","Wrong")).status);
+    assertEquals(path,avatarPath(alice));
+    assertEquals("Original",users.findById(alice.getId()).orElseThrow().getBio());
+  }
  }
 }

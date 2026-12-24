@@ -1,3 +1,5 @@
+import { AvatarEditor } from '../../components/avatar-editor/avatar-editor';
+import { Avatar } from '../../shared/avatar';
 import { GAME_PLATFORMS, GamePlatform } from '../../shared/game-platforms';
 import { PlatformBadge } from '../../components/platform-badge/platform-badge';
 import { AchievementHint } from '../../components/achievement-hint/achievement-hint';
@@ -28,7 +30,7 @@ import { ListShelf } from '../../components/custom-lists/list-shelf';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [ListShelf, ProfileComparison, PlatformBadge, AchievementHint, SafetyActions, CommonModule, GameList, FormsModule, RouterModule],
+  imports: [AvatarEditor, Avatar, ListShelf, ProfileComparison, PlatformBadge, AchievementHint, SafetyActions, CommonModule, GameList, FormsModule, RouterModule],
   templateUrl: './profile.html',
   styleUrl: './profile.css'
 })
@@ -66,7 +68,8 @@ export class Profile implements OnInit, OnDestroy {
   isRotatingAvatar: boolean = false;
   isMyProfile: boolean = false;
   isEditingProfile = false;
-  editData = { name: '', bio: '', profilePicture: '', rotatingAvatar: false, theme: 'TEAL' as ThemeId, displayedPlatforms: [] as GamePlatform[] };
+  savingProfile=false;
+  editData = { name: '', bio: '', rotatingAvatar: false, theme: 'TEAL' as ThemeId, displayedPlatforms: [] as GamePlatform[] };
 
   statsData: {
     followersCount: number;
@@ -97,6 +100,7 @@ export class Profile implements OnInit, OnDestroy {
     this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe(params => {
       const idParam = params.get('id');
       if (idParam) {
+        this.isEditingProfile=false;
         this.userId = Number(idParam);
         this.verificarPropriedade();
         this.carregarPerfil();
@@ -213,7 +217,6 @@ export class Profile implements OnInit, OnDestroy {
     this.editData = {
       name: this.userName || '',
       bio: this.userBio || '',
-      profilePicture: this.userAvatar || '',
       rotatingAvatar: this.isRotatingAvatar || false,
       theme: this.theme.selected(),
       displayedPlatforms: [...this.displayedPlatforms]
@@ -221,12 +224,18 @@ export class Profile implements OnInit, OnDestroy {
     this.isEditingProfile = true;
   }
 
-  salvarPerfil() {
+  salvarPerfil(editor:AvatarEditor) {
+    if(this.savingProfile || editor.busy() || !this.isMyProfile)return;
     if ((this.editData.bio?.length || 0) > this.limits.BIO || (this.editData.name?.length || 0) > this.limits.NAME) {
       this.feedback.show('Confira os limites de nome e biografia. Seu texto foi preservado.'); return;
     }
-    this.userService.updateProfile(this.editData).subscribe({
+    this.savingProfile=true;
+    const owner=this.userId;
+    this.userService.updateProfile({...this.editData,profilePicture:editor.payload()})
+      .pipe(takeUntil(this.destroy$)).subscribe({
       next: (userAtualizado: any) => {
+        this.savingProfile=false;
+        if(this.userId!==owner)return;
         this.userName = userAtualizado.name;
         this.userBio = userAtualizado.bio;
         this.displayedPlatforms = userAtualizado.displayedPlatforms || [];
@@ -236,7 +245,11 @@ export class Profile implements OnInit, OnDestroy {
         this.isEditingProfile = false;
         this.cdr.detectChanges();
       },
-      error: (err) => this.feedback.error(err)
+      error: (err) => {
+        this.savingProfile=false;
+        this.feedback.error(err);
+        this.cdr.markForCheck();
+      }
     });
   }
 

@@ -223,7 +223,7 @@
         <div class="rev-header">
           <div class="user-pill" [routerLink]="['/profile', rev.userId]">
             <div class="avatar-mini clickable">
-              <img *ngIf="rev.userAvatar" [src]="rev.userAvatar">
+              <img *ngIf="rev.userAvatar" [mglAvatar]="rev.userAvatar">
               <span *ngIf="!rev.userAvatar">{{ rev.userName.charAt(0) }}</span>
             </div>
             <div class="user-details">

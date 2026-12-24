@@ -1,0 +1,33 @@
+<fieldset [disabled]="disabled || busy()">
+  <legend>Foto de perfil</legend>
+  <div class="editor">
+    <div class="frame" [class.large]="editing()">
+      <canvas #canvas width="320" height="320" [hidden]="!editing()" role="img" aria-label="Prévia do recorte da foto"></canvas>
+      @if(!editing()){
+        @if(original && !removed){<img [mglAvatar]="original" alt="Foto atual">}
+        @else{<span aria-hidden="true">{{name.trim().slice(0,1) || '?'}}</span>}
+      }
+    </div>
+    <div class="controls">
+      <input #picker type="file" hidden accept="image/jpeg,image/png,image/webp" (change)="choose(picker)">
+      <div class="actions">
+        <button type="button" class="choose" (click)="picker.click()">
+          <i class="fa-solid fa-camera" aria-hidden="true"></i> {{original || editing()?'Trocar foto':'Escolher foto'}}
+        </button>
+        @if(editing() || removed){
+          <button type="button" (click)="reset()">Desfazer</button>
+        }@else if(original){
+          <button type="button" class="remove" (click)="reset(true)">Remover</button>
+        }
+      </div>
+      <p aria-live="polite">{{busy()?'Preparando imagem…':removed?'A foto será removida ao salvar.':editing()?'Confira o recorte antes de salvar.':'JPG, PNG ou WebP · Até 5 MB'}}</p>
+      @if(editing()){
+        <label>Zoom <input type="range" min="1" max="3" step=".05" [value]="zoom" (input)="zoom=$any($event.target).valueAsNumber;draw()"></label>
+        <label>Horizontal <input type="range" [value]="x" (input)="x=$any($event.target).valueAsNumber;draw()"></label>
+        <label>Vertical <input type="range" [value]="y" (input)="y=$any($event.target).valueAsNumber;draw()"></label>
+        <button type="button" class="reset" (click)="center()">Centralizar e redefinir zoom</button>
+      }
+    </div>
+  </div>
+  @if(problem()){<p role="alert">{{problem()}}</p>}
+</fieldset>

@@ -17,7 +17,7 @@
       <article>
         <a class="identity" [routerLink]="['/profile',p.id]">
           <span class="avatar" aria-hidden="true">{{p.name.slice(0,1).toUpperCase()}}
-            @if(p.avatar){<img [src]="p.avatar" [class.spin]="p.rotating" loading="lazy" alt="" (error)="$any($event.target).hidden=true">}
+            @if(p.avatar){<img [mglAvatar]="p.avatar" [class.spin]="p.rotating" loading="lazy" alt="" (error)="$any($event.target).hidden=true">}
           </span>
           <span class="who"><strong>{{p.name}}</strong><small>Nível {{p.level}}</small></span>
         </a>

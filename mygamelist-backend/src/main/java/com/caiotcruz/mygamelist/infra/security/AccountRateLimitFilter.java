@@ -16,6 +16,7 @@ public class AccountRateLimitFilter extends OncePerRequestFilter {
             try {
                 String id=user.getId().toString(),path=req.getRequestURI();
                 limits.check("account",id,300,60);
+                if(path.equals("/users/me") && req.getMethod().equals("PUT"))limits.check("profile_update",id,12,60);
                 if(path.equals("/account/deletion/request"))limits.check("delete_request",id,4,3600);
                 if(RequestLimits.write(req.getMethod())){
                     limits.check("writes",id,30,60);
