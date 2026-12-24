@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Subscription } from 'rxjs';
 import { GameService } from '../../services/game';
 import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, inject, ChangeDetectorRef } from '@angular/core';
@@ -9,20 +10,20 @@ import { GAME_PLATFORMS, GamePlatform } from '../../shared/game-platforms';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector:'app-game-entry-options', standalone:true, imports:[CommonModule, FormsModule],
   template:`
-    <label class="platform-field">Jogado / jogando em <span>(opcional)</span>
+    <label class="platform-field">{{ tr('Jogado / jogando em') }} <span>{{ tr('(opcional)') }}</span>
       <select [disabled]="loading || !!loadError" [ngModel]="platform" (ngModelChange)="platformChange.emit($event)">
-        <option [ngValue]="null">{{loading ? 'Carregando plataformas…' : 'Não informar'}}</option>
-        <option *ngIf="legacyPlatform" [ngValue]="platform" disabled>{{legacyPlatform}} (registro anterior)</option>
-        <option *ngFor="let choice of platforms" [ngValue]="choice.id">{{choice.label}}</option>
+        <option [ngValue]="null">{{loading ? tr('Carregando plataformas…') : tr('Não informar')}}</option>
+        <option *ngIf="legacyPlatform" [ngValue]="platform" disabled>{{legacyPlatform}} {{ tr('(registro anterior)') }}</option>
+        <option *ngFor="let choice of platforms" [ngValue]="choice.id">{{ tr(choice.label) }}</option>
       </select>
     </label>
-    <small *ngIf="!loading && !loadError && !known">O catálogo não informa as plataformas deste jogo. Todas as opções estão disponíveis.</small>
-    <small *ngIf="legacyPlatform && !loading && !loadError">Sua plataforma anterior foi preservada, mas não consta no catálogo atual.</small>
-    <div *ngIf="loadError" role="status"><small>{{loadError}}</small><button type="button" (click)="loadPlatforms()">Tentar novamente</button></div>
+    <small *ngIf="!loading && !loadError && !known">{{ tr('O catálogo não informa as plataformas deste jogo. Todas as opções estão disponíveis.') }}</small>
+    <small *ngIf="legacyPlatform && !loading && !loadError">{{ tr('Sua plataforma anterior foi preservada, mas não consta no catálogo atual.') }}</small>
+    <div *ngIf="loadError" role="status"><small>{{ tr(loadError) }}</small><button type="button" (click)="loadPlatforms()">{{ tr('Tentar novamente') }}</button></div>
     <label class="privacy-field">
       <input type="checkbox" [ngModel]="hidden" (ngModelChange)="hiddenChange.emit($event)">
-      <span><strong>Ocultar da comunidade</strong>
-        <small>Só você verá este jogo, sua nota e review na lista. Ele não aparecerá no feed nem nas estatísticas públicas. Posts anteriores deste jogo deixam de ser públicos. Ao desocultar, um novo post será publicado com os dados atuais.</small>
+      <span><strong>{{ tr('Ocultar da comunidade') }}</strong>
+        <small>{{ tr('Só você verá este jogo, sua nota e review na lista. Ele não aparecerá no feed nem nas estatísticas públicas. Posts anteriores deste jogo deixam de ser públicos. Ao desocultar, um novo post será publicado com os dados atuais.') }}</small>
       </span>
     </label>`,
   styles:[`
@@ -37,6 +38,8 @@ import { GAME_PLATFORMS, GamePlatform } from '../../shared/game-platforms';
   `]
 })
 export class GameEntryOptions implements OnChanges, OnDestroy {
+  readonly tr = translateUi;
+
   private games=inject(GameService);
   private cdr=inject(ChangeDetectorRef);
   private request?:Subscription;

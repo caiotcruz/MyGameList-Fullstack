@@ -1,3 +1,4 @@
+import { LanguagePicker, translate as translateUi } from '../../i18n';
 import { passwordError } from '../../shared/password-policy';
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -8,11 +9,13 @@ import { AuthService } from '../../services/auth';
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [LanguagePicker, CommonModule, FormsModule],
   templateUrl: './reset-password.html',
   styleUrl: './reset-password.css'
 })
 export class ResetPassword implements OnInit {
+  readonly tr = translateUi;
+
   private route = inject(ActivatedRoute);
   router = inject(Router);
   private authService = inject(AuthService);

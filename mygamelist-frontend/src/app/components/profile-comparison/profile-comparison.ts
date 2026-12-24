@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Component, ElementRef, OnChanges, OnDestroy, computed, inject, input, signal, viewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -34,6 +35,8 @@ interface Comparison {
   styleUrl: './profile-comparison.css'
 })
 export class ProfileComparison implements OnChanges, OnDestroy {
+  readonly tr = translateUi;
+
   readonly target = input.required<number>();
   private dialog = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
   private http = inject(HttpClient);

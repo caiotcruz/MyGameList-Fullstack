@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Component, DestroyRef, inject, signal, computed } from '@angular/core';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -17,6 +18,8 @@ interface Candidate { id:number; name:string; background_image?:string; image?:s
   templateUrl:'./list-page.html',styleUrl:'./lists.css'
 })
 export class ListPage {
+  readonly tr = translateUi;
+
   private lists=inject(Lists);
   private games=inject(GameService);
   private nav=inject(Router);
@@ -142,6 +145,6 @@ export class ListPage {
   async share(){
     const link=location.origin+location.pathname;
     try {await navigator.clipboard.writeText(link);this.feedback.show('Link copiado.');}
-    catch {window.prompt('Copie o link da lista:',link);}
+    catch {window.prompt(this.tr('Copie o link da lista:'),link);}
   }
 }

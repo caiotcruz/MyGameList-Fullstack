@@ -383,3 +383,5 @@ footer {
 .hero-inner>*,.feature-card{min-width:0;}.hero-left h1{overflow-wrap:anywhere;}@media(max-width:480px){.header-inner{padding:12px;gap:8px;}.grid-container{grid-template-columns:minmax(0,1fr);}.hero-right{max-width:100%;}.mini-profile-vessel{max-width:100%;}}
 
 .legal-links{margin:18px auto 8px;font-size:.84rem;line-height:1.9;color:#80e5d6}.legal-links a{color:inherit;text-underline-offset:3px;white-space:nowrap;display:inline-block}
+
+@media(max-width:540px){.nav-links{gap:6px}.nav-links .register-btn{display:none}.header-inner{justify-content:space-between}.logo{font-size:18px}}

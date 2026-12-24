@@ -1,10 +1,10 @@
 <div class="messages-page" [class.has-active-thread]="activeUserId !== null">
   <aside class="conversations-panel">
     <div class="panel-header">
-      <h2>Mensagens</h2><a class="safety-link" routerLink="/privacy">Privacidade</a>
+      <h2>{{ tr('Mensagens') }}</h2><a class="safety-link" routerLink="/privacy">{{ tr('Privacidade') }}</a>
     </div>
 
-    <p class="form-error" role="alert" *ngIf="listError">{{listError}}</p>
+    <p class="form-error" role="alert" *ngIf="listError">{{ tr(listError) }}</p>
     <div class="conversations-list" *ngIf="conversations.length > 0">
       <div class="conversation-item"
            *ngFor="let c of conversations"
@@ -18,11 +18,11 @@
         <div class="conversation-info">
           <div class="conversation-top-row">
             <span class="conversation-name">{{ c.otherUser.name }}</span>
-            <span class="conversation-time" *ngIf="c.lastMessageAt">{{ c.lastMessageAt | date:'dd/MM' }}</span>
+            <span class="conversation-time" *ngIf="c.lastMessageAt">{{ c.lastMessageAt | date:tr('dd/MM'):undefined:tr('pt-BR') }}</span>
           </div>
           <div class="conversation-bottom-row">
             <span class="conversation-preview">
-              <span *ngIf="c.lastMessageFromMe">Você: </span>{{ c.lastMessagePreview || 'Diga oi!' }}
+              <span *ngIf="c.lastMessageFromMe">{{ tr('Você:') }} </span>{{ c.lastMessagePreview || tr('Diga oi!') }}
             </span>
             <span class="unread-badge" *ngIf="c.unreadCount > 0">{{ c.unreadCount }}</span>
           </div>
@@ -32,13 +32,13 @@
 
     <div class="empty-conversations" *ngIf="!isLoadingList && conversations.length === 0">
       <span class="fa-solid fa-envelope-open-text empty-icon"></span>
-      <p>Você ainda não tem conversas.</p>
-      <span class="empty-sub">Comece falando com alguém abaixo.</span>
+      <p>{{ tr('Você ainda não tem conversas.') }}</p>
+      <span class="empty-sub">{{ tr('Comece falando com alguém abaixo.') }}</span>
     </div>
 
     <div class="contacts-suggestions" *ngIf="contacts.length > 0">
       <span class="contacts-label">
-        {{ conversations.length === 0 ? 'Comece uma conversa' : 'Outras pessoas' }}
+        {{ conversations.length === 0 ? tr('Comece uma conversa') : tr('Outras pessoas') }}
       </span>
       <div class="contacts-grid">
         <div class="contact-card" *ngFor="let contact of contacts" (click)="abrirConversa(contact.id, contact.name, contact.profilePicture)">
@@ -52,8 +52,8 @@
     </div>
 
     <div class="truly-empty" *ngIf="!isLoadingList && conversations.length === 0 && contacts.length === 0">
-      <p>Os contatos disponíveis dependem das preferências de privacidade de cada pessoa.</p>
-      <a routerLink="/community" class="btn-explore-glass">Explorar Comunidade</a>
+      <p>{{ tr('Os contatos disponíveis dependem das preferências de privacidade de cada pessoa.') }}</p>
+      <a routerLink="/community" class="btn-explore-glass">{{ tr('Explorar Comunidade') }}</a>
     </div>
   </aside>
 
@@ -73,44 +73,44 @@
       </div>
 
       <app-safety-actions *ngIf="!threadError && activeUserId>0" targetType="USER" [targetId]="activeUserId" [ownerId]="activeUserId" [allowBlock]="true" (blocked)="onBlocked()" />
-      <p class="form-error" role="alert" *ngIf="threadError">{{threadError}}</p>
-      <p class="draft-note" *ngIf="!canSend && !isLoadingThread && !threadError">{{activeUserId<0 ? 'Conta excluída. Apenas as suas mensagens foram mantidas.' : 'Esta pessoa não está recebendo mensagens suas no momento.'}}</p>
+      <p class="form-error" role="alert" *ngIf="threadError">{{ tr(threadError) }}</p>
+      <p class="draft-note" *ngIf="!canSend && !isLoadingThread && !threadError">{{activeUserId<0 ? tr('Conta excluída. Apenas as suas mensagens foram mantidas.') : tr('Esta pessoa não está recebendo mensagens suas no momento.')}}</p>
       <div class="thread-scroll" #threadScroll>
-        <button type="button" class="safety-link" *ngIf="nextBefore" [disabled]="loadingOlder" (click)="carregarAnteriores()">{{loadingOlder ? "Carregando…" : "Mensagens anteriores"}}</button>
+        <button type="button" class="safety-link" *ngIf="nextBefore" [disabled]="loadingOlder" (click)="carregarAnteriores()">{{loadingOlder ? tr('Carregando…') : tr('Mensagens anteriores')}}</button>
         <div class="loading-thread" *ngIf="isLoadingThread">
           <div class="spinner-neon-small"></div>
         </div>
 
         <div class="thread-empty" *ngIf="!isLoadingThread && thread.length === 0">
-          <p>Nenhuma mensagem ainda. Diga oi! 👋</p>
+          <p>{{ tr('Nenhuma mensagem ainda. Diga oi! 👋') }}</p>
         </div>
 
         <div class="message-bubble" *ngFor="let msg of thread; trackBy: trackByMessageId" [class.mine]="msg.mine">
           <p>{{ msg.content }}</p>
           <div class="message-footer">
           <app-safety-actions class="message-actions" *ngIf="!msg.mine" targetType="MESSAGE" [targetId]="msg.id" [ownerId]="msg.senderId" />
-          <span class="message-time">{{ msg.sentAt | date:'HH:mm' }}</span>
+          <span class="message-time">{{ msg.sentAt | date:tr('HH:mm'):undefined:tr('pt-BR') }}</span>
           </div>
         </div>
       </div>
 
       <div *ngIf="activeUserId>0" class="thread-input-row">
         <textarea rows="2"
-          placeholder="Escreva uma mensagem..."
+          placeholder="{{ tr('Escreva uma mensagem...') }}"
           [(ngModel)]="draft"
           (keydown.enter)="onMessageEnter($event)"
-          [attr.maxlength]="limits.MESSAGE" aria-label="Mensagem" [disabled]="isSending || !canSend"></textarea>
-        <button (click)="enviar()" aria-label="Enviar mensagem" [disabled]="isSending || !canSend || !draft.trim()">
+          [attr.maxlength]="limits.MESSAGE" aria-label="{{ tr('Mensagem') }}" [disabled]="isSending || !canSend"></textarea>
+        <button (click)="enviar()" aria-label="{{ tr('Enviar mensagem') }}" [disabled]="isSending || !canSend || !draft.trim()">
           <span class="fa-solid fa-paper-plane"></span>
         </button>
       </div>
-      <small *ngIf="activeUserId>0" class="text-counter message-counter">{{draft.length}} / {{limits.MESSAGE}} · Shift+Enter para nova linha</small>
+      <small *ngIf="activeUserId>0" class="text-counter message-counter">{{draft.length}} / {{limits.MESSAGE}} {{ tr('· Shift+Enter para nova linha') }}</small>
     </ng-container>
 
     <ng-template #noThreadSelected>
       <div class="no-thread-placeholder">
         <span class="fa-solid fa-comments placeholder-icon"></span>
-        <p>Selecione uma conversa ou comece uma nova</p>
+        <p>{{ tr('Selecione uma conversa ou comece uma nova') }}</p>
       </div>
     </ng-template>
   </main>

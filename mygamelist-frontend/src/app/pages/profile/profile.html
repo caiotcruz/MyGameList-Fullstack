@@ -1,6 +1,6 @@
 <div class="profile-page-wrapper">
 
-  <p class="form-error" role="alert" *ngIf="profileError">{{profileError}} <a routerLink="/privacy">Gerenciar bloqueios</a></p>
+  <p class="form-error" role="alert" *ngIf="profileError">{{ tr(profileError) }} <a routerLink="/privacy">{{ tr('Gerenciar bloqueios') }}</a></p>
   <section class="profile-hero" *ngIf="!profileError">
     <div class="hero-backdrop"
       [style.backgroundImage]="favoriteGame ? 'url(' + (favoriteGame.game?.background_image || favoriteGame.game?.coverUrl) + ')' : 'none'"
@@ -31,34 +31,34 @@
           </div>
 
           <div class="actions-column" *ngIf="isMyProfile">
-            <a class="safety-link" routerLink="/privacy">Privacidade</a>
-            <button class="btn-edit-profile-action" (click)="abrirEdicao()" title="Editar perfil">
+            <a class="safety-link" routerLink="/privacy">{{ tr('Privacidade') }}</a>
+            <button class="btn-edit-profile-action" (click)="abrirEdicao()" title="{{ tr('Editar perfil') }}">
               <span class="fa-solid fa-pen"></span>
-              <span class="edit-tooltip">Editar perfil</span>
+              <span class="edit-tooltip">{{ tr('Editar perfil') }}</span>
             </button>
           </div>
         </div>
 
         <div class="profile-safety" *ngIf="!isMyProfile">
           <app-profile-comparison *ngIf="myId && userId" [target]="userId" />
-          <a class="safety-link" [routerLink]="['/messages',userId]">Enviar mensagem</a>
+          <a class="safety-link" [routerLink]="['/messages',userId]">{{ tr('Enviar mensagem') }}</a>
           <app-safety-actions targetType="USER" [targetId]="userId" [ownerId]="userId" [allowBlock]="true" (blocked)="onBlocked()" />
         </div>
         <div class="bio-container">
           <p class="user-bio-text" *ngIf="userBio; else bioPlaceholder">{{ userBio }}</p>
           <ng-template #bioPlaceholder>
-            <p class="user-bio-text placeholder">Membro lendário do MyGameList.</p>
+            <p class="user-bio-text placeholder">{{ tr('Membro lendário do MyGameList.') }}</p>
           </ng-template>
         </div>
 
-        <div class="profile-platforms" *ngIf="displayedPlatforms.length" aria-label="Plataformas deste jogador">
-          <span class="profile-platforms-label">Minhas plataformas</span>
+        <div class="profile-platforms" *ngIf="displayedPlatforms.length" aria-label="{{ tr('Plataformas deste jogador') }}">
+          <span class="profile-platforms-label">{{ tr('Minhas plataformas') }}</span>
           <app-platform-badge *ngFor="let platform of displayedPlatforms" [platform]="platform" contextLabel="Plataforma do jogador: "></app-platform-badge>
         </div>
 
         <div class="xp-bar-wrapper" *ngIf="isMyProfile">
           <div class="xp-info-labels">
-            <span class="xp-title"><span class="fa-solid fa-bolt"></span> Experiência</span>
+            <span class="xp-title"><span class="fa-solid fa-bolt"></span> {{ tr('Experiência') }}</span>
             <span class="xp-counter">{{ userExperience }} / {{ xpPerLevel }} XP</span>
           </div>
           <div class="xp-track">
@@ -68,10 +68,10 @@
 
         <div class="social-metrics">
           <div class="metric clickable" (click)="abrirFollowModal('followers')">
-            <span class="num">{{ statsData.followersCount }}</span> seguidores
+            <span class="num">{{ statsData.followersCount }}</span> {{ tr('seguidores') }}
           </div>
           <div class="metric clickable" (click)="abrirFollowModal('following')">
-            <span class="num">{{ statsData.followingCount }}</span> seguindo
+            <span class="num">{{ statsData.followingCount }}</span> {{ tr('seguindo') }}
           </div>
         </div>
       </div>
@@ -83,7 +83,7 @@
          *ngIf="favoriteGame?.game"
          [routerLink]="['/game', favoriteGame.game.rawgId || favoriteGame.game.id]">
       <span class="label">
-        <span class="fa-solid fa-trophy icon-margin"></span> Destaque
+        <span class="fa-solid fa-trophy icon-margin"></span> {{ tr('Destaque') }}
       </span>
       <div class="fav-body">
         <img [src]="favoriteGame.game.coverUrl || favoriteGame.game.background_image" class="fav-poster" alt="Cover" />
@@ -96,52 +96,52 @@
       </div>
     </div>
 
-    <div class="glass-card fav-highlight" *ngIf="!favoriteGame?.game"><span class="label">Jogo em destaque</span><p class="achievement-empty">Uma coleção começa com o primeiro jogo.</p><a routerLink="/search" class="safety-link">Explorar jogos</a></div>
+    <div class="glass-card fav-highlight" *ngIf="!favoriteGame?.game"><span class="label">{{ tr('Jogo em destaque') }}</span><p class="achievement-empty">{{ tr('Uma coleção começa com o primeiro jogo.') }}</p><a routerLink="/search" class="safety-link">{{ tr('Explorar jogos') }}</a></div>
     <div class="glass-card career-stats">
       <span class="label">
-        <span class="fa-solid fa-chart-simple icon-margin"></span> Carreira
+        <span class="fa-solid fa-chart-simple icon-margin"></span> {{ tr('Carreira') }}
       </span>
       <div class="stats-row-horizontal">
         <div class="s-item">
           <div class="s-icon-badge"><span class="fa-solid fa-gamepad"></span></div>
           <span class="v">{{ stats.total }}</span>
-          <span class="d">Jogos</span>
+          <span class="d">{{ tr('Jogos') }}</span>
         </div>
         <div class="s-item accent">
           <div class="s-icon-badge"><span class="fa-solid fa-flag-checkered"></span></div>
           <span class="v">{{ stats.completed }}</span>
-          <span class="d">Zerados</span>
+          <span class="d">{{ tr('Zerados') }}</span>
         </div>
         <div class="s-item platinum">
           <div class="s-icon-badge"><span class="fa-solid fa-gem"></span></div>
           <span class="v">{{ stats.platinum }}</span>
-          <span class="d">Platinas</span>
+          <span class="d">{{ tr('Platinas') }}</span>
         </div>
         <div class="s-item gold">
           <div class="s-icon-badge"><span class="fa-solid fa-star"></span></div>
-          <span class="v">{{ stats.avgScore | number:'1.1-1' }}</span>
-          <span class="d">Média</span>
+          <span class="v">{{ stats.avgScore | number:'1.1-1':tr('pt-BR') }}</span>
+          <span class="d">{{ tr('Média') }}</span>
         </div>
       </div>
     </div>
 
     <section class="glass-card achievements-card" aria-labelledby="achievement-heading">
-      <span class="label" id="achievement-heading"><span class="fa-solid fa-medal icon-margin" aria-hidden="true"></span> Conquistas</span>
+      <span class="label" id="achievement-heading"><span class="fa-solid fa-medal icon-margin" aria-hidden="true"></span> {{ tr('Conquistas') }}</span>
       <ul class="achievement-list" *ngIf="achievements.length; else noAchievements">
         <li class="achievement-item" *ngFor="let achievement of visibleAchievements"><app-achievement-hint [title]="achievement.title" [description]="achievement.description || 'Conquista desbloqueada.'" [icon]="achievement.icon" [tier]="achievement.tier"></app-achievement-hint></li>
       </ul>
-      <ng-template #noAchievements><p class="achievement-empty">Sua jornada ainda guarda surpresas.</p></ng-template>
-      <button type="button" class="achievement-more" *ngIf="achievements.length > achievementPreviewLimit" (click)="achievementsDialog.showModal()">Exibir mais <span aria-hidden="true">↗</span></button>
+      <ng-template #noAchievements><p class="achievement-empty">{{ tr('Sua jornada ainda guarda surpresas.') }}</p></ng-template>
+      <button type="button" class="achievement-more" *ngIf="achievements.length > achievementPreviewLimit" (click)="achievementsDialog.showModal()">{{ tr('Exibir mais') }} <span aria-hidden="true">↗</span></button>
       <dialog #achievementsDialog class="safety-dialog" aria-labelledby="all-achievements-heading">
-        <h2 id="all-achievements-heading">Conquistas reveladas</h2>
+        <h2 id="all-achievements-heading">{{ tr('Conquistas reveladas') }}</h2>
         <ul class="achievement-list"><li class="achievement-item" *ngFor="let achievement of achievements"><app-achievement-hint [title]="achievement.title" [description]="achievement.description || 'Conquista desbloqueada.'" [icon]="achievement.icon" [tier]="achievement.tier"></app-achievement-hint></li></ul>
-        <button type="button" class="achievement-more" (click)="achievementsDialog.close()">Fechar</button>
+        <button type="button" class="achievement-more" (click)="achievementsDialog.close()">{{ tr('Fechar') }}</button>
       </dialog>
     </section>
 
     <div class="glass-card distribution-chart full-width" *ngIf="stats.avgScore > 0">
       <span class="label">
-        <span class="fa-solid fa-chart-line icon-margin"></span> Distribuição de Notas
+        <span class="fa-solid fa-chart-line icon-margin"></span> {{ tr('Distribuição de Notas') }}
       </span>
       <div class="chart-main-area">
         <div class="chart-bar-vessel" *ngFor="let data of chartData; trackBy: trackByScore">
@@ -157,12 +157,12 @@
   </div>
 
   <section class="playing-now glass-card" *ngIf="!profileError && playingGames.length" aria-labelledby="playing-now-title">
-    <h2 id="playing-now-title"><i class="fa-solid fa-gamepad" aria-hidden="true"></i> Jogando agora</h2>
+    <h2 id="playing-now-title"><i class="fa-solid fa-gamepad" aria-hidden="true"></i> {{ tr('Jogando agora') }}</h2>
     <ul>
       <li *ngFor="let item of playingGames; trackBy: trackPlayingGame">
         <a [routerLink]="['/game',item.game.rawgId]">
           <img *ngIf="item.game.coverUrl" [src]="item.game.coverUrl" alt="" loading="lazy" width="44" height="58">
-          <span>{{item.game.title}}<small *ngIf="item.hidden">Só você pode ver</small></span>
+          <span>{{item.game.title}}<small *ngIf="item.hidden">{{ tr('Só você pode ver') }}</small></span>
         </a>
       </li>
     </ul>
@@ -174,7 +174,7 @@
 
   <section class="collection-area" *ngIf="!profileError">
     <div class="area-header">
-      <h2>Coleção Completa <span class="count">({{ stats.total }})</span></h2>
+      <h2>{{ tr('Coleção Completa') }} <span class="count">({{ stats.total }})</span></h2>
       <div class="accent-line"></div>
     </div>
     <app-game-list
@@ -192,13 +192,13 @@
           class="tab-btn"
           [class.active]="activeFollowTab === 'followers'"
           (click)="activeFollowTab = 'followers'">
-          Seguidores ({{ statsData.followersCount }})
+          {{ tr('Seguidores (') }}{{ statsData.followersCount }})
         </button>
         <button
           class="tab-btn"
           [class.active]="activeFollowTab === 'following'"
           (click)="activeFollowTab = 'following'">
-          Seguindo ({{ statsData.followingCount }})
+          {{ tr('Seguindo (') }}{{ statsData.followingCount }})
         </button>
       </div>
 
@@ -219,13 +219,13 @@
               class="btn-follow-action"
               [class.is-following]="euSigo(user.id)"
               (click)="toggleFollowUser(user, $event)">
-              {{ euSigo(user.id) ? 'Seguindo' : 'Seguir de volta' }}
+              {{ euSigo(user.id) ? tr('Seguindo') : tr('Seguir de volta') }}
             </button>
           </div>
 
           <div class="empty-follow-state" *ngIf="!statsData.followers.length">
             <span class="fa-solid fa-users-slash"></span>
-            <p>Nenhum seguidor por enquanto.</p>
+            <p>{{ tr('Nenhum seguidor por enquanto.') }}</p>
           </div>
         </ng-container>
 
@@ -244,20 +244,20 @@
               class="btn-follow-action"
               [class.is-following]="euSigo(user.id)"
               (click)="toggleFollowUser(user, $event)">
-              {{ euSigo(user.id) ? 'Seguindo' : 'Seguir' }}
+              {{ euSigo(user.id) ? tr('Seguindo') : tr('Seguir') }}
             </button>
           </div>
 
           <div class="empty-follow-state" *ngIf="!statsData.following.length">
             <span class="fa-solid fa-user-plus"></span>
-            <p>Não está seguindo ninguém ainda.</p>
+            <p>{{ tr('Não está seguindo ninguém ainda.') }}</p>
           </div>
         </ng-container>
 
       </div>
 
       <div class="modal-footer-btns">
-        <button class="btn-cancel" (click)="fecharFollowModal()">Fechar</button>
+        <button class="btn-cancel" (click)="fecharFollowModal()">{{ tr('Fechar') }}</button>
       </div>
     </div>
   </div>
@@ -265,7 +265,7 @@
   <div class="modal-blur" *ngIf="isEditingProfile" (click)="!savingProfile && (isEditingProfile = false)">
     <div class="modal-glass-card" (click)="$event.stopPropagation()">
       <div class="modal-header-secret">
-        <h3 class="modal-title">Editar Perfil</h3>
+        <h3 class="modal-title">{{ tr('Editar Perfil') }}</h3>
         <button
           type="button"
           class="secret-spin-btn"
@@ -277,36 +277,36 @@
       </div>
 
       <div class="field-box">
-        <label>Nome</label>
-        <input [(ngModel)]="editData.name" [attr.maxlength]="limits.NAME" placeholder="Seu nome" />
+        <label>{{ tr('Nome') }}</label>
+        <input [(ngModel)]="editData.name" [attr.maxlength]="limits.NAME" placeholder="{{ tr('Seu nome') }}" />
       </div>
       <app-avatar-editor #editor [original]="userAvatar || ''" [name]="editData.name" [disabled]="savingProfile"/>
       <div class="field-box">
         <label>Bio</label>
-        <textarea [(ngModel)]="editData.bio" [attr.maxlength]="limits.BIO" rows="4" placeholder="Conte sua história..."></textarea>
-        <small class="text-counter">{{editData.bio.length}} / {{limits.BIO}} caracteres</small>
+        <textarea [(ngModel)]="editData.bio" [attr.maxlength]="limits.BIO" rows="4" placeholder="{{ tr('Conte sua história...') }}"></textarea>
+        <small class="text-counter">{{editData.bio.length}} / {{limits.BIO}} {{ tr('caracteres') }}</small>
       </div>
       <fieldset class="profile-platform-picker">
-        <legend>Exibir minhas plataformas</legend>
-        <p>Marque as plataformas que você tem e quer mostrar no perfil. Desmarque todas para não exibir nenhuma.</p>
+        <legend>{{ tr('Exibir minhas plataformas') }}</legend>
+        <p>{{ tr('Marque as plataformas que você tem e quer mostrar no perfil. Desmarque todas para não exibir nenhuma.') }}</p>
         <div class="platform-choice-grid">
           <label *ngFor="let option of platformChoices" [class.selected]="editData.displayedPlatforms.includes(option.id)">
             <input type="checkbox" [ngModel]="editData.displayedPlatforms.includes(option.id)" (ngModelChange)="toggleDisplayedPlatform(option.id,$event)">
-            <i [class]="option.icon" aria-hidden="true"></i><span>{{option.label}}</span>
+            <i [class]="option.icon" aria-hidden="true"></i><span>{{ tr(option.label) }}</span>
           </label>
         </div>
       </fieldset>
       <fieldset class="theme-picker">
-        <legend>Cor da sua interface</legend>
-        <p>Aplicada à sua área logada. Páginas públicas mantêm o verde-água padrão.</p>
+        <legend>{{ tr('Cor da sua interface') }}</legend>
+        <p>{{ tr('Aplicada à sua área logada. Páginas públicas mantêm o verde-água padrão.') }}</p>
         <label *ngFor="let option of themes" [class.selected]="editData.theme === option.id">
           <input type="radio" name="theme" [value]="option.id" [(ngModel)]="editData.theme">
-          <span class="theme-swatch" [style.background]="option.color"></span>{{option.label}}
+          <span class="theme-swatch" [style.background]="option.color"></span>{{ tr(option.label) }}
         </label>
       </fieldset>
       <div class="modal-footer-btns">
-        <button class="btn-cancel" (click)="!savingProfile && (isEditingProfile = false)">Cancelar</button>
-        <button class="btn-save-glow" [disabled]="editor.busy() || savingProfile" (click)="salvarPerfil(editor)">{{savingProfile?'Salvando…':'Salvar Alterações'}}</button>
+        <button class="btn-cancel" (click)="!savingProfile && (isEditingProfile = false)">{{ tr('Cancelar') }}</button>
+        <button class="btn-save-glow" [disabled]="editor.busy() || savingProfile" (click)="salvarPerfil(editor)">{{savingProfile?tr('Salvando…'):tr('Salvar Alterações')}}</button>
       </div>
     </div>
   </div>

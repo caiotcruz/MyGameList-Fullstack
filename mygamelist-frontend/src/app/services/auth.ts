@@ -49,7 +49,9 @@ export class AuthService {
 
   logout() {
     localStorage.removeItem('token');
+    const language = localStorage.getItem('mgl.language');
     localStorage.clear();
+    if (language === 'en-US') localStorage.setItem('mgl.language', language);
   }
 
   isLoggedIn(): boolean {

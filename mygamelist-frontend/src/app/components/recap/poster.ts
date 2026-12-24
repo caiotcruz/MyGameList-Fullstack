@@ -1,3 +1,4 @@
+import {translate as tr} from '../../i18n';
 import type { Story } from './recap';
 
 // Draw locally without remote covers: the export also works offline after loading the story.
@@ -25,7 +26,7 @@ export function savePoster(d:Story, color:string){
     ctx.stroke();
   }
   ctx.globalAlpha=1;
-  ink('MyGameList  /  RETROSPECTIVA',76,104,34,color);
+  ink(tr('MyGameList  /  RETROSPECTIVA'),76,104,34,color);
   ink(d.name,76,225,74);
   ink(String(d.year),60,467,272,color);
   const cards:[number,string][]=[[d.games,'Jogos atualizados'],[d.completed,'Zerados'],[d.platinum,'Platinados'],
@@ -35,13 +36,13 @@ export function savePoster(d:Story, color:string){
     ctx.fillStyle='#151b20';
     ctx.beginPath();ctx.roundRect(x,y,452,169,24);ctx.fill();
     ink(String(n),x+26,y+86,76,color,395);
-    ink(label,x+26,y+137,33);
+    ink(tr(label),x+26,y+137,33);
   });
   if(d.top.length){
-    ink('MAIOR NOTA  /  '+d.top[0].score+' DE 10',76,1152,27,'#ffcd79');
+    ink(tr('MAIOR NOTA  /  ')+d.top[0].score+tr(' DE 10'),76,1152,27,'#ffcd79');
     ink(d.top[0].title,76,1214,45);
   }
-  ink((d.preview?'PRÉVIA · DEBUG    /    ':'')+'Registros até '+d.through.split('-').reverse().join('/'),76,1292,28);
+  ink((d.preview?tr('PRÉVIA · DEBUG    /    '):'')+tr('Registros até ')+new Date(d.through+'T00:00:00Z').toLocaleDateString(tr('pt-BR'),{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}),76,1292,28);
   const link=document.createElement('a');
   link.download='MyGameList-'+d.year+(d.preview?'-previa':'')+'.png';
   link.href=canvas.toDataURL('image/png');

@@ -1,3 +1,4 @@
+import { LanguagePicker, translate as translateUi } from '../../i18n';
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,11 +8,13 @@ import { AuthService } from '../../services/auth';
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [LanguagePicker, CommonModule, FormsModule],
   templateUrl: './forgot-password.html',
   styleUrl: './forgot-password.css'
 })
 export class ForgotPassword {
+  readonly tr = translateUi;
+
   public router = inject(Router);
   private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef); 

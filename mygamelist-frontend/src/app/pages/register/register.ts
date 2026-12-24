@@ -1,3 +1,4 @@
+import { LanguagePicker, translate as translateUi } from '../../i18n';
 import { passwordError } from '../../shared/password-policy';
 import { TEXT_LIMITS } from '../../shared/text-limits';
 import { Acceptance } from '../../pages/legal/acceptance';
@@ -15,11 +16,13 @@ import { GoogleSignIn } from '../../components/google-sign-in/google-sign-in';
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [Acceptance, GoogleSignIn, FormsModule, RouterLink, CommonModule],
+  imports: [LanguagePicker, Acceptance, GoogleSignIn, FormsModule, RouterLink, CommonModule],
   templateUrl: './register.html',
   styleUrl: './register.css'
 })
 export class Register {
+  readonly tr = translateUi;
+
   readonly limits = TEXT_LIMITS;
 
   private authService = inject(AuthService);

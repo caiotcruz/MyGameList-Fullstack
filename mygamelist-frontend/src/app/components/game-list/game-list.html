@@ -1,41 +1,41 @@
 <div class="list-wrapper-pro">
-  <section class="library-toolbar" aria-label="Buscar e organizar coleção" *ngIf="games.length">
-    <label class="library-search">Pesquisar nesta coleção
-      <input type="search" [(ngModel)]="query" (ngModelChange)="scheduleSearch()" placeholder="Digite parte do nome do jogo" maxlength="200">
+  <section class="library-toolbar" aria-label="{{ tr('Buscar e organizar coleção') }}" *ngIf="games.length">
+    <label class="library-search">{{ tr('Pesquisar nesta coleção') }}
+      <input type="search" [(ngModel)]="query" (ngModelChange)="scheduleSearch()" placeholder="{{ tr('Digite parte do nome do jogo') }}" maxlength="200">
     </label>
     <label>Status<select [(ngModel)]="statusFilter" (ngModelChange)="updateView()">
-      <option value="">Todos</option><option value="PLAYING">Jogando</option><option value="PLAN_TO_PLAY">Planejo jogar</option><option value="COMPLETED">Zerado</option><option value="PLATINUM">Platinado</option><option value="DROPPED">Desisti</option>
+      <option value="">{{ tr('Todos') }}</option><option value="PLAYING">{{ tr('Jogando') }}</option><option value="PLAN_TO_PLAY">{{ tr('Planejo jogar') }}</option><option value="COMPLETED">{{ tr('Zerado') }}</option><option value="PLATINUM">{{ tr('Platinado') }}</option><option value="DROPPED">{{ tr('Desisti') }}</option>
     </select></label>
-    <label>Plataforma registrada<select [(ngModel)]="platformFilter" (ngModelChange)="updateView()">
-      <option value="">Todas as plataformas</option><option value="UNSPECIFIED">Não informada</option>
-      <option *ngFor="let platform of platforms" [value]="platform.id">{{platform.label}}</option>
+    <label>{{ tr('Plataforma registrada') }}<select [(ngModel)]="platformFilter" (ngModelChange)="updateView()">
+      <option value="">{{ tr('Todas as plataformas') }}</option><option value="UNSPECIFIED">{{ tr('Não informada') }}</option>
+      <option *ngFor="let platform of platforms" [value]="platform.id">{{ tr(platform.label) }}</option>
     </select></label>
-    <label>Ordenação<select [ngModel]="sortColumn || 'default'" (ngModelChange)="changeSort($event)">
-      <option value="default">Favorito e atualizações recentes</option><option value="title">Nome</option><option value="score">Nota</option><option value="status">Status</option><option value="updatedAt">Última atualização</option>
-      <option *ngIf="hasExternalPlaytime" value="playtime">Tempo de jogo</option>
+    <label>{{ tr('Ordenação') }}<select [ngModel]="sortColumn || 'default'" (ngModelChange)="changeSort($event)">
+      <option value="default">{{ tr('Favorito e atualizações recentes') }}</option><option value="title">{{ tr('Nome') }}</option><option value="score">{{ tr('Nota') }}</option><option value="status">Status</option><option value="updatedAt">{{ tr('Última atualização') }}</option>
+      <option *ngIf="hasExternalPlaytime" value="playtime">{{ tr('Tempo de jogo') }}</option>
     </select></label>
-    <button type="button" *ngIf="sortColumn" (click)="sortDirection=sortDirection==='asc'?'desc':'asc';updateView()" aria-label="Inverter ordem">{{sortDirection==='asc'?'Crescente ↑':'Decrescente ↓'}}</button>
-    <label class="library-check"><input type="checkbox" [(ngModel)]="favoritesOnly" (ngModelChange)="updateView()">Só favorito</label>
-    <button type="button" *ngIf="query || statusFilter || platformFilter || favoritesOnly" (click)="clearFilters()">Limpar filtros</button>
-    <span class="library-count" aria-live="polite">{{filteredGames.length}} de {{games.length}} jogos</span>
+    <button type="button" *ngIf="sortColumn" (click)="sortDirection=sortDirection==='asc'?'desc':'asc';updateView()" aria-label="{{ tr('Inverter ordem') }}">{{sortDirection==='asc'?tr('Crescente ↑'):tr('Decrescente ↓')}}</button>
+    <label class="library-check"><input type="checkbox" [(ngModel)]="favoritesOnly" (ngModelChange)="updateView()">{{ tr('Só favorito') }}</label>
+    <button type="button" *ngIf="query || statusFilter || platformFilter || favoritesOnly" (click)="clearFilters()">{{ tr('Limpar filtros') }}</button>
+    <span class="library-count" aria-live="polite">{{filteredGames.length}} {{ tr('de') }} {{games.length}} {{ tr('jogos') }}</span>
   </section>
   <div class="list-header-pro" *ngIf="games.length > 0">
     <div class="header-col sortable" (click)="ordenar('title')">
-      Nome do Jogo <span class="sort-icon">{{ getSortIcon('title') }}</span>
+      {{ tr('Nome do Jogo') }} <span class="sort-icon">{{ getSortIcon('title') }}</span>
     </div>
 
     <div class="header-info-group">
       <button class="btn-reset-sort" *ngIf="sortColumn" (click)="limparOrdenacao()">
-        <span class="fa-solid fa-xmark"></span> Ordem Padrão
+        <span class="fa-solid fa-xmark"></span> {{ tr('Ordem Padrão') }}
       </button>
 
       <div class="header-col sortable" (click)="ordenar('status')">
         Status <span class="sort-icon">{{ getSortIcon('status') }}</span>
       </div>
       <div class="header-col sortable" (click)="ordenar('score')">
-        Nota <span class="sort-icon">{{ getSortIcon('score') }}</span>
+        {{ tr('Nota') }} <span class="sort-icon">{{ getSortIcon('score') }}</span>
       </div>
-      <div class="header-col">Ações</div>
+      <div class="header-col">{{ tr('Ações') }}</div>
     </div>
   </div>
 
@@ -55,8 +55,8 @@
           <h4>{{ item.game.title }}</h4>
           <div class="game-meta-pills">
             <app-platform-badge [platform]="item.platform"></app-platform-badge>
-            <span class="status-pill" *ngIf="isOwner && item.hidden"><span class="fa-solid fa-lock" aria-hidden="true"></span> Só você</span>
-            <span class="status-pill" [style.border-color]="getStatusColor(item.status)">{{ item.status }}</span>
+            <span class="status-pill" *ngIf="isOwner && item.hidden"><span class="fa-solid fa-lock" aria-hidden="true"></span> {{ tr('Só você') }}</span>
+            <span class="status-pill" [style.border-color]="getStatusColor(item.status)">{{ statusLabel(item.status) }}</span>
             <span class="score-pill" *ngIf="(item.score || 0) > 0">
               <span class="fa-solid fa-star text-warning"></span> {{ item.score }}
             </span>
@@ -72,39 +72,39 @@
                 (click)="toggleFavorite(item, $event)"
                 [class.active]="item.favorite"
                 type="button"
-                title="Favoritar">
+                title="{{ tr('Favoritar') }}">
           <span class="fa-solid fa-star"></span>
         </button>
 
         <button class="action-trigger"
                 (click)="abrirEdicao(item, $event)"
                 type="button"
-                title="Editar entrada">
+                title="{{ tr('Editar entrada') }}">
           <span class="fa-solid fa-pen"></span>
         </button>
 
         <button class="action-trigger del"
                 (click)="removerJogo(item, $event)"
                 type="button"
-                title="Remover da lista">
+                title="{{ tr('Remover da lista') }}">
           <span class="fa-solid fa-trash"></span>
         </button>
       </div>
     </div>
   </div>
 
-  <p class="empty-list-vibe" *ngIf="games.length && !filteredGames.length">Nenhum jogo corresponde aos filtros. Tente outro trecho do nome.</p>
-  <nav class="library-pagination" aria-label="Páginas da coleção" *ngIf="pages > 1">
-    <button type="button" [disabled]="page===1" (click)="setPage(page-1)">Anterior</button>
-    <span aria-live="polite">Página {{page}} de {{pages}}</span>
-    <button type="button" [disabled]="page===pages" (click)="setPage(page+1)">Próxima</button>
+  <p class="empty-list-vibe" *ngIf="games.length && !filteredGames.length">{{ tr('Nenhum jogo corresponde aos filtros. Tente outro trecho do nome.') }}</p>
+  <nav class="library-pagination" aria-label="{{ tr('Páginas da coleção') }}" *ngIf="pages > 1">
+    <button type="button" [disabled]="page===1" (click)="setPage(page-1)">{{ tr('Anterior') }}</button>
+    <span aria-live="polite">{{ tr('Página') }} {{page}} {{ tr('de') }} {{pages}}</span>
+    <button type="button" [disabled]="page===pages" (click)="setPage(page+1)">{{ tr('Próxima') }}</button>
   </nav>
 
   <div *ngIf="games.length === 0" class="empty-list-vibe">
     <div class="empty-icon">
       <span class="fa-solid fa-gamepad"></span>
     </div>
-    <p>Nenhum jogo encontrado nesta jornada.</p>
+    <p>{{ tr('Nenhum jogo encontrado nesta jornada.') }}</p>
   </div>
 
   <div class="modal-blur" *ngIf="reviewSelecionada" (click)="fecharReview()">
@@ -121,7 +121,7 @@
 
         <div class="spoiler-warning-glass" *ngIf="reviewSelecionada.isSpoiler && !reviewSelecionada.showSpoilerText" (click)="toggleSpoilerReviewModal()">
           <span class="fa-solid fa-eye-slash spoiler-icon"></span>
-          <span class="spoiler-text">Contém spoilers • <strong>Clique para ver</strong></span>
+          <span class="spoiler-text">{{ tr('Contém spoilers •') }} <strong>{{ tr('Clique para ver') }}</strong></span>
         </div>
 
         <div class="review-text-container" *ngIf="!reviewSelecionada.isSpoiler || reviewSelecionada.showSpoilerText">
@@ -129,33 +129,33 @@
 
           <button type="button" class="btn-hide-spoiler-glass" *ngIf="reviewSelecionada.isSpoiler" (click)="toggleSpoilerReviewModal()">
             <span class="fa-solid fa-eye"></span>
-            <span>Ocultar spoiler</span>
+            <span>{{ tr('Ocultar spoiler') }}</span>
           </button>
         </div>
 
       </div>
 
-      <button class="btn-save-glow" (click)="fecharReview()">Fechar</button>
+      <button class="btn-save-glow" (click)="fecharReview()">{{ tr('Fechar') }}</button>
     </div>
   </div>
 
   <div class="modal-blur" *ngIf="isModalOpen" (click)="fecharModal()">
     <div class="modal-glass-card" (click)="$event.stopPropagation()">
-      <h3 class="modal-title">Editar {{ editingGame.title }}</h3>
+      <h3 class="modal-title">{{ tr('Editar') }} {{ editingGame.title }}</h3>
 
       <div class="flex-fields-row">
         <div class="field-box small-field">
           <label>Status</label>
           <select [(ngModel)]="editingGame.status" (ngModelChange)="preserveDraft()">
-            <option value="PLAYING">Jogando</option>
-            <option value="COMPLETED">Zerado</option>
-            <option value="PLATINUM">Platinado</option>
-            <option value="PLAN_TO_PLAY">Planejo Jogar</option>
-            <option value="DROPPED">Larguei</option>
+            <option value="PLAYING">{{ tr('Jogando') }}</option>
+            <option value="COMPLETED">{{ tr('Zerado') }}</option>
+            <option value="PLATINUM">{{ tr('Platinado') }}</option>
+            <option value="PLAN_TO_PLAY">{{ tr('Planejo Jogar') }}</option>
+            <option value="DROPPED">{{ tr('Larguei') }}</option>
           </select>
         </div>
         <div class="field-box tiny-field" *ngIf="editingGame.status !== 'PLAN_TO_PLAY'">
-          <label>Nota</label>
+          <label>{{ tr('Nota') }}</label>
           <input type="number" [(ngModel)]="editingGame.score" (ngModelChange)="preserveDraft()" (change)="validarScore()" min="0" max="10">
         </div>
       </div>
@@ -163,26 +163,26 @@
       <div class="field-box" *ngIf="editingGame.status !== 'PLAN_TO_PLAY'">
         <label>Review</label>
         <textarea [(ngModel)]="editingGame.review" (ngModelChange)="preserveDraft()" [attr.maxlength]="limits.REVIEW" rows="8"></textarea>
-        <small class="text-counter">{{ editingGame.review?.length || 0 }} / {{ limits.REVIEW }} caracteres</small>
+        <small class="text-counter">{{ editingGame.review?.length || 0 }} / {{ limits.REVIEW }} {{ tr('caracteres') }}</small>
       </div>
 
       <div class="field-box-checkbox" *ngIf="editingGame.status !== 'PLAN_TO_PLAY' && editingGame.review?.trim()">
         <label class="custom-checkbox-container">
           <input type="checkbox" [(ngModel)]="editingGame.isSpoiler" (ngModelChange)="preserveDraft()">
           <span class="checkmark"></span>
-          <span class="checkbox-label"><span class="fa-solid fa-triangle-exclamation text-danger"></span> Esta review contém spoilers</span>
+          <span class="checkbox-label"><span class="fa-solid fa-triangle-exclamation text-danger"></span> {{ tr('Esta review contém spoilers') }}</span>
         </label>
       </div>
 
       <app-game-entry-options [rawgId]="editingGame.rawgId" [(hidden)]="editingGame.isHidden" [(platform)]="editingGame.platform"
         (hiddenChange)="preserveDraft()" (platformChange)="editingGame.updatePlatform=true; preserveDraft()"></app-game-entry-options>
-      <p class="draft-note">{{draftRestored?'Rascunho recuperado nesta aba.':'Seu rascunho é preservado nesta aba por até 24 horas.'}}</p>
-      <p class="form-error" role="alert" *ngIf="saveError">{{saveError}}</p>
-      <button type="button" class="safety-link" [disabled]="isSaving" (click)="discardDraft()">Descartar rascunho</button>
+      <p class="draft-note">{{draftRestored?tr('Rascunho recuperado nesta aba.'):tr('Seu rascunho é preservado nesta aba por até 24 horas.')}}</p>
+      <p class="form-error" role="alert" *ngIf="saveError">{{ tr(saveError) }}</p>
+      <button type="button" class="safety-link" [disabled]="isSaving" (click)="discardDraft()">{{ tr('Descartar rascunho') }}</button>
       <div class="modal-footer-btns">
-        <button class="btn-cancel" (click)="fecharModal()">Cancelar</button>
+        <button class="btn-cancel" (click)="fecharModal()">{{ tr('Cancelar') }}</button>
         <button class="btn-save-glow" (click)="salvarAlteracoes()" [disabled]="isSaving">
-          {{ isSaving ? 'Salvando...' : 'Salvar Alterações' }}
+          {{ isSaving ? tr('Salvando...') : tr('Salvar Alterações') }}
         </button>
       </div>
     </div>
@@ -193,14 +193,13 @@
       <div class="confirm-icon">
         <span class="fa-solid fa-triangle-exclamation"></span>
       </div>
-      <h3 class="modal-title">Remover Jogo?</h3>
+      <h3 class="modal-title">{{ tr('Remover Jogo?') }}</h3>
       <p class="confirm-text">
-        Você tem certeza que deseja remover <strong>{{ gameParaRemover.game.title }}</strong> da sua coleção?
-        Esta ação não pode ser desfeita.
+        {{ tr('Você tem certeza que deseja remover') }} <strong>{{ gameParaRemover.game.title }}</strong> {{ tr('da sua coleção? Esta ação não pode ser desfeita.') }}
       </p>
       <div class="modal-footer-btns">
-        <button class="btn-cancel" (click)="cancelarRemocao()">Cancelar</button>
-        <button class="btn-confirm-delete" (click)="confirmarRemocao()">Sim, Remover</button>
+        <button class="btn-cancel" (click)="cancelarRemocao()">{{ tr('Cancelar') }}</button>
+        <button class="btn-confirm-delete" (click)="confirmarRemocao()">{{ tr('Sim, Remover') }}</button>
       </div>
     </div>
   </div>

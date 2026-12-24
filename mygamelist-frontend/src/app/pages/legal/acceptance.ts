@@ -1,13 +1,14 @@
+import { translate as translateUi } from '../../i18n';
 import {Component, model, input} from '@angular/core';
 
 @Component({
   standalone:true, selector:'app-acceptance',
   template:`
     <div>
-      <input type="checkbox" aria-label="Aceito os Termos de Uso e estou ciente da Política de Privacidade" [id]="field()" [checked]="checked()" [disabled]="disabled()"
+      <input type="checkbox" aria-label="{{ tr('Aceito os Termos de Uso e estou ciente da Política de Privacidade') }}" [id]="field()" [checked]="checked()" [disabled]="disabled()"
         (change)="checked.set(box.checked)" #box>
-      <span><label [for]="field()">Aceito os </label><a href="/termos" target="_blank" rel="noopener">Termos de Uso</a>
-      e estou ciente da <a href="/politica-de-privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
+      <span><label [for]="field()">{{ tr('Aceito os') }} </label><a href="/termos" target="_blank" rel="noopener">{{ tr('Termos de Uso') }}</a>
+      {{ tr('e estou ciente da') }} <a href="/politica-de-privacidade" target="_blank" rel="noopener">{{ tr('Política de Privacidade') }}</a>.</span>
     </div>`,
   styles:[`
     :host{display:block;text-align:left;color:var(--legal-text,#364549);font:400 .9rem/1.5 Inter,system-ui,sans-serif}
@@ -17,6 +18,8 @@ import {Component, model, input} from '@angular/core';
   `]
 })
 export class Acceptance {
+  readonly tr = translateUi;
+
   field=input('legal-acceptance');
   checked=model(false);
   disabled=input(false);

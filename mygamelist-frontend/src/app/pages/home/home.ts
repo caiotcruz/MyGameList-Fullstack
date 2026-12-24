@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Recap } from '../../components/recap/recap';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -16,6 +17,8 @@ import { GameService } from '../../services/game';
   styleUrl: './home.css'
 })
 export class Home implements OnInit {
+  readonly tr = translateUi;
+
   authService = inject(AuthService);
   userService = inject(UserService);
   communityService = inject(CommunityService);

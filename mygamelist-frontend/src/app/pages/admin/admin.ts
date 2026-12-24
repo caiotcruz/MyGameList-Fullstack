@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Component, inject, signal, OnInit, ElementRef, viewChild } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,6 +13,8 @@ import { Feedback, errorMessage } from '../../services/feedback';
   templateUrl:'./admin.html',styleUrl:'./admin.css'
 })
 export class Admin implements OnInit {
+  readonly tr = translateUi;
+
   private api=inject(SafetyService);
   private router=inject(Router);
   private feedback=inject(Feedback);

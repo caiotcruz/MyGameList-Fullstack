@@ -1,33 +1,34 @@
-<section class="composer" aria-label="Nova publicação">
-  <textarea aria-label="Texto da publicação" rows="3" placeholder="O que você está jogando? Compartilhe com a sua rede…"
+<section class="composer" aria-label="{{ tr('Nova publicação') }}">
+  <textarea aria-label="{{ tr('Texto da publicação') }}" rows="3" placeholder="{{ tr('O que você está jogando? Compartilhe com a sua rede…') }}"
     [(ngModel)]="draft.text" (ngModelChange)="keepDraft()" [disabled]="saving" [maxLength]="limits.POST"></textarea>
   <div class="composer-tools">
-    <select aria-label="Vincular jogo público da sua biblioteca" [(ngModel)]="draft.gameId" (ngModelChange)="keepDraft()" [disabled]="saving">
-      <option [ngValue]="null">Sem jogo</option>
+    <select aria-label="{{ tr('Vincular jogo público da sua biblioteca') }}" [(ngModel)]="draft.gameId" (ngModelChange)="keepDraft()" [disabled]="saving">
+      <option [ngValue]="null">{{ tr('Sem jogo') }}</option>
       @for(game of games; track game.id){<option [ngValue]="game.id">{{game.title}}</option>}
     </select>
-    <label><input type="checkbox" [(ngModel)]="draft.spoiler" (ngModelChange)="keepDraft()" [disabled]="saving"> Contém spoiler</label>
+    <label><input type="checkbox" [(ngModel)]="draft.spoiler" (ngModelChange)="keepDraft()" [disabled]="saving"> {{ tr('Contém spoiler') }}</label>
+    <label><input type="checkbox" [(ngModel)]="draft.sensitive" (ngModelChange)="keepDraft()" [disabled]="saving"> {{ tr('Conteúdo sexual explícito (+18)') }}</label>
     <small>{{draft.text.length}} / {{limits.POST}}</small>
-    <button class="publish" type="button" (click)="publish()" [disabled]="saving || !draft.text.trim() || draft.text.length>limits.POST">{{saving?'Enviando…':'Publicar'}}</button>
+    <button class="publish" type="button" (click)="publish()" [disabled]="saving || !draft.text.trim() || draft.text.length>limits.POST">{{saving?tr('Enviando…'):tr('Publicar')}}</button>
   </div>
-  @if(draft.sensitive){<p class="hint">Só quem ativou conteúdo adulto verá esta publicação, inclusive você.</p>}
-  @if(draft.gameId){<p class="hint">Se você ocultar ou remover o jogo, esta publicação também sairá do feed.</p>}
+  @if(draft.sensitive){<p class="hint">{{ tr('Só quem ativou conteúdo adulto verá esta publicação, inclusive você.') }}</p>}
+  @if(draft.gameId){<p class="hint">{{ tr('Se você ocultar ou remover o jogo, esta publicação também sairá do feed.') }}</p>}
 </section>
 <div class="filters">
-  <div class="scopes" role="group" aria-label="Filtrar por autor">
+  <div class="scopes" role="group" aria-label="{{ tr('Filtrar por autor') }}">
     @for(scope of scopes; track scope[0]){
-      <button type="button" [attr.aria-pressed]="filters.scope===scope[0]" (click)="filters.scope=scope[0];reload()">{{scope[1]}}</button>
+      <button type="button" [attr.aria-pressed]="filters.scope===scope[0]" (click)="filters.scope=scope[0];reload()">{{ tr(scope[1]) }}</button>
     }
   </div>
-  <select aria-label="Tipo de atividade" [(ngModel)]="filters.kind" (ngModelChange)="reload()">
-    <option value="ALL">Todas as atividades</option>
-    <option value="POST">Publicações</option>
+  <select aria-label="{{ tr('Tipo de atividade') }}" [(ngModel)]="filters.kind" (ngModelChange)="reload()">
+    <option value="ALL">{{ tr('Todas as atividades') }}</option>
+    <option value="POST">{{ tr('Publicações') }}</option>
     <option value="REVIEWED">Reviews</option>
-    <option value="RATED">Notas</option>
-    <option value="CHANGED_STATUS">Mudanças de status</option>
-    <option value="ADDED_TO_LIST">Jogos adicionados</option>
+    <option value="RATED">{{ tr('Notas') }}</option>
+    <option value="CHANGED_STATUS">{{ tr('Mudanças de status') }}</option>
+    <option value="ADDED_TO_LIST">{{ tr('Jogos adicionados') }}</option>
   </select>
-  <label><input type="checkbox" [(ngModel)]="filters.hideSpoilers" (ngModelChange)="reload()"> Ocultar spoilers</label>
+  <label><input type="checkbox" [(ngModel)]="filters.hideSpoilers" (ngModelChange)="reload()"> {{ tr('Ocultar spoilers') }}</label>
 </div>
 <div class="activities-wrapper">
   <div class="activity-card-glass" *ngFor="let item of activities">
@@ -46,7 +47,7 @@
           <span class="user-link" [routerLink]="['/profile', item.user.id]">{{ item.user.name }}</span>
 
           <span class="action-tag">
-            {{ hasAction(item,'POST') ? (item.game ? 'publicou sobre' : 'publicou') : hasAction(item,'ADDED_TO_LIST') ? 'adicionou à biblioteca' : 'atualizou' }}
+            {{ hasAction(item,'POST') ? (item.game ? tr('publicou sobre') : tr('publicou')) : hasAction(item,'ADDED_TO_LIST') ? tr('adicionou à biblioteca') : tr('atualizou') }}
           </span>
 
           <span class="game-link" *ngIf="item.game" [routerLink]="['/game', item.game.rawgId]">{{ item.game.title }}</span>
@@ -55,7 +56,7 @@
         <div class="combo-details">
           <app-platform-badge [platform]="item.platform"></app-platform-badge>
           <span class="mini-tag status" *ngIf="hasAction(item, 'CHANGED_STATUS')">
-            {{ formatStatus(item.statusDetail) }}
+            {{ tr(formatStatus(item.statusDetail)) }}
           </span>
 
           <span class="mini-tag review" *ngIf="hasAction(item, 'REVIEWED')">
@@ -70,12 +71,13 @@
 
         @if(item.edit){
           <div class="composer inline-editor">
-            <textarea rows="5" aria-label="Editar texto" [(ngModel)]="item.edit.text" [maxLength]="limits.POST" [disabled]="item.pending"></textarea>
+            <textarea rows="5" aria-label="{{ tr('Editar texto') }}" [(ngModel)]="item.edit.text" [maxLength]="limits.POST" [disabled]="item.pending"></textarea>
             <div class="composer-tools">
-              <label><input type="checkbox" [(ngModel)]="item.edit.spoiler" [disabled]="item.pending"> Contém spoiler</label>
+              <label><input type="checkbox" [(ngModel)]="item.edit.sensitive" [disabled]="item.pending"> {{ tr('Conteúdo sexual explícito (+18)') }}</label>
+              <label><input type="checkbox" [(ngModel)]="item.edit.spoiler" [disabled]="item.pending"> {{ tr('Contém spoiler') }}</label>
               <small>{{item.edit.text.length}} / {{limits.POST}}</small>
-              <button type="button" class="action-btn" (click)="item.edit=null" [disabled]="item.pending">Cancelar</button>
-              <button type="button" class="publish" (click)="saveEdit(item)" [disabled]="item.pending || !item.edit.text.trim()">Salvar</button>
+              <button type="button" class="action-btn" (click)="item.edit=null" [disabled]="item.pending">{{ tr('Cancelar') }}</button>
+              <button type="button" class="publish" (click)="saveEdit(item)" [disabled]="item.pending || !item.edit.text.trim()">{{ tr('Salvar') }}</button>
             </div>
           </div>
         }
@@ -83,26 +85,26 @@
 
           <button type="button" class="spoiler-warning-glass" *ngIf="item.reviewSpoiler && !item.showSpoilerText" (click)="toggleSpoiler(item)">
             <span class="fa-solid fa-eye-slash spoiler-icon"></span>
-            <span class="spoiler-text">Contém spoilers • <strong>Clique para ver</strong></span>
+            <span class="spoiler-text">{{ tr('Contém spoilers •') }} <strong>{{ tr('Clique para ver') }}</strong></span>
           </button>
 
           <div class="review-text-container" *ngIf="!item.reviewSpoiler || item.showSpoilerText">
             @if(hasAction(item,'POST')){
               <p class="post-body">{{item.expanded ? item.reviewText : (item.reviewText | slice:0:600)}}{{!item.expanded && item.reviewText.length>600?'…':''}}</p>
               @if(item.reviewText.length>600){
-                <button type="button" class="more" (click)="item.expanded=!item.expanded">{{item.expanded?'Mostrar menos':'Ler mais'}}</button>
+                <button type="button" class="more" (click)="item.expanded=!item.expanded">{{item.expanded?tr('Mostrar menos'):tr('Ler mais')}}</button>
               }
             } @else {<p class="review-text-bubble">"{{ item.reviewText }}"</p>}
 
             <button type="button" class="btn-hide-spoiler-glass" *ngIf="item.reviewSpoiler" (click)="toggleSpoiler(item)">
               <span class="fa-solid fa-eye"></span>
-              <span>Ocultar spoiler</span>
+              <span>{{ tr('Ocultar spoiler') }}</span>
             </button>
           </div>
 
         </div>
 
-        <span class="activity-time">{{ item.timestamp | date:'dd MMM • HH:mm' }}</span>
+        <span class="activity-time">{{ item.timestamp | date:tr('dd MMM • HH:mm'):undefined:tr('pt-BR') }}</span>
       </div>
 
       <div class="activity-actions">
@@ -120,8 +122,8 @@
           <span class="count">{{ item.comments?.length || 0 }}</span>
         </button>
         @if(hasAction(item,'POST') && item.user.id===myId && !item.edit){
-          <button type="button" class="more own" [disabled]="item.pending" (click)="item.edit={text:item.reviewText,spoiler:item.reviewSpoiler,sensitive:item.sensitive,gameId:item.game?.id ?? null}">Editar</button>
-          <button type="button" class="more danger" [disabled]="item.pending" (click)="remove(item)">Excluir</button>
+          <button type="button" class="more own" [disabled]="item.pending" (click)="item.edit={text:item.reviewText,spoiler:item.reviewSpoiler,sensitive:item.sensitive,gameId:item.game?.id ?? null}">{{ tr('Editar') }}</button>
+          <button type="button" class="more danger" [disabled]="item.pending" (click)="remove(item)">{{ tr('Excluir') }}</button>
         }
         <app-safety-actions targetType="ACTIVITY" [targetId]="item.id" [ownerId]="item.user.id" />
       </div>
@@ -138,27 +140,27 @@
               *ngIf="podeDeletarComentario(c, item.user)"
               class="btn-delete-comment"
               (click)="deletarComentario(item, c.id)"
-              title="Apagar comentário">
+              title="{{ tr('Apagar comentário') }}">
               <span class="fa-solid fa-trash-can"></span>
             </button>
           </div>
         </div>
 
         <div class="comment-input-box">
-          <textarea #ipt rows="2" [attr.maxlength]="limits.COMMENT" placeholder="Adicionar comentário..." aria-label="Comentário" (input)="0" (keydown.control.enter)="enviarComentario(item, ipt)"></textarea>
-          <button aria-label="Enviar comentário" (click)="enviarComentario(item, ipt)">
+          <textarea #ipt rows="2" [attr.maxlength]="limits.COMMENT" placeholder="{{ tr('Adicionar comentário...') }}" aria-label="{{ tr('Comentário') }}" (input)="0" (keydown.control.enter)="enviarComentario(item, ipt)"></textarea>
+          <button aria-label="{{ tr('Enviar comentário') }}" (click)="enviarComentario(item, ipt)">
             <span class="fa-solid fa-paper-plane"></span>
           </button>
         </div>
-        <small class="text-counter">{{ipt.value.length}} / {{limits.COMMENT}} · Ctrl+Enter para enviar</small>
+        <small class="text-counter">{{ipt.value.length}} / {{limits.COMMENT}} {{ tr('· Ctrl+Enter para enviar') }}</small>
       </div>
     </div>
   </div>
 </div>
 <div class="feed-pagination">
-  <p *ngIf="feedError" role="alert">Não foi possível carregar o feed. Tente novamente.</p>
-  <p *ngIf="!loading && !feedError && activities.length === 0">Nenhuma atividade encontrada com estes filtros.</p>
+  <p *ngIf="feedError" role="alert">{{ tr('Não foi possível carregar o feed. Tente novamente.') }}</p>
+  <p *ngIf="!loading && !feedError && activities.length === 0">{{ tr('Nenhuma atividade encontrada com estes filtros.') }}</p>
   <button type="button" *ngIf="hasMore" [disabled]="loading" (click)="loadMore()">
-    {{ loading ? 'Carregando…' : feedError ? 'Tentar novamente' : 'Ver mais atividades' }}
+    {{ loading ? tr('Carregando…') : feedError ? tr('Tentar novamente') : tr('Ver mais atividades') }}
   </button>
 </div>

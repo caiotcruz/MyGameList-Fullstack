@@ -1,17 +1,18 @@
 <div class="login-container">
-    <button class="btn-close" (click)="router.navigate(['/'])" aria-label="Voltar para a página inicial">
+    <button class="btn-close" (click)="router.navigate(['/'])" aria-label="{{ tr('Voltar para a página inicial') }}">
         <span class="fa-solid fa-xmark"></span>
     </button>
+  <app-language />
     <h2 class="brand-logo" (click)="router.navigate(['/'])">MyGameList</h2>
-    <h2>Verifique seu E-mail</h2>
+    <h2>{{ tr('Verifique seu E-mail') }}</h2>
 
   <span class="subtitle">
-    Enviamos um código de 6 dígitos para <br>
+    {{ tr('Enviamos um código de 6 dígitos para') }} <br>
     <strong>{{ email }}</strong>
   </span>
 
   <div class="form-group">
-    <label for="code">Código de Verificação</label>
+    <label for="code">{{ tr('Código de Verificação') }}</label>
 
     <input 
       id="code"
@@ -28,11 +29,11 @@
   </div>
 
   <div class="msg-error" *ngIf="errorMessage">
-    {{ errorMessage }}
+    {{ tr(errorMessage) }}
   </div>
 
   <div class="msg-success" *ngIf="successMessage">
-    {{ successMessage }}
+    {{ tr(successMessage) }}
   </div>
 
   <button 
@@ -43,13 +44,13 @@
 
     <div class="spinner-mini" *ngIf="isLoading"></div>
     <span>
-      {{ successMessage ? 'Sucesso!' : (isLoading ? 'Validando...' : 'Confirmar Conta') }}
+      {{ successMessage ? tr('Sucesso!') : (isLoading ? tr('Validando...') : tr('Confirmar Conta')) }}
     </span>
   </button>
 
   <div class="register-link">
     <a (click)="!isLoading && router.navigate(['/register'])">
-      Voltar para o cadastro
+      {{ tr('Voltar para o cadastro') }}
     </a>
   </div>
 </div>

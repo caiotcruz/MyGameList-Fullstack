@@ -1,21 +1,22 @@
 <div class="login-container">
-  <button class="btn-close" (click)="router.navigate(['/'])" aria-label="Voltar para a página inicial">
+  <button class="btn-close" (click)="router.navigate(['/'])" aria-label="{{ tr('Voltar para a página inicial') }}">
     <span class="fa-solid fa-xmark"></span>
   </button>
+  <app-language />
   <h2 class="brand-logo" (click)="router.navigate(['/'])">MyGameList</h2>
-  <h2>Junte-se a nós</h2>
-  <span class="subtitle">Crie sua conta no MyGameList</span>
+  <h2>{{ tr('Junte-se a nós') }}</h2>
+  <span class="subtitle">{{ tr('Crie sua conta no MyGameList') }}</span>
 
   <app-google-sign-in #google [disabled]="isLoading" />
   @if (!google.active()) {
   <div class="form-group">
-    <label for="name">Nome de usuário</label>
+    <label for="name">{{ tr('Nome de usuário') }}</label>
     <input
       id="name"
       type="text"
       [(ngModel)]="name" [attr.maxlength]="limits.NAME"
       (input)="errorMessage = ''"
-      placeholder="Seu nome de usuário"
+      placeholder="{{ tr('Seu nome de usuário') }}"
       [disabled]="isLoading">
   </div>
 
@@ -26,25 +27,25 @@
       type="email"
       [(ngModel)]="email"
       (input)="errorMessage = ''"
-      placeholder="seu@email.com"
+      placeholder="{{ tr('seu@email.com') }}"
       [disabled]="isLoading">
   </div>
 
   <div class="form-group">
-    <label for="reg-pass">Senha</label>
+    <label for="reg-pass">{{ tr('Senha') }}</label>
     <input
       id="reg-pass"
       type="password" autocomplete="new-password" maxlength="72"
       [(ngModel)]="password"
       (input)="errorMessage = ''"
-      placeholder="Mínimo 6 caracteres"
+      placeholder="{{ tr('Mínimo 6 caracteres') }}"
       (keyup.enter)="onRegister()"
       [disabled]="isLoading">
   </div>
 
   <app-acceptance [(checked)]="accepted" [disabled]="isLoading" />
   <div role="alert" class="msg-error" *ngIf="errorMessage">
-    {{ errorMessage }}
+    {{ tr(errorMessage) }}
   </div>
 
   <button class="btn-submit"
@@ -53,12 +54,12 @@
     [class.btn-loading]="isLoading">
 
     <div class="spinner-mini" *ngIf="isLoading"></div>
-    <span>{{ isLoading ? 'Criando conta...' : 'Cadastrar Grátis' }}</span>
+    <span>{{ isLoading ? tr('Criando conta...') : tr('Cadastrar Grátis') }}</span>
   </button>
 
   <div class="register-link">
-    <span>Já tem uma conta?</span>
-    <a routerLink="/login">Fazer Login</a>
+    <span>{{ tr('Já tem uma conta?') }}</span>
+    <a routerLink="/login">{{ tr('Fazer Login') }}</a>
   </div>
   }
 </div>

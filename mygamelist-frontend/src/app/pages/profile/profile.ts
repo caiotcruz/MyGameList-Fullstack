@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { AvatarEditor } from '../../components/avatar-editor/avatar-editor';
 import { Avatar } from '../../shared/avatar';
 import { GAME_PLATFORMS, GamePlatform } from '../../shared/game-platforms';
@@ -35,6 +36,8 @@ import { ListShelf } from '../../components/custom-lists/list-shelf';
   styleUrl: './profile.css'
 })
 export class Profile implements OnInit, OnDestroy {
+  readonly tr = translateUi;
+
   readonly limits = TEXT_LIMITS;
   theme = inject(ThemeService);
   readonly themes = THEMES;

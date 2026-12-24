@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Component, ElementRef, OnChanges, OnDestroy, inject, input, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -9,6 +10,8 @@ import { errorMessage, Feedback } from '../../services/feedback';
   templateUrl:'./list-shelf.html',styleUrl:'./lists.css'
 })
 export class ListShelf implements OnChanges, OnDestroy {
+  readonly tr = translateUi;
+
   readonly profile=input(0);
   readonly game=input(0);
   readonly owner=input(false);

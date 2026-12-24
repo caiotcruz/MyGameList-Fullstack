@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Component, Injectable, inject, input } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -15,6 +16,8 @@ export function blank():Form { return {title:'',description:'',published:false,r
 
 @Injectable({providedIn:'root'})
 export class Lists {
+
+
   private http=inject(HttpClient);
   private url=environment.apiUrl+'/lists';
   cards(profile:number,game:number) {
@@ -40,14 +43,14 @@ export class Lists {
 @Component({
   selector:'app-list-fields', imports:[FormsModule], styleUrl:'./lists.css',
   template:`
-    <label>Nome da lista
-      <input [(ngModel)]="form().title" maxlength="100" required placeholder="Ex.: Jogos para um domingo de chuva">
+    <label>{{ tr('Nome da lista') }}
+      <input [(ngModel)]="form().title" maxlength="100" required placeholder="{{ tr('Ex.: Jogos para um domingo de chuva') }}">
     </label>
-    <label>Descrição (opcional)
-      <textarea [(ngModel)]="form().description" maxlength="1500" rows="3" placeholder="O que une esses jogos?"></textarea>
+    <label>{{ tr('Descrição (opcional)') }}
+      <textarea [(ngModel)]="form().description" maxlength="1500" rows="3" placeholder="{{ tr('O que une esses jogos?') }}"></textarea>
     </label>
-    <label class="check"><input type="checkbox" [(ngModel)]="form().published"> Exibir no meu perfil</label>
-    <p>{{form().published ? 'Pública para a comunidade. Jogos ocultos continuam privados.' : 'Privada · só você pode ver esta lista.'}}</p>
+    <label class="check"><input type="checkbox" [(ngModel)]="form().published"> {{ tr('Exibir no meu perfil') }}</label>
+    <p>{{form().published ? tr('Pública para a comunidade. Jogos ocultos continuam privados.') : tr('Privada · só você pode ver esta lista.')}}</p>
   `
 })
-export class ListFields { readonly form=input.required<Form>(); }
+export class ListFields { readonly tr = translateUi; readonly form=input.required<Form>(); }

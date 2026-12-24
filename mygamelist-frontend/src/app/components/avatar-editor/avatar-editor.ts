@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import {Component,ElementRef,Input,OnDestroy,signal,ViewChild} from '@angular/core';
 import {Avatar} from '../../shared/avatar';
 
@@ -35,6 +36,8 @@ export function inspectPhoto(buffer:ArrayBuffer):boolean{
   templateUrl:'./avatar-editor.html',styleUrl:'./avatar-editor.css'
 })
 export class AvatarEditor implements OnDestroy {
+  readonly tr = translateUi;
+
   @Input() original='';
   @Input() name='';
   @Input() disabled=false;

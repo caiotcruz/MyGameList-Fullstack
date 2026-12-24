@@ -1,3 +1,4 @@
+import { gameStatuses, translate as translateUi } from '../../i18n';
 import { PlatformBadge } from '../platform-badge/platform-badge';
 import { TEXT_LIMITS } from '../../shared/text-limits';
 import { SafetyActions } from '../../components/safety-actions/safety-actions';
@@ -18,6 +19,8 @@ import { RouterModule } from '@angular/router';
   styleUrl: './feed.css'
 })
 export class Feed implements OnInit, OnDestroy {
+  readonly tr = translateUi;
+
   @Input() games: {id:number;title:string}[] = [];
   readonly scopes = [['ALL','Minha rede'],['FOLLOWING','Seguindo'],['FRIENDS','Amigos'],['MINE','Só eu']];
   filters: Filters = {scope:'ALL',kind:'ALL',hideSpoilers:false};
@@ -72,7 +75,7 @@ export class Feed implements OnInit, OnDestroy {
   }
 
   remove(item:any) {
-    if(item.pending || !confirm('Excluir esta publicação e ocultar seus comentários?')) return;
+    if(item.pending || !confirm(this.tr('Excluir esta publicação e ocultar seus comentários?'))) return;
     item.pending=true;
     this.activityService.remove(item.id).subscribe({
       next:()=>{this.activities=this.activities.filter(a=>a.id!==item.id);this.cdr.markForCheck();},
@@ -221,6 +224,6 @@ export class Feed implements OnInit, OnDestroy {
 
   formatStatus(status: string): string {
     if (!status) return '';
-    return status.replace(/_/g, ' ').toLowerCase();
+    return gameStatuses[status] ?? status.replace(/_/g, ' ').toLowerCase();
   }
 }

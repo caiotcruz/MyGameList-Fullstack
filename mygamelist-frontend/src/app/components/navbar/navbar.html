@@ -1,43 +1,43 @@
-<nav class="sidebar-nav" *ngIf="shouldShowNavbar()" aria-label="Navegação principal">
-  <a routerLink="/home" class="sidebar-brand" aria-label="MyGameList, início"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#0e1925"/><path d="M15 44V20l17 14 17-14v24" fill="none" stroke="var(--mgl-accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="20" r="4" fill="#f5ca79"/></svg></a>
+<nav class="sidebar-nav" *ngIf="shouldShowNavbar()" aria-label="{{ tr('Navegação principal') }}">
+  <a routerLink="/home" class="sidebar-brand" aria-label="{{ tr('MyGameList, início') }}"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#0e1925"/><path d="M15 44V20l17 14 17-14v24" fill="none" stroke="var(--mgl-accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="20" r="4" fill="#f5ca79"/></svg></a>
 
   <div class="nav-links">
-    <a routerLink="/home" routerLinkActive="active" class="nav-item" title="Início" aria-label="Início">
+    <a routerLink="/home" routerLinkActive="active" class="nav-item" title="{{ tr('Início') }}" aria-label="{{ tr('Início') }}">
       <span class="icon fa-solid fa-house"></span>
       <span class="label">Home</span>
     </a>
-    <a routerLink="/search" routerLinkActive="active" class="nav-item" title="Buscar" aria-label="Buscar">
+    <a routerLink="/search" routerLinkActive="active" class="nav-item" title="{{ tr('Buscar') }}" aria-label="{{ tr('Buscar') }}">
       <span class="icon fa-solid fa-magnifying-glass"></span>
-      <span class="label">Buscar</span>
+      <span class="label">{{ tr('Buscar') }}</span>
     </a>
-    <a routerLink="/community" routerLinkActive="active" class="nav-item" title="Comunidade" aria-label="Comunidade">
+    <a routerLink="/community" routerLinkActive="active" class="nav-item" title="{{ tr('Comunidade') }}" aria-label="{{ tr('Comunidade') }}">
       <span class="icon fa-solid fa-users"></span>
-      <span class="label">Comunidade</span>
+      <span class="label">{{ tr('Comunidade') }}</span>
     </a>
-    <a routerLink="/messages" routerLinkActive="active" class="nav-item" title="Mensagens" aria-label="Mensagens">
+    <a routerLink="/messages" routerLinkActive="active" class="nav-item" title="{{ tr('Mensagens') }}" aria-label="{{ tr('Mensagens') }}">
       <span class="icon fa-solid fa-envelope"></span>
       <span class="nav-badge-count" *ngIf="unreadMessages > 0">{{ unreadMessages > 9 ? '9+' : unreadMessages }}</span>
-      <span class="label">Mensagens</span>
+      <span class="label">{{ tr('Mensagens') }}</span>
     </a>
     @if(staff){
-      <a routerLink="/admin" routerLinkActive="active" class="nav-item admin-link" title="Administração" aria-label="Administração">
-        <svg width="21" height="23" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg><span class="label">Administração</span>
+      <a routerLink="/admin" routerLinkActive="active" class="nav-item admin-link" title="{{ tr('Administração') }}" aria-label="{{ tr('Administração') }}">
+        <svg width="21" height="23" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg><span class="label">{{ tr('Administração') }}</span>
       </a>
     }
   </div>
 
   <div class="nav-bottom">
     <div class="notification-container">
-      <button class="btn-sidebar-action" [class.open]="showDropdown" (click)="toggleNotifications()" aria-label="Notificações" [attr.aria-expanded]="showDropdown">
+      <button class="btn-sidebar-action" [class.open]="showDropdown" (click)="toggleNotifications()" aria-label="{{ tr('Notificações') }}" [attr.aria-expanded]="showDropdown">
         <span class="icon fa-solid fa-bell"></span>
         <span class="badge-dot" *ngIf="unreadCount > 0"></span>
       </button>
 
       <div class="dropdown-menu-glass" *ngIf="showDropdown">
-        <div class="dropdown-header">Notificações</div>
+        <div class="dropdown-header">{{ tr('Notificações') }}</div>
         <div class="dropdown-list" [attr.aria-busy]="notificationsLoading">
-          <p class="empty-notif" role="status" *ngIf="notificationsLoading">Carregando notificações…</p>
-          <div class="empty-notif" role="alert" *ngIf="notificationsError">{{notificationsError}} <button type="button" (click)="loadNotifications()">Tentar novamente</button></div>
+          <p class="empty-notif" role="status" *ngIf="notificationsLoading">{{ tr('Carregando notificações…') }}</p>
+          <div class="empty-notif" role="alert" *ngIf="notificationsError">{{ tr(notificationsError) }} <button type="button" (click)="loadNotifications()">{{ tr('Tentar novamente') }}</button></div>
           <button type="button" class="notif-item"
                *ngFor="let n of notifications"
                [class.unread]="!n.read"
@@ -48,23 +48,23 @@
             </div>
 
             <div class="notif-content">
-              <p><strong>{{ n.actor.name }}</strong> {{ getNotificationText(n.type) }}</p>
+              <p><strong>{{ n.actor.name }}</strong> {{ tr(getNotificationText(n.type)) }}</p>
               <small>{{ formatDate(n.createdAt) }}</small>
             </div>
           </button>
           <div class="empty-notif" *ngIf="!notificationsLoading && !notificationsError && notifications.length === 0">
-            Silêncio no lobby...
+            {{ tr('Silêncio no lobby...') }}
           </div>
         </div>
       </div>
     </div>
 
-    <a [routerLink]="['/profile', myId]" class="user-avatar-link" title="Meu Perfil" aria-label="Meu perfil">
+    <a [routerLink]="['/profile', myId]" class="user-avatar-link" title="{{ tr('Meu Perfil') }}" aria-label="{{ tr('Meu perfil') }}">
       <div class="profile-glow"></div>
       <span class="icon fa-solid fa-user"></span>
     </a>
 
-    <button class="btn-logout" (click)="sair()" title="Sair" aria-label="Sair">
+    <button class="btn-logout" (click)="sair()" title="{{ tr('Sair') }}" aria-label="{{ tr('Sair') }}">
       <span class="icon fa-solid fa-right-from-bracket"></span>
     </button>
   </div>

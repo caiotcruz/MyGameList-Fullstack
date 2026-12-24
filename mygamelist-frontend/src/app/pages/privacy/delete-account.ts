@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Component, inject, signal, OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -10,6 +11,8 @@ import { Feedback, errorMessage } from '../../services/feedback';
   templateUrl:'./delete-account.html',styleUrl:'./delete-account.css'
 })
 export class DeleteAccount implements OnDestroy {
+  readonly tr = translateUi;
+
   private http=inject(HttpClient);
   private router=inject(Router);
   private feedback=inject(Feedback);

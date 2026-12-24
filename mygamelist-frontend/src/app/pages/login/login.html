@@ -1,9 +1,10 @@
 <div class="login-container">
-  <button class="btn-close" (click)="router.navigate(['/'])" aria-label="Voltar para a página inicial">
+  <button class="btn-close" (click)="router.navigate(['/'])" aria-label="{{ tr('Voltar para a página inicial') }}">
     <span class="fa-solid fa-xmark"></span>
   </button>
+  <app-language />
   <h2 class="brand-logo" (click)="router.navigate(['/'])">MyGameList</h2>
-  <span class="subtitle">Faça login para gerenciar seus jogos</span>
+  <span class="subtitle">{{ tr('Faça login para gerenciar seus jogos') }}</span>
   
   <app-google-sign-in #google [disabled]="isLoading" />
   @if (!google.active()) {
@@ -13,41 +14,41 @@
       id="email" 
       type="email" 
       [(ngModel)]="email" 
-      placeholder="exemplo@email.com"
+      placeholder="{{ tr('exemplo@email.com') }}"
       [disabled]="isLoading"
       (input)="errorMessage = ''"
       (keyup.enter)="onLogin()">
   </div>
 
   <div class="form-group">
-    <label for="password">Senha</label>
+    <label for="password">{{ tr('Senha') }}</label>
     <input 
       id="password" 
       type="password" 
       [(ngModel)]="password" 
-      placeholder="Sua senha secreta"
+      placeholder="{{ tr('Sua senha secreta') }}"
       [disabled]="isLoading"
       (input)="errorMessage = ''"
       (keyup.enter)="onLogin()">
 
       <div class="forgot-password-link">
-        <a (click)="!isLoading && router.navigate(['/forgot-password'])">Esqueci minha senha</a>
+        <a (click)="!isLoading && router.navigate(['/forgot-password'])">{{ tr('Esqueci minha senha') }}</a>
       </div>
   </div>
 
   <div class="msg-error" role="alert" *ngIf="errorMessage">
-    {{ errorMessage }}
+    {{ tr(errorMessage) }}
   </div>
 
   <button class="btn-submit" (click)="onLogin()" [disabled]="isLoading" [class.btn-loading]="isLoading">
     <div class="spinner-mini" *ngIf="isLoading"></div>
-    <span>{{ isLoading ? 'Entrando...' : 'Entrar' }}</span>
+    <span>{{ isLoading ? tr('Entrando...') : tr('Entrar') }}</span>
   </button>
 
   <div class="register-link">
-    <span>Novo por aqui?</span>
-    <a (click)="!isLoading && goToRegister()">Crie sua conta</a>
+    <span>{{ tr('Novo por aqui?') }}</span>
+    <a (click)="!isLoading && goToRegister()">{{ tr('Crie sua conta') }}</a>
   </div>
   }
-  <div class="legal-links"><a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> · <a href="/politica-de-privacidade" target="_blank" rel="noopener">Política de Privacidade</a></div>
+  <div class="legal-links"><a href="/termos" target="_blank" rel="noopener">{{ tr('Termos de Uso') }}</a> · <a href="/politica-de-privacidade" target="_blank" rel="noopener">{{ tr('Política de Privacidade') }}</a></div>
 </div>

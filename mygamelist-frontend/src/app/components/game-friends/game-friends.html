@@ -1,6 +1,6 @@
 @if (error()) {
-  <div class="failure" role="alert">Não foi possível mostrar quem jogou. {{error()}}
-    <button type="button" (click)="load()">Tentar novamente</button>
+  <div class="failure" role="alert">{{ tr('Não foi possível mostrar quem jogou.') }} {{ tr(error()) }}
+    <button type="button" (click)="load()">{{ tr('Tentar novamente') }}</button>
   </div>
 }
 @if (result(); as data) {
@@ -8,22 +8,22 @@
     <section aria-labelledby="friends-title" [attr.aria-busy]="busy()">
       <header>
         <div>
-          <span class="eyebrow">Seu círculo</span>
-          <h2 id="friends-title">{{data.scope==='FRIENDS' ? 'Amigos que jogaram' : 'Quem você segue e já jogou'}}</h2>
+          <span class="eyebrow">{{ tr('Seu círculo') }}</span>
+          <h2 id="friends-title">{{data.scope==='FRIENDS' ? tr('Amigos que jogaram') : tr('Quem você segue e já jogou')}}</h2>
         </div>
         @if (current.average != null) {
           <div class="average">
-            <strong>★ {{current.average.toFixed(1).replace('.',',')}}</strong>
-            <span>Média de {{current.rated}} {{current.rated===1?'nota':'notas'}}</span>
+            <strong>★ {{current.average.toFixed(1).replace('.',tr('pt-BR')==='en-US'?'.':',')}}</strong>
+            <span>{{ tr('Média de') }} {{current.rated}} {{current.rated===1?tr('nota'):tr('notas')}}</span>
           </div>
         }
       </header>
       @if (data.friends.total && data.following.total > data.friends.total) {
-        <div class="switch" role="group" aria-label="Escolher grupo">
+        <div class="switch" role="group" aria-label="{{ tr('Escolher grupo') }}">
           <button type="button" [disabled]="busy()" [attr.aria-pressed]="data.scope==='FRIENDS'"
-            (click)="data.scope!=='FRIENDS' && load('FRIENDS')">Amigos · {{data.friends.total}}</button>
+            (click)="data.scope!=='FRIENDS' && load('FRIENDS')">{{ tr('Amigos ·') }} {{data.friends.total}}</button>
           <button type="button" [disabled]="busy()" [attr.aria-pressed]="data.scope==='FOLLOWING'"
-            (click)="data.scope!=='FOLLOWING' && load('FOLLOWING')">Seguindo · {{data.following.total}}</button>
+            (click)="data.scope!=='FOLLOWING' && load('FOLLOWING')">{{ tr('Seguindo ·') }} {{data.following.total}}</button>
         </div>
       }
       <ul aria-live="polite">
@@ -37,22 +37,22 @@
               <span class="info">
                 <b>{{player.name}}</b>
                 <span class="meta">
-                  <span [class.playing]="player.status==='PLAYING'">{{statuses[player.status]}}</span>
+                  <span [class.playing]="player.status==='PLAYING'">{{ tr(statuses[player.status]) }}</span>
                   @if(player.platform){<app-platform-badge [platform]="player.platform" />}
                 </span>
               </span>
               @if(player.score != null){
-                <span class="score" [attr.aria-label]="'Nota '+player.score+' de 10'">★ {{player.score}}</span>
-              } @else { <span class="empty" aria-label="Sem nota">—</span> }
+                <span class="score" [attr.aria-label]="tr('Nota ')+player.score+tr(' de 10')">★ {{player.score}}</span>
+              } @else { <span class="empty" aria-label="{{ tr('Sem nota') }}">—</span> }
             </a>
           </li>
         }
       </ul>
       @if(page() || data.more){
         <footer>
-          <button type="button" [disabled]="busy() || !page()" (click)="load(data.scope,page()-1)">Anterior</button>
-          <span>Página {{page()+1}} · {{current.total}} pessoas</span>
-          <button type="button" [disabled]="busy() || !data.more" (click)="load(data.scope,page()+1)">Próxima</button>
+          <button type="button" [disabled]="busy() || !page()" (click)="load(data.scope,page()-1)">{{ tr('Anterior') }}</button>
+          <span>{{ tr('Página') }} {{page()+1}} · {{current.total}} {{ tr('pessoas') }}</span>
+          <button type="button" [disabled]="busy() || !data.more" (click)="load(data.scope,page()+1)">{{ tr('Próxima') }}</button>
         </footer>
       }
     </section>

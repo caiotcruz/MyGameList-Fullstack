@@ -1,3 +1,4 @@
+import { LanguagePicker, translate as translateUi } from '../../i18n';
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -8,11 +9,13 @@ import { ApiResponse } from '../../models/api-response';
 @Component({
   selector: 'app-verify',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [LanguagePicker, CommonModule, FormsModule],
   templateUrl: './verify.html',
   styleUrl: './verify.css'
 })
 export class Verify implements OnInit {
+  readonly tr = translateUi;
+
   private authService = inject(AuthService);
   public router = inject(Router);
   public route = inject(ActivatedRoute);

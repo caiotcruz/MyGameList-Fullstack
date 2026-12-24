@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Avatar } from '../../shared/avatar';
 import { TEXT_LIMITS } from '../../shared/text-limits';
 import { Subject, takeUntil } from 'rxjs';
@@ -17,6 +18,8 @@ import { MessageService, ConversationSummary, Message, MessageableContact } from
   styleUrl: './messages.css'
 })
 export class Messages implements OnInit, OnDestroy {
+  readonly tr = translateUi;
+
   readonly limits = TEXT_LIMITS;
 
   feedback=inject(Feedback);

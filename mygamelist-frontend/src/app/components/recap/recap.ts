@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Component, ElementRef, OnDestroy, OnInit, inject, signal, viewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
@@ -21,6 +22,8 @@ export interface Story {
   styleUrl:'./recap.css'
 })
 export class Recap implements OnInit, OnDestroy {
+  readonly tr = translateUi;
+
   private readonly http=inject(HttpClient);
   private readonly url=environment.apiUrl+'/recap';
   readonly panel=viewChild.required<ElementRef<HTMLDialogElement>>('panel');
@@ -96,7 +99,7 @@ export class Recap implements OnInit, OnDestroy {
   label(stat:Stat){
     return this.genres[stat.label]??GAME_PLATFORMS.find(p=>p.id===stat.label)?.label??stat.label;
   }
-  date(d:Story){return d.through.split('-').reverse().join('/');}
+  date(d:Story){return new Date(d.through+'T00:00:00Z').toLocaleDateString(this.tr('pt-BR'),{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'});}
   download(d:Story){
     const color=getComputedStyle(this.panel().nativeElement).getPropertyValue('--mgl-accent').trim();
     savePoster(d,color||'#79ddcc');

@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -17,6 +18,8 @@ const pad=(n:number)=>String(n).padStart(2,'0');
   styleUrl:'./releases.css'
 })
 export class Releases implements OnInit,OnDestroy {
+  readonly tr = translateUi;
+
   private readonly http=inject(HttpClient);
   private request?:Subscription;
   readonly consoles=CATALOG_CONSOLES;
@@ -51,6 +54,11 @@ export class Releases implements OnInit,OnDestroy {
       .sort((a,b)=>Number(a.date<this.today)-Number(b.date<this.today)||a.date.localeCompare(b.date));
   });
 
+  schedule(day:number|null){
+    const month = this.calendar().name;
+    if(this.tr('pt-BR')==='en-US') return day ? this.tr(month)+' '+day : 'Schedule for '+this.tr(month);
+    return (day ? day+' de ' : 'Agenda de ')+month.toLowerCase();
+  }
   ngOnInit(){this.load();}
   ngOnDestroy(){this.request?.unsubscribe();}
   move(offset:number){

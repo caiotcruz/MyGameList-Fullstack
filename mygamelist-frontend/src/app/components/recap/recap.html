@@ -1,69 +1,69 @@
 @if(access();as a){
   @if(a.years.length || a.preview){
     <aside>
-      <div><span class="eyebrow">MyGameList / Retrospectiva</span>
-        <h2>{{a.released?'Seu ano em jogos':a.years.length?'Relembre suas temporadas':'Seu ano até aqui'}}</h2>
+      <div><span class="eyebrow">{{ tr('MyGameList / Retrospectiva') }}</span>
+        <h2>{{a.released?tr('Seu ano em jogos'):a.years.length?tr('Relembre suas temporadas'):tr('Seu ano até aqui')}}</h2>
       </div>
       <div class="options">
         @if(a.years.length){
           @if(a.years.length>1){
-            <select aria-label="Ano da retrospectiva" [value]="selected" (change)="selected=+$any($event.target).value">
+            <select aria-label="{{ tr('Ano da retrospectiva') }}" [value]="selected" (change)="selected=+$any($event.target).value">
               @for(year of a.years; track year){<option [value]="year">{{year}}</option>}
             </select>
           }
-          <button class="primary" (click)="open(selected)">Rever {{selected}} ↗</button>
+          <button class="primary" (click)="open(selected)">{{ tr('Rever') }} {{selected}} ↗</button>
         }
-        @if(a.preview){<button (click)="open(a.current,true)">Prévia {{a.current}} · Debug</button>}
+        @if(a.preview){<button (click)="open(a.current,true)">{{ tr('Prévia') }} {{a.current}} · Debug</button>}
       </div>
     </aside>
   }
 } @else if(failed()){
-  <button (click)="refresh()">{{failed()}} Tentar novamente</button>
+  <button (click)="refresh()">{{ tr(failed()) }} {{ tr('Tentar novamente') }}</button>
 }
-<dialog #panel aria-label="Retrospectiva anual" (close)="clear()"
+<dialog #panel aria-label="{{ tr('Retrospectiva anual') }}" (close)="clear()"
   (keydown.arrowleft)="go(index()-1)" (keydown.arrowright)="go(index()+1)"
   (touchstart)="start($event)" (touchend)="end($event)">
   <header>
     <div class="line"><span class="brand"><img src="brand-mark.svg" alt=""> MyGameList</span>
-      @if(preview){<span class="debug">Prévia · Debug</span>}
-      <button class="close" aria-label="Fechar retrospectiva" (click)="panel.close()">×</button>
+      @if(preview){<span class="debug">{{ tr('Prévia · Debug') }}</span>}
+      <button class="close" aria-label="{{ tr('Fechar retrospectiva') }}" (click)="panel.close()">×</button>
     </div>
     @if(data()){
-      <nav aria-label="Capítulos">
+      <nav aria-label="{{ tr('Capítulos') }}">
         @for(name of chapters; track name; let i=$index){
-          <button [attr.aria-label]="name" [attr.aria-current]="index()===i?'step':null" [class.done]="i<=index()" (click)="go(i)"></button>
+          <button [attr.aria-label]="tr(name)" [attr.aria-current]="index()===i?'step':null" [class.done]="i<=index()" (click)="go(i)"></button>
         }
       </nav>
     }
   </header>
   @if(data();as d){
     @if(d.days===0 && !d.preview){
-      <section><span class="eyebrow">{{d.year}}</span><h2>Sem registros neste ano.</h2>
-        <p>Sua retrospectiva usa as atividades públicas que ainda estão disponíveis na sua conta.</p></section>
+      <section><span class="eyebrow">{{d.year}}</span><h2>{{ tr('Sem registros neste ano.') }}</h2>
+        <p>{{ tr('Sua retrospectiva usa as atividades públicas que ainda estão disponíveis na sua conta.') }}</p></section>
     } @else {
       <div aria-live="polite" aria-atomic="true">
         @switch(index()){
           @case(0){
             <section class="intro">
               <div class="orbit" aria-hidden="true"><i></i><i></i><i></i><b>✦</b></div>
-              <span class="eyebrow">Retrospectiva / {{d.name}}</span>
-              <h2>Seu ano<br>em jogos<span>.</span></h2>
+              <span class="eyebrow">{{ tr('Retrospectiva /') }} {{d.name}}</span>
+              <h2>{{ tr('Seu ano') }}<br>{{ tr('em jogos') }}<span>.</span></h2>
               <strong class="year">{{d.year}}</strong>
-              <p>{{d.days}} {{d.days===1?'dia de atividade':'dias de atividade'}} · Registros até {{date(d)}}</p>
+              <p>{{d.days}} {{d.days===1?tr('dia de atividade'):tr('dias de atividade')}} {{ tr('· Registros até') }} {{date(d)}}</p>
             </section>
           }
           @case(1){
             <section>
-              <span class="eyebrow">01 / Seu ritmo</span>
+              <span class="eyebrow">{{ tr('01 / Seu ritmo') }}</span>
               @if(maximum){
-                <h2>{{peak}} foi <span>destaque.</span></h2>
-                <p>{{maximum}} {{maximum===1?'dia ativo':'dias ativos'}} no mês. Cada dia com pelo menos uma atividade conta uma vez.</p>
-              } @else {<h2>Seu ritmo</h2><p>Ainda não há atividades neste ano.</p>}
-              <div class="chart" aria-label="Dias de atividade por mês">
+                <h2>{{ tr(peak) }} {{ tr('foi') }} <span>{{ tr('destaque.') }}</span></h2>
+                <p>{{maximum}} {{maximum===1?tr('dia ativo'):tr('dias ativos')}} {{ tr('no mês. Cada dia com pelo menos uma atividade conta uma vez.') }}</p>
+              } @else {<h2>{{ tr('Seu ritmo') }}</h2><p>{{ tr('Ainda não há atividades neste ano.') }}</p>}
+              <div class="chart" aria-label="{{ tr('Dias de atividade por mês') }}">
                 @for(value of d.months; track $index){
-                  <div [class.peak]="maximum && value===maximum" [attr.title]="months[$index]+': '+value">
+                  <div [class.peak]="maximum && value===maximum" [attr.title]="tr(months[$index])+': '+value">
                     <small>{{value||''}}</small><i [style.height.%]="maximum?value/maximum*76:0"></i>
-                    <small>{{months[$index].slice(0,3)}}</small>
+                    <small>{{tr(months[$index]).slice(0,3)}}</small>
                   </div>
                 }
               </div>
@@ -71,56 +71,56 @@
           }
           @case(2){
             <section>
-              <span class="eyebrow">02 / Seu pódio</span>
-              <h2>As maiores <span>notas.</span></h2>
+              <span class="eyebrow">{{ tr('02 / Seu pódio') }}</span>
+              <h2>{{ tr('As maiores') }} <span>{{ tr('notas.') }}</span></h2>
               @if(d.rated){
-                <p>Média {{d.average?.toFixed(1)?.replace('.',',')}} · Última nota do ano de cada jogo.</p>
+                <p>{{ tr('Média') }} {{d.average?.toFixed(1)?.replace('.',tr('pt-BR')==='en-US'?'.':',')}} {{ tr('· Última nota do ano de cada jogo.') }}</p>
                 @for(pick of d.top;track pick.rawgId){
                   <div class="pick"><b>0{{$index+1}}</b>
                     @if(pick.cover){<img [src]="pick.cover" alt="" (error)="$any($event.target).hidden=true">}
                     <strong>{{pick.title}}</strong><em>★ {{pick.score}}</em>
                   </div>
                 }
-              } @else {<p>Nenhuma nota registrada neste período. Seu pódio começa quando você avaliar um jogo.</p>}
+              } @else {<p>{{ tr('Nenhuma nota registrada neste período. Seu pódio começa quando você avaliar um jogo.') }}</p>}
             </section>
           }
           @case(3){
             <section>
-              <span class="eyebrow">03 / Sua biblioteca</span>
-              <h2>Seu <span>estilo.</span></h2>
-              <p>Gêneros e plataformas com mais jogos atualizados.</p>
+              <span class="eyebrow">{{ tr('03 / Sua biblioteca') }}</span>
+              <h2>{{ tr('Seu') }} <span>{{ tr('estilo.') }}</span></h2>
+              <p>{{ tr('Gêneros e plataformas com mais jogos atualizados.') }}</p>
               @for(group of [d.genres,d.platforms];track $index){
-                <h3>{{$index===0?'Gêneros':'Plataformas'}}</h3>
+                <h3>{{$index===0?tr('Gêneros'):tr('Plataformas')}}</h3>
                 @for(stat of group; track stat.label){
                   <div class="stat"><span [style.width.%]="100*stat.count/group[0].count"></span>
-                    <b>{{label(stat)}}</b><b>{{stat.count}}</b>
+                    <b>{{ tr(label(stat)) }}</b><b>{{stat.count}}</b>
                   </div>
-                } @empty {<p>Sem dados neste período.</p>}
+                } @empty {<p>{{ tr('Sem dados neste período.') }}</p>}
               }
             </section>
           }
           @case(4){
             <section>
               <span class="eyebrow">{{d.name}} / {{d.year}}</span>
-              <h2>Fim de <span>fase.</span></h2>
+              <h2>{{ tr('Fim de') }} <span>{{ tr('fase.') }}</span></h2>
               <div class="stats">
                 @for(pair of [[d.games,'Jogos atualizados'],[d.completed,'Zerados'],[d.platinum,'Platinados'],[d.reviewed,'Jogos com review'],[d.posts,'Publicações'],[d.days,'Dias ativos']];track $index){
-                  <div><strong>{{pair[0]}}</strong>{{pair[1]}}</div>
+                  <div><strong>{{pair[0]}}</strong>{{tr(''+pair[1])}}</div>
                 }
               </div>
-              <p>Atividades públicas até {{date(d)}}. Os platinados também contam como zerados.</p>
-              <button class="primary" (click)="download(d)">Baixar resumo em PNG ↓</button>
+              <p>{{ tr('Atividades públicas até') }} {{date(d)}}{{ tr('. Os platinados também contam como zerados.') }}</p>
+              <button class="primary" (click)="download(d)">{{ tr('Baixar resumo em PNG ↓') }}</button>
             </section>
           }
         }
       </div>
       <footer>
-        <button [disabled]="index()===0" (click)="go(index()-1)">← Voltar</button>
+        <button [disabled]="index()===0" (click)="go(index()-1)">{{ tr('← Voltar') }}</button>
         <small>{{index()+1}} / {{chapters.length}}</small>
-        <button class="primary" (click)="go((index()+1)%chapters.length)">{{index()===4?'Rever ↻':'Avançar →'}}</button>
+        <button class="primary" (click)="go((index()+1)%chapters.length)">{{index()===4?tr('Rever ↻'):tr('Avançar →')}}</button>
       </footer>
     }
   } @else if(failed()){
-    <section role="alert"><p>{{failed()}}</p><button (click)="open(requested,preview)">Tentar de novo</button></section>
-  } @else {<section role="status">Montando sua retrospectiva…</section>}
+    <section role="alert"><p>{{ tr(failed()) }}</p><button (click)="open(requested,preview)">{{ tr('Tentar de novo') }}</button></section>
+  } @else {<section role="status">{{ tr('Montando sua retrospectiva…') }}</section>}
 </dialog>

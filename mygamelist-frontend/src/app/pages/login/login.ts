@@ -1,3 +1,4 @@
+import { LanguagePicker, translate as translateUi } from '../../i18n';
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -9,11 +10,13 @@ import { GoogleSignIn } from '../../components/google-sign-in/google-sign-in';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [GoogleSignIn, FormsModule, CommonModule],
+  imports: [LanguagePicker, GoogleSignIn, FormsModule, CommonModule],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
 export class Login {
+  readonly tr = translateUi;
+
   private authService = inject(AuthService);
   public router = inject(Router);
   private cdr = inject(ChangeDetectorRef);

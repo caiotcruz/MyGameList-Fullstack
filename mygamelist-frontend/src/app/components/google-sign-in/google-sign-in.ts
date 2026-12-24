@@ -1,6 +1,7 @@
+import { translate as translateUi } from '../../i18n';
 import { Acceptance } from '../../pages/legal/acceptance';
 import { LEGAL_VERSION } from '../../pages/legal/edition';
-import { Component, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { effect, Component, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -40,6 +41,8 @@ function loadGoogle() {
   styleUrl: './google-sign-in.css'
 })
 export class GoogleSignIn {
+  readonly tr = translateUi;
+
   private auth = inject(AuthService);
   private router = inject(Router);
   private destroy = inject(DestroyRef);
@@ -61,6 +64,14 @@ export class GoogleSignIn {
   accepted = false;
   value = '';
 
+  private buttonLocale = this.tr('pt-BR');
+  private languageEffect = effect(() => {
+    const next = this.tr('pt-BR');
+    if (!this.active() && this.ready() && next !== this.buttonLocale) {
+      this.buttonLocale = next;
+      this.reset();
+    }
+  });
   ngAfterViewInit() { this.start(); }
 
   private failure(message: string) {
@@ -104,7 +115,7 @@ export class GoogleSignIn {
           }});
           el.replaceChildren();
           id.renderButton(el, {theme:'outline', size:'large', text:'continue_with',
-            locale:'pt-BR', width: Math.min(400, el.clientWidth || 300)});
+            locale:this.tr('pt-BR'), width: Math.min(400, el.clientWidth || 300)});
           const deadline = Date.now() + 8000;
           const check = () => {
             if (stale() || this.active()) return;

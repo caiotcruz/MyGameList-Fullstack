@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { ChangeDetectorRef, Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router, NavigationEnd } from '@angular/router'; 
@@ -17,6 +18,8 @@ import { errorMessage } from '../../services/feedback';
   styleUrl: './navbar.css'
 })
 export class Navbar implements OnInit, OnDestroy {
+  readonly tr = translateUi;
+
   authService = inject(AuthService);
   router = inject(Router);
   notificationService = inject(NotificationService);
@@ -177,7 +180,7 @@ export class Navbar implements OnInit, OnDestroy {
 
   formatDate(dateStr: string): string {
     const date = new Date(dateStr);
-    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    return date.toLocaleDateString(this.tr('pt-BR')) + ' ' + date.toLocaleTimeString(this.tr('pt-BR'), {hour: '2-digit', minute:'2-digit'});
   }
 
   resetNotifications() {

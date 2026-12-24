@@ -1,3 +1,4 @@
+import { LanguagePicker, translate as translateUi } from '../../i18n';
 import { Component, inject, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
@@ -6,11 +7,13 @@ import { AuthService } from '../../services/auth';
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [LanguagePicker, CommonModule, RouterModule],
   templateUrl: './landing.html',
   styleUrl: './landing.css'
 })
 export class Landing implements OnInit {
+  readonly tr = translateUi;
+
   private authService = inject(AuthService);
   private router = inject(Router);
 

@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Avatar } from '../../shared/avatar';
 import { PlatformCommunity } from '../../components/platform-community/platform-community';
 import { GameFriends } from '../../components/game-friends/game-friends';
@@ -33,6 +34,8 @@ import { ListShelf } from '../../components/custom-lists/list-shelf';
   styleUrl: './game-details.css'
 })
 export class GameDetails implements OnInit {
+  readonly tr = translateUi;
+
   drafts=inject(ReviewDrafts);
   readonly limits = TEXT_LIMITS;
   saveError='';

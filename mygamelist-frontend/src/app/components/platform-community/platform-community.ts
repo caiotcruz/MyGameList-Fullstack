@@ -1,9 +1,12 @@
+import { translate as translateUi } from '../../i18n';
 import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GAME_PLATFORMS, GamePlatform } from '../../shared/game-platforms';
 @Component({selector:'app-platform-community',standalone:true,imports:[CommonModule],
  changeDetection:ChangeDetectionStrategy.OnPush,templateUrl:'./platform-community.html',styleUrl:'./platform-community.css'})
 export class PlatformCommunity implements OnChanges {
+  readonly tr = translateUi;
+
  @Input() counts:readonly {platform:GamePlatform;users:number}[]=[];
  rows:{id:string;label:string;icon:string;users:number;percent:number}[]=[];
  total=0;

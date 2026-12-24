@@ -1,98 +1,99 @@
 <main>
   <header>
     <a class="brand" [routerLink]="signedIn?'/home':'/landing'"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#14272c"/><path d="M15 44V20l17 14 17-14v24" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><circle cx="49" cy="20" r="4" fill="#f5ca79"/></svg>MyGameList</a>
-    <a [routerLink]="signedIn?'/privacy':'/login'">{{signedIn?'Minhas preferências':'Entrar'}} →</a>
+    <a [routerLink]="signedIn?'/privacy':'/login'">{{signedIn?tr('Minhas preferências'):tr('Entrar')}} →</a>
   </header>
-  <nav aria-label="Documentos">
-    <a routerLink="/termos" [attr.aria-current]="!privacy?'page':null">Termos de Uso</a>
-    <a routerLink="/politica-de-privacidade" [attr.aria-current]="privacy?'page':null">Privacidade</a>
+  <app-language />
+  <nav aria-label="{{ tr('Documentos') }}">
+    <a routerLink="/termos" [attr.aria-current]="!privacy?'page':null">{{ tr('Termos de Uso') }}</a>
+    <a routerLink="/politica-de-privacidade" [attr.aria-current]="privacy?'page':null">{{ tr('Privacidade') }}</a>
   </nav>
-  <h1 id="top" tabindex="-1">{{privacy?'Política de Privacidade':'Termos de Uso'}}</h1>
-  <p class="lead">{{privacy?'Quais dados usamos, o que os outros jogadores veem e como você pode mudar isso.':'As regras para registrar seus jogos, compartilhar opiniões e participar da comunidade.'}}</p>
-  <small>Versão <time [attr.datetime]="version">22 de dezembro de 2026</time></small>
+  <h1 id="top" tabindex="-1">{{privacy?tr('Política de Privacidade'):tr('Termos de Uso')}}</h1>
+  <p class="lead">{{privacy?tr('Quais dados usamos, o que os outros jogadores veem e como você pode mudar isso.'):tr('As regras para registrar seus jogos, compartilhar opiniões e participar da comunidade.')}}</p>
+  <small>{{ tr('Versão') }} <time [attr.datetime]="version">{{ tr('22 de dezembro de 2026') }}</time></small>
   <div class="layout">
-    <aside aria-label="Nesta página">
-      <strong>Nesta página</strong>
+    <aside aria-label="{{ tr('Nesta página') }}">
+      <strong>{{ tr('Nesta página') }}</strong>
       @for(topic of topics;track topic;let i=$index){
-        <button (click)="go('topic'+i)"><span>0{{i+1}}</span>{{topic}}</button>
+        <button (click)="go('topic'+i)"><span>0{{i+1}}</span>{{ tr(topic) }}</button>
       }
-      <button (click)="go('contact')"><span>06</span>Contato</button>
+      <button (click)="go('contact')"><span>06</span>{{ tr('Contato') }}</button>
     </aside>
     <article>
     @if(privacy){
       <section>
-        <h2 id="topic0" tabindex="-1">Dados e finalidades</h2>
-        <p>Caio Teixeira da Cruz é o responsável pelo MyGameList e controlador dos dados pessoais tratados nesta plataforma.</p>
-        <p><b>Para manter sua conta:</b> usamos nome de usuário, e-mail, identificador interno e dados de autenticação. A senha local é transformada em um hash para verificação. No acesso pelo Google, usamos o identificador da conta e o e-mail verificado, sem receber sua senha do Google.</p>
-        <p><b>Para oferecer o serviço:</b> guardamos seu perfil, jogos, plataformas, notas, avaliações, listas, preferências, relações, mensagens e interações. Usamos esses registros para montar o feed, calcular conquistas, sugerir pessoas e jogos, comparar perfis e produzir sua retrospectiva. Por exemplo, gêneros frequentes e bem avaliados influenciam as recomendações.</p>
-        <p>A execução dos Termos é a base para prestar os recursos solicitados. Para prevenir abusos e proteger a comunidade, usamos o legítimo interesse, considerando os impactos sobre seus direitos. Tratamos IP, horários, eventos técnicos, bloqueios e denúncias para limitar requisições e investigar incidentes.</p>
-        <p>Registramos a versão dos documentos e o momento do aceite. Podemos preservar registros necessários para cumprir obrigações legais ou exercer direitos em processos. O aceite dos Termos não autoriza pesquisa acadêmica nem telemetria opcional.</p>
+        <h2 id="topic0" tabindex="-1">{{ tr('Dados e finalidades') }}</h2>
+        <p>{{ tr('Caio Teixeira da Cruz é o responsável pelo MyGameList e controlador dos dados pessoais tratados nesta plataforma.') }}</p>
+        <p><b>{{ tr('Para manter sua conta:') }}</b> {{ tr('usamos nome de usuário, e-mail, identificador interno e dados de autenticação. A senha local é transformada em um hash para verificação. No acesso pelo Google, usamos o identificador da conta e o e-mail verificado, sem receber sua senha do Google.') }}</p>
+        <p><b>{{ tr('Para oferecer o serviço:') }}</b> {{ tr('guardamos seu perfil, jogos, plataformas, notas, avaliações, listas, preferências, relações, mensagens e interações. Usamos esses registros para montar o feed, calcular conquistas, sugerir pessoas e jogos, comparar perfis e produzir sua retrospectiva. Por exemplo, gêneros frequentes e bem avaliados influenciam as recomendações.') }}</p>
+        <p>{{ tr('A execução dos Termos é a base para prestar os recursos solicitados. Para prevenir abusos e proteger a comunidade, usamos o legítimo interesse, considerando os impactos sobre seus direitos. Tratamos IP, horários, eventos técnicos, bloqueios e denúncias para limitar requisições e investigar incidentes.') }}</p>
+        <p>{{ tr('Registramos a versão dos documentos e o momento do aceite. Podemos preservar registros necessários para cumprir obrigações legais ou exercer direitos em processos. O aceite dos Termos não autoriza pesquisa acadêmica nem telemetria opcional.') }}</p>
       </section>
       <section>
-        <h2 id="topic1" tabindex="-1">Quem vê o quê</h2>
-        <p>Outros jogadores podem ver seu nome, foto, bio, plataformas exibidas, conquistas e atividades públicas. Seu e-mail de acesso não aparece no perfil. Se você o publicar na bio ou em um post, ele ficará visível.</p>
-        <p>Ao ocultar um jogo, a entrada e a avaliação deixam de aparecer na lista pública e a atividade vinculada sai do feed. Isso não apaga menções que você escreveu em publicações independentes ou mensagens. Confira também a visibilidade de cada lista personalizada.</p>
-        <p>Mensagens são destinadas aos participantes da conversa. Se alguém denunciar uma mensagem, o trecho denunciado poderá ser analisado pela moderação. Nas configurações, você controla quem pode escrever para você, os bloqueios e o filtro de conteúdo explícito.</p>
+        <h2 id="topic1" tabindex="-1">{{ tr('Quem vê o quê') }}</h2>
+        <p>{{ tr('Outros jogadores podem ver seu nome, foto, bio, plataformas exibidas, conquistas e atividades públicas. Seu e-mail de acesso não aparece no perfil. Se você o publicar na bio ou em um post, ele ficará visível.') }}</p>
+        <p>{{ tr('Ao ocultar um jogo, a entrada e a avaliação deixam de aparecer na lista pública e a atividade vinculada sai do feed. Isso não apaga menções que você escreveu em publicações independentes ou mensagens. Confira também a visibilidade de cada lista personalizada.') }}</p>
+        <p>{{ tr('Mensagens são destinadas aos participantes da conversa. Se alguém denunciar uma mensagem, o trecho denunciado poderá ser analisado pela moderação. Nas configurações, você controla quem pode escrever para você, os bloqueios e o filtro de conteúdo explícito.') }}</p>
       </section>
       <section>
-        <h2 id="topic2" tabindex="-1">Serviços externos</h2>
-        <p>A RAWG recebe consultas de catálogo, como termos de busca, filtros e identificadores de jogos. O provedor de e-mail processa o endereço e o conteúdo das comunicações de acesso e segurança.</p>
-        <p>Seu navegador pode se conectar ao Google para exibir o botão de login e carregar fontes, ao cdnjs para carregar ícones e a servidores de imagens para mostrar capas ou avatares. Esses serviços podem receber IP, dados do navegador e informações da requisição, usar cookies próprios e processar dados fora do Brasil.</p>
-        <p>Consulte também as políticas do <a href="https://policies.google.com/privacy?hl=pt-BR">Google</a> e da <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>.</p>
-        <p><b>No dispositivo:</b> o armazenamento local mantém sua sessão, identificação e tema. O armazenamento da aba pode guardar rascunhos de posts e avaliações. Em computador compartilhado, saia da conta e feche a aba. Limpar o navegador pode apagar rascunhos, mas não exclui a conta.</p>
+        <h2 id="topic2" tabindex="-1">{{ tr('Serviços externos') }}</h2>
+        <p>{{ tr('A RAWG recebe consultas de catálogo, como termos de busca, filtros e identificadores de jogos. O provedor de e-mail processa o endereço e o conteúdo das comunicações de acesso e segurança.') }}</p>
+        <p>{{ tr('Seu navegador pode se conectar ao Google para exibir o botão de login e carregar fontes, ao cdnjs para carregar ícones e a servidores de imagens para mostrar capas ou avatares. Esses serviços podem receber IP, dados do navegador e informações da requisição, usar cookies próprios e processar dados fora do Brasil.') }}</p>
+        <p>{{ tr('Consulte também as políticas do') }} <a href="https://policies.google.com/privacy?hl=pt-BR">Google</a> {{ tr('e da') }} <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>.</p>
+        <p><b>{{ tr('No dispositivo:') }}</b> {{ tr('o armazenamento local mantém sua sessão, identificação, idioma e tema. O armazenamento da aba pode guardar rascunhos de posts e avaliações. Em computador compartilhado, saia da conta e feche a aba. Limpar o navegador pode apagar rascunhos, mas não exclui a conta.') }}</p>
       </section>
       <section>
-        <h2 id="topic3" tabindex="-1">Prazos e exclusão</h2>
-        <p>Os dados da conta permanecem enquanto ela existir ou até você remover o conteúdo correspondente. Códigos de acesso e confirmação têm validade limitada. A rotina de limpeza remove registros encerrados da fila de e-mail com mais de sete dias.</p>
-        <p>Em <b>Privacidade e segurança → Excluir minha conta</b>, confirme o código enviado por e-mail e digite EXCLUIR. A operação remove da base ativa o perfil, jogos pessoais, listas, avaliações, publicações, comentários, vínculos e mensagens enviadas. Os interlocutores mantêm as próprias mensagens. A conta Google não é apagada.</p>
-        <p>Denúncias contra a conta excluída são removidas. Nas que você enviou, retiramos seu vínculo e a descrição, preservando a evidência sobre terceiros. Históricos de moderação podem conter identificadores antigos, notas e referências em texto livre. A exclusão não alcança cópias feitas por terceiros, e-mails já entregues ou cópias de segurança anteriores. Registros técnicos e de moderação podem permanecer para apuração de incidentes, defesa de direitos e cumprimento de obrigações.</p>
+        <h2 id="topic3" tabindex="-1">{{ tr('Prazos e exclusão') }}</h2>
+        <p>{{ tr('Os dados da conta permanecem enquanto ela existir ou até você remover o conteúdo correspondente. Códigos de acesso e confirmação têm validade limitada. A rotina de limpeza remove registros encerrados da fila de e-mail com mais de sete dias.') }}</p>
+        <p>{{ tr('Em') }} <b>{{ tr('Privacidade e segurança → Excluir minha conta') }}</b>{{ tr(', confirme o código enviado por e-mail e digite EXCLUIR. A operação remove da base ativa o perfil, jogos pessoais, listas, avaliações, publicações, comentários, vínculos e mensagens enviadas. Os interlocutores mantêm as próprias mensagens. A conta Google não é apagada.') }}</p>
+        <p>{{ tr('Denúncias contra a conta excluída são removidas. Nas que você enviou, retiramos seu vínculo e a descrição, preservando a evidência sobre terceiros. Históricos de moderação podem conter identificadores antigos, notas e referências em texto livre. A exclusão não alcança cópias feitas por terceiros, e-mails já entregues ou cópias de segurança anteriores. Registros técnicos e de moderação podem permanecer para apuração de incidentes, defesa de direitos e cumprimento de obrigações.') }}</p>
       </section>
       <section>
-        <h2 id="topic4" tabindex="-1">Seus direitos</h2>
-        <p>Você pode pedir confirmação do tratamento, acesso, correção, informações sobre compartilhamento e, quando aplicável, portabilidade, oposição, revisão de decisões automatizadas, anonimização, bloqueio ou eliminação. Quando a base for consentimento, pode recusá-lo ou revogá-lo e pedir a eliminação dos dados tratados com ele, observadas as exceções legais.</p>
-        <p>Use o contato abaixo, inclusive se perdeu o acesso ou recebeu uma suspensão. O pedido é gratuito e podemos confirmar sua identidade antes de entregar dados. Se não conseguir resolver conosco, você pode procurar a <a href="https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados">ANPD</a> ou órgãos de defesa do consumidor.</p>
+        <h2 id="topic4" tabindex="-1">{{ tr('Seus direitos') }}</h2>
+        <p>{{ tr('Você pode pedir confirmação do tratamento, acesso, correção, informações sobre compartilhamento e, quando aplicável, portabilidade, oposição, revisão de decisões automatizadas, anonimização, bloqueio ou eliminação. Quando a base for consentimento, pode recusá-lo ou revogá-lo e pedir a eliminação dos dados tratados com ele, observadas as exceções legais.') }}</p>
+        <p>{{ tr('Use o contato abaixo, inclusive se perdeu o acesso ou recebeu uma suspensão. O pedido é gratuito e podemos confirmar sua identidade antes de entregar dados. Se não conseguir resolver conosco, você pode procurar a') }} <a href="https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados">ANPD</a> {{ tr('ou órgãos de defesa do consumidor.') }}</p>
       </section>
     }@else{
       <section>
-        <h2 id="topic0" tabindex="-1">Sua conta</h2>
-        <p>O MyGameList é uma plataforma para organizar sua biblioteca, descobrir jogos e conversar com outros jogadores. Ao criar uma conta, você aceita estas regras e confirma que tomou conhecimento da Política de Privacidade.</p>
-        <p>Use um e-mail a que tenha acesso e um nome que não se passe por outra pessoa. Proteja sua senha, códigos e sessão. Se suspeitar de acesso indevido, redefina a senha e avise o responsável pela plataforma.</p>
-        <p>Se for menor de idade, use o serviço com a participação do responsável legal quando necessária. A opção de exibir conteúdo sexual explícito é exclusiva para maiores de 18 anos. A classificação automática pode falhar; denuncie erros.</p>
+        <h2 id="topic0" tabindex="-1">{{ tr('Sua conta') }}</h2>
+        <p>{{ tr('O MyGameList é uma plataforma para organizar sua biblioteca, descobrir jogos e conversar com outros jogadores. Ao criar uma conta, você aceita estas regras e confirma que tomou conhecimento da Política de Privacidade.') }}</p>
+        <p>{{ tr('Use um e-mail a que tenha acesso e um nome que não se passe por outra pessoa. Proteja sua senha, códigos e sessão. Se suspeitar de acesso indevido, redefina a senha e avise o responsável pela plataforma.') }}</p>
+        <p>{{ tr('Se for menor de idade, use o serviço com a participação do responsável legal quando necessária. A opção de exibir conteúdo sexual explícito é exclusiva para maiores de 18 anos. A classificação automática pode falhar; denuncie erros.') }}</p>
       </section>
       <section>
-        <h2 id="topic1" tabindex="-1">Regras da comunidade</h2>
-        <p>Discordar de uma avaliação faz parte da conversa. Critique a opinião sem atacar quem escreveu. Sinalize spoilers antes de revelar partes importantes da história.</p>
-        <ul><li>Não pratique assédio, discriminação, ameaças, perseguição ou exposição de dados pessoais.</li>
-        <li>Não publique exploração sexual de menores, imagens íntimas sem consentimento ou material ilegal.</li>
-        <li>Não envie spam, golpes ou links maliciosos. Não manipule notas, denúncias ou interações com contas falsas.</li>
-        <li>Não tente acessar contas alheias, contornar bloqueios ou sanções, nem prejudicar a disponibilidade do serviço.</li></ul>
+        <h2 id="topic1" tabindex="-1">{{ tr('Regras da comunidade') }}</h2>
+        <p>{{ tr('Discordar de uma avaliação faz parte da conversa. Critique a opinião sem atacar quem escreveu. Sinalize spoilers antes de revelar partes importantes da história.') }}</p>
+        <ul><li>{{ tr('Não pratique assédio, discriminação, ameaças, perseguição ou exposição de dados pessoais.') }}</li>
+        <li>{{ tr('Não publique exploração sexual de menores, imagens íntimas sem consentimento ou material ilegal.') }}</li>
+        <li>{{ tr('Não envie spam, golpes ou links maliciosos. Não manipule notas, denúncias ou interações com contas falsas.') }}</li>
+        <li>{{ tr('Não tente acessar contas alheias, contornar bloqueios ou sanções, nem prejudicar a disponibilidade do serviço.') }}</li></ul>
       </section>
       <section>
-        <h2 id="topic2" tabindex="-1">Publicações e autoria</h2>
-        <p>Você mantém os direitos sobre suas criações. Ao publicar, permite que o MyGameList armazene, formate e exiba esse conteúdo, sem exclusividade ou cobrança, para operar a plataforma conforme a visibilidade escolhida.</p>
-        <p>Essa permissão termina ao remover o conteúdo, ressalvados os registros necessários de moderação e as situações descritas na Política. Publique apenas materiais que você tenha o direito de usar. Se identificar uma violação, envie o link e uma descrição ao contato abaixo.</p>
-        <p>O catálogo utiliza dados da <a href="https://rawg.io/">RAWG</a>. Capas, marcas e nomes pertencem aos respectivos titulares. Datas de lançamento e plataformas podem mudar ou conter erros.</p>
+        <h2 id="topic2" tabindex="-1">{{ tr('Publicações e autoria') }}</h2>
+        <p>{{ tr('Você mantém os direitos sobre suas criações. Ao publicar, permite que o MyGameList armazene, formate e exiba esse conteúdo, sem exclusividade ou cobrança, para operar a plataforma conforme a visibilidade escolhida.') }}</p>
+        <p>{{ tr('Essa permissão termina ao remover o conteúdo, ressalvados os registros necessários de moderação e as situações descritas na Política. Publique apenas materiais que você tenha o direito de usar. Se identificar uma violação, envie o link e uma descrição ao contato abaixo.') }}</p>
+        <p>{{ tr('O catálogo utiliza dados da') }} <a href="https://rawg.io/">RAWG</a>{{ tr('. Capas, marcas e nomes pertencem aos respectivos titulares. Datas de lançamento e plataformas podem mudar ou conter erros.') }}</p>
       </section>
       <section>
-        <h2 id="topic3" tabindex="-1">Denúncias e sanções</h2>
-        <p>Use o menu de denúncia do conteúdo ou da mensagem para informar o motivo. O bloqueio limita interações; a denúncia encaminha o caso para análise. Uma denúncia não gera punição automática.</p>
-        <p>A equipe pode descartar ou resolver o caso e, conforme gravidade, contexto e reincidência, suspender temporariamente ou banir uma conta. Violações graves podem levar a banimento direto. Resolver um caso não significa que a publicação foi removida.</p>
-        <p>Para contestar uma decisão, informe o nome de usuário, a data aproximada e o motivo do recurso por e-mail. Não envie sua senha nem códigos de verificação.</p>
+        <h2 id="topic3" tabindex="-1">{{ tr('Denúncias e sanções') }}</h2>
+        <p>{{ tr('Use o menu de denúncia do conteúdo ou da mensagem para informar o motivo. O bloqueio limita interações; a denúncia encaminha o caso para análise. Uma denúncia não gera punição automática.') }}</p>
+        <p>{{ tr('A equipe pode descartar ou resolver o caso e, conforme gravidade, contexto e reincidência, suspender temporariamente ou banir uma conta. Violações graves podem levar a banimento direto. Resolver um caso não significa que a publicação foi removida.') }}</p>
+        <p>{{ tr('Para contestar uma decisão, informe o nome de usuário, a data aproximada e o motivo do recurso por e-mail. Não envie sua senha nem códigos de verificação.') }}</p>
       </section>
       <section>
-        <h2 id="topic4" tabindex="-1">Saída e mudanças</h2>
-        <p>Você pode encerrar sua conta em Privacidade e segurança. A exclusão confirmada é definitiva. Se não conseguir entrar, fale conosco. Consulte a Política de Privacidade para saber quais registros podem permanecer.</p>
-        <p>Manutenções e mudanças nos provedores podem interromper funções do site. Mudanças relevantes nestas regras serão identificadas por uma nova versão e, quando necessário, pediremos novo aceite. Aplicam-se as leis brasileiras, respeitados os direitos legais dos usuários.</p>
+        <h2 id="topic4" tabindex="-1">{{ tr('Saída e mudanças') }}</h2>
+        <p>{{ tr('Você pode encerrar sua conta em Privacidade e segurança. A exclusão confirmada é definitiva. Se não conseguir entrar, fale conosco. Consulte a Política de Privacidade para saber quais registros podem permanecer.') }}</p>
+        <p>{{ tr('Manutenções e mudanças nos provedores podem interromper funções do site. Mudanças relevantes nestas regras serão identificadas por uma nova versão e, quando necessário, pediremos novo aceite. Aplicam-se as leis brasileiras, respeitados os direitos legais dos usuários.') }}</p>
       </section>
     }
     <section class="contact">
-      <h2 id="contact" tabindex="-1">Contato</h2>
+      <h2 id="contact" tabindex="-1">{{ tr('Contato') }}</h2>
       <p>Caio Teixeira da Cruz · MyGameList</p>
       <a [href]="'mailto:'+email">{{email}}</a>
-      <p>Indique o assunto e, se tiver conta, seu nome de usuário. Não envie senhas, documentos ou códigos no primeiro contato.</p>
+      <p>{{ tr('Indique o assunto e, se tiver conta, seu nome de usuário. Não envie senhas, documentos ou códigos no primeiro contato.') }}</p>
     </section>
-    <footer><a [routerLink]="privacy?'/termos':'/politica-de-privacidade'">{{privacy?'Termos de Uso':'Política de Privacidade'}} →</a>
-      <button (click)="go('top')" id="back">Voltar ao topo ↑</button></footer>
+    <footer><a [routerLink]="privacy?'/termos':'/politica-de-privacidade'">{{privacy?tr('Termos de Uso'):tr('Política de Privacidade')}} →</a>
+      <button (click)="go('top')" id="back">{{ tr('Voltar ao topo ↑') }}</button></footer>
     </article>
   </div>
 </main>

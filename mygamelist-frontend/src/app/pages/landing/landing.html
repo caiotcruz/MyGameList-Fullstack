@@ -6,9 +6,10 @@
       </div>
 
       <nav class="nav-links">
+        <app-language />
         <a (click)="scrollToFeatures($event)" class="nav-link" style="cursor: pointer;">Features</a>
-        <a routerLink="/login" class="nav-link login-link">Login</a>
-        <a routerLink="/register" class="register-btn">Criar Conta</a>
+        <a routerLink="/login" class="nav-link login-link">{{ tr('Login') }}</a>
+        <a routerLink="/register" class="register-btn">{{ tr('Criar Conta') }}</a>
       </nav>
     </div>
   </header>
@@ -16,12 +17,12 @@
   <section class="hero">
     <div class="hero-inner">
       <div class="hero-left">
-        <h1>Finalmente um lugar<br>para sua vida gamer</h1>
-        <p>Organize sua coleção, acompanhe o que seus amigos jogam e construa seu perfil gamer.</p>
+        <h1>{{ tr('Finalmente um lugar') }}<br>{{ tr('para sua vida gamer') }}</h1>
+        <p>{{ tr('Organize sua coleção, acompanhe o que seus amigos jogam e construa seu perfil gamer.') }}</p>
 
         <div class="cta-group">
-          <a routerLink="/register" class="btn-primary">Criar conta grátis</a>
-          <a routerLink="/login" class="btn-secondary">Já tenho conta</a>
+          <a routerLink="/register" class="btn-primary">{{ tr('Criar conta grátis') }}</a>
+          <a routerLink="/login" class="btn-secondary">{{ tr('Já tenho conta') }}</a>
         </div>
       </div>
 
@@ -34,37 +35,37 @@
           <div class="mini-profile-content">
             <div class="mini-avatar-container">
               <div class="mini-avatar-glow">
-                <img class="mini-avatar-img" src="brand-mark.svg" alt="Exemplo de avatar" />
+                <img class="mini-avatar-img" src="brand-mark.svg" alt="{{ tr('Exemplo de avatar') }}" />
               </div>
               <div class="mini-lvl-tag">LEVEL 42</div>
             </div>
 
             <div class="mini-user-info">
               <h3 class="mini-profile-name">GamerPro</h3>
-              <p class="mini-bio">Membro lendário do MyGameList.</p>
+              <p class="mini-bio">{{ tr('Membro lendário do MyGameList.') }}</p>
               
               <div class="mini-social-metrics">
-                <span><strong class="cyan-text">124</strong> seguidores</span>
-                <span><strong class="cyan-text">89</strong> seguindo</span>
+                <span><strong class="cyan-text">124</strong> {{ tr('seguidores') }}</span>
+                <span><strong class="cyan-text">89</strong> {{ tr('seguindo') }}</span>
               </div>
             </div>
 
             <div class="mini-glass-card career-mini">
               <span class="mini-label">
-                <span class="fa-solid fa-chart-simple icon-margin"></span> Carreira
+                <span class="fa-solid fa-chart-simple icon-margin"></span> {{ tr('Carreira') }}
               </span>
               <div class="mini-stats-row">
                 <div class="mini-s-item">
                   <span class="v">156</span>
-                  <span class="d">Jogos</span>
+                  <span class="d">{{ tr('Jogos') }}</span>
                 </div>
                 <div class="mini-s-item accent">
                   <span class="v">84</span>
-                  <span class="d">Zerados</span>
+                  <span class="d">{{ tr('Zerados') }}</span>
                 </div>
                 <div class="mini-s-item gold">
                   <span class="v">8.9</span>
-                  <span class="d">Média</span>
+                  <span class="d">{{ tr('Média') }}</span>
                 </div>
               </div>
             </div>
@@ -75,50 +76,50 @@
   </section>
 
   <section class="features" id="features">
-    <h2>Organize sua vida gamer</h2>
+    <h2>{{ tr('Organize sua vida gamer') }}</h2>
     <div class="grid-container">
       <div class="feature-card">
         <span class="icon">
           <span class="fa-solid fa-gamepad"></span>
         </span>
-        <h3>Controle sua coleção</h3>
-        <p>Marque jogos como zerados, jogando ou backlog.</p>
+        <h3>{{ tr('Controle sua coleção') }}</h3>
+        <p>{{ tr('Marque jogos como zerados, jogando ou backlog.') }}</p>
       </div>
 
       <div class="feature-card">
         <span class="icon">
           <span class="fa-solid fa-users"></span>
         </span>
-        <h3>Siga amigos</h3>
-        <p>Descubra jogos através das pessoas que você acompanha.</p>
+        <h3>{{ tr('Siga amigos') }}</h3>
+        <p>{{ tr('Descubra jogos através das pessoas que você acompanha.') }}</p>
       </div>
 
       <div class="feature-card">
         <span class="icon">
           <span class="fa-solid fa-chart-simple"></span>
         </span>
-        <h3>Estatísticas</h3>
-        <p>Veja médias, distribuição de notas e progresso.</p>
+        <h3>{{ tr('Estatísticas') }}</h3>
+        <p>{{ tr('Veja médias, distribuição de notas e progresso.') }}</p>
       </div>
 
       <div class="feature-card">
         <span class="icon">
           <span class="fa-solid fa-trophy"></span>
         </span>
-        <h3>Conquistas</h3>
-        <p>Ganhe badges conforme sua jornada gamer evolui.</p>
+        <h3>{{ tr('Conquistas') }}</h3>
+        <p>{{ tr('Ganhe badges conforme sua jornada gamer evolui.') }}</p>
       </div>
     </div>
   </section>
 
   <section class="cta-final">
-    <h2>Crie seu perfil gamer</h2>
-    <p>Leva menos de 30 segundos.</p>
-    <a routerLink="/register" class="btn-primary large">Começar agora</a>
+    <h2>{{ tr('Crie seu perfil gamer') }}</h2>
+    <p>{{ tr('Leva menos de 30 segundos.') }}</p>
+    <a routerLink="/register" class="btn-primary large">{{ tr('Começar agora') }}</a>
   </section>
 
   <footer>
-    <div class="legal-links"><a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> · <a href="/politica-de-privacidade" target="_blank" rel="noopener">Política de Privacidade</a></div>
+    <div class="legal-links"><a href="/termos" target="_blank" rel="noopener">{{ tr('Termos de Uso') }}</a> · <a href="/politica-de-privacidade" target="_blank" rel="noopener">{{ tr('Política de Privacidade') }}</a></div>
     <p>MyGameList © 2026 • Caio Teixeira</p>
   </footer>
 </div>

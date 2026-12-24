@@ -1,3 +1,4 @@
+import { gameStatuses, translate as translateUi } from '../../i18n';
 import { GAME_PLATFORMS } from '../../shared/game-platforms';
 import { LibraryEntry, LibrarySort, selectLibrary } from '../../shared/library-view';
 import { GameEntryOptions } from '../../components/game-entry-options/game-entry-options';
@@ -19,6 +20,8 @@ import { RouterModule, Router } from '@angular/router';
   styleUrl: './game-list.css'
 })
 export class GameList implements OnChanges, OnDestroy {
+  readonly tr = translateUi;
+
   feedback=inject(Feedback);
   drafts=inject(ReviewDrafts);
   readonly limits = TEXT_LIMITS;
@@ -111,6 +114,10 @@ export class GameList implements OnChanges, OnDestroy {
 
   navegarParaJogo(item: any) {
     this.router.navigate(['/game', item.game.rawgId]);
+  }
+
+  statusLabel(status:string) {
+    return this.tr(gameStatuses[status] ?? status);
   }
 
   getStatusColor(status: string): string {

@@ -2,19 +2,19 @@
   <main class="main-content">
     <header class="welcome-header">
       <div class="user-meta">
-        <span class="greeting"><span class="status-dot"></span> Central de Atividades</span>
-        <h1 class="username-title">Olá, {{ userName }}<span>.</span></h1>
+        <span class="greeting"><span class="status-dot"></span> {{ tr('Central de Atividades') }}</span>
+        <h1 class="username-title">{{ tr('Olá,') }} {{ userName }}<span>.</span></h1>
       </div>
 
       <div class="xp-hero-card">
         <div class="level-badge-pill">
-          <span class="lvl-label">NÍVEL</span>
+          <span class="lvl-label">{{ tr('NÍVEL') }}</span>
           <span class="lvl-number">{{ userLevel }}</span>
         </div>
 
         <div class="xp-progress-group">
           <div class="xp-labels">
-            <span class="xp-title"><span class="fa-solid fa-bolt text-cyan"></span> Experiência</span>
+            <span class="xp-title"><span class="fa-solid fa-bolt text-cyan"></span> {{ tr('Experiência') }}</span>
             <span class="xp-count">{{ userExperience }} / {{ xpPerLevel }} XP</span>
           </div>
           <div class="xp-track-bar">
@@ -33,9 +33,9 @@
         <div class="playing-overlay"></div>
         
         <div class="card-body-content">
-          <span class="pill-tag"><span class="fa-solid fa-fire text-orange"></span> Continuar Jogando</span>
+          <span class="pill-tag"><span class="fa-solid fa-fire text-orange"></span> {{ tr('Continuar Jogando') }}</span>
           <h3 class="game-title-now">{{ currentlyPlayingGame.game?.title }}</h3>
-          <span class="action-hint">Toque para atualizar status <span class="fa-solid fa-chevron-right"></span></span>
+          <span class="action-hint">{{ tr('Toque para atualizar status') }} <span class="fa-solid fa-chevron-right"></span></span>
         </div>
       </div>
 
@@ -43,8 +43,8 @@
         <div class="hub-card empty-playing-card" routerLink="/search">
           <div class="empty-icon-box"><span class="fa-solid fa-plus"></span></div>
           <div class="empty-texts">
-            <h3>Nenhum jogo em andamento</h3>
-            <p>Explore o catálogo para definir sua próxima aventura.</p>
+            <h3>{{ tr('Nenhum jogo em andamento') }}</h3>
+            <p>{{ tr('Explore o catálogo para definir sua próxima aventura.') }}</p>
           </div>
         </div>
       </ng-template>
@@ -55,14 +55,14 @@
 
         <div class="card-body-content">
           <div class="header-tag-row">
-            <span class="pill-tag-neon"><span class="fa-solid fa-chart-line"></span> #1 Em alta · últimos 30 dias</span>
+            <span class="pill-tag-neon"><span class="fa-solid fa-chart-line"></span> {{ tr('#1 Em alta · últimos 30 dias') }}</span>
           </div>
 
           <h3 class="game-title-now">{{ trendingGame.title }}</h3>
 
           <div class="trending-stats-pills">
             <span class="stat-pill-mini" *ngIf="trendingGame.interactionsThisMonth">
-              <span class="fa-solid fa-fire text-orange"></span> {{ trendingGame.interactionsThisMonth }} pontos
+              <span class="fa-solid fa-fire text-orange"></span> {{ trendingGame.interactionsThisMonth }} {{ tr('pontos') }}
             </span>
           </div>
         </div>
@@ -72,8 +72,8 @@
         <div class="hub-card empty-playing-card" routerLink="/search">
           <div class="empty-icon-box"><span class="fa-solid fa-compass"></span></div>
           <div class="empty-texts">
-            <h3>Explorar Títulos</h3>
-            <p>Descubra o que a comunidade está jogando.</p>
+            <h3>{{ tr('Explorar Títulos') }}</h3>
+            <p>{{ tr('Descubra o que a comunidade está jogando.') }}</p>
           </div>
         </div>
       </ng-template>
@@ -83,7 +83,7 @@
     <section class="feed-container-main">
       <div class="feed-header">
         <div class="indicator"></div>
-        <h2>Atividade da Rede</h2>
+        <h2>{{ tr('Atividade da Rede') }}</h2>
       </div>
       <app-feed [games]="publicGames"></app-feed>
     </section>

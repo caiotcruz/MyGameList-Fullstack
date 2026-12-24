@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { CATALOG_CONSOLES } from '../../shared/game-platforms';
 import { GameEntryOptions } from '../../components/game-entry-options/game-entry-options';
 import { TEXT_LIMITS, reviewLimitError } from '../../shared/text-limits';
@@ -22,6 +23,8 @@ import { RouterModule, Router } from '@angular/router';
   styleUrl: './search.css'
 })
 export class Search implements OnInit {
+  readonly tr = translateUi;
+
   feedback=inject(Feedback);
   drafts=inject(ReviewDrafts);
   readonly limits = TEXT_LIMITS;
@@ -108,7 +111,7 @@ export class Search implements OnInit {
 
   get selectedGenreSlugs(): string[] { return this.recommendations?.genres.map(g=>g.genre) || []; }
   genreLabel(slug: string): string { return this.genreNames[slug] || slug; }
-  recommendationReason(genres: string[]): string { return genres.map(g=>this.genreLabel(g)).join(' + '); }
+  recommendationReason(genres: string[]): string { return genres.map(g=>this.tr(this.genreLabel(g))).join(' + '); }
   carregarRecomendacoes() {
     if (!localStorage.getItem('token')) return;
     const request=++this.recommendationRequest;

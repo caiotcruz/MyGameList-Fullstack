@@ -1,10 +1,10 @@
 @if(game()){
-  <button class="pick" (click)="open()"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Salvar em listas</button>
+  <button class="pick" (click)="open()"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> {{ tr('Salvar em listas') }}</button>
 } @else if(profile() && (owner() || cards().length)){
   <section class="shelf">
     <div class="line">
-      <h2>Listas personalizadas</h2>
-      @if(owner()){ <button class="accent" [disabled]="pending()" (click)="open()">+ Nova lista</button> }
+      <h2>{{ tr('Listas personalizadas') }}</h2>
+      @if(owner()){ <button class="accent" [disabled]="pending()" (click)="open()">{{ tr('+ Nova lista') }}</button> }
     </div>
     @if(cards().length){
       <div class="rail">
@@ -15,36 +15,36 @@
               @empty { <i class="fa-solid fa-layer-group" aria-hidden="true"></i> }
             </div>
             <strong>{{c.title}}</strong>
-            <small>{{c.total}} {{c.total===1?'jogo':'jogos'}} · {{c.published?'Pública':'Privada'}}</small>
+            <small>{{c.total}} {{c.total===1?tr('jogo'):tr('jogos')}} · {{c.published?tr('Pública'):tr('Privada')}}</small>
           </a>
         }
       </div>
-    } @else if(!pending() && !error()){ <p>Crie um ranking ou reúna jogos por tema, sem mudar sua coleção.</p> }
-    @if(error() && !modal.open){ <p role="alert">{{error()}} <button (click)="load()">Recarregar</button></p> }
+    } @else if(!pending() && !error()){ <p>{{ tr('Crie um ranking ou reúna jogos por tema, sem mudar sua coleção.') }}</p> }
+    @if(error() && !modal.open){ <p role="alert">{{ tr(error()) }} <button (click)="load()">{{ tr('Recarregar') }}</button></p> }
   </section>
 }
 <dialog #modal aria-labelledby="lists-title" (cancel)="pending() && $event.preventDefault()">
   <div class="line">
-    <h2 id="lists-title">{{createMode()?'Nova lista':'Salvar em listas'}}</h2>
-    <button aria-label="Fechar" [disabled]="pending()" (click)="modal.close()">×</button>
+    <h2 id="lists-title">{{createMode()?tr('Nova lista'):tr('Salvar em listas')}}</h2>
+    <button aria-label="{{ tr('Fechar') }}" [disabled]="pending()" (click)="modal.close()">×</button>
   </div>
-  @if(hiddenGame()){ <p>Jogo oculto. Só você o verá, mesmo em listas públicas.</p> }
+  @if(hiddenGame()){ <p>{{ tr('Jogo oculto. Só você o verá, mesmo em listas públicas.') }}</p> }
   @if(createMode()){
     <app-list-fields [form]="draft" />
     <div class="actions">
-      <button [disabled]="pending()" (click)="game()?createMode.set(false):modal.close()">Cancelar</button>
-      <button class="accent" [disabled]="pending() || !draft.title.trim()" (click)="create()">{{game()?'Criar e adicionar':'Criar lista'}}</button>
+      <button [disabled]="pending()" (click)="game()?createMode.set(false):modal.close()">{{ tr('Cancelar') }}</button>
+      <button class="accent" [disabled]="pending() || !draft.title.trim()" (click)="create()">{{game()?tr('Criar e adicionar'):tr('Criar lista')}}</button>
     </div>
   } @else {
-    <p>Selecione para adicionar ou remover. As alterações são salvas na hora.</p>
+    <p>{{ tr('Selecione para adicionar ou remover. As alterações são salvas na hora.') }}</p>
     @for(c of cards();track c.id){
       <button class="choice" [disabled]="pending()" [attr.aria-pressed]="c.containsGame" (click)="toggle(c)">
-        <span>{{c.title}}<small>{{c.published?'Pública':'Privada'}} · {{c.total}} jogos</small></span>
-        <b>{{c.containsGame?'✓ Salvo':'+ Adicionar'}}</b>
+        <span>{{c.title}}<small>{{c.published?tr('Pública'):tr('Privada')}} · {{c.total}} {{ tr('jogos') }}</small></span>
+        <b>{{c.containsGame?tr('✓ Salvo'):tr('+ Adicionar')}}</b>
       </button>
     }
-    <button class="accent" [disabled]="pending()" (click)="createMode.set(true)">+ Nova lista</button>
+    <button class="accent" [disabled]="pending()" (click)="createMode.set(true)">{{ tr('+ Nova lista') }}</button>
   }
-  @if(pending()){<p role="status">Aguarde…</p>}
-  @if(error()){<p role="alert">{{error()}}</p>}
+  @if(pending()){<p role="status">{{ tr('Aguarde…') }}</p>}
+  @if(error()){<p role="alert">{{ tr(error()) }}</p>}
 </dialog>

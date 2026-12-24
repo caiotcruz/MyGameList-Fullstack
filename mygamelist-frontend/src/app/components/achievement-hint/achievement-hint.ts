@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Component, Input, ViewChild, ElementRef, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 let nextHintId=0;
@@ -7,10 +8,10 @@ let nextHintId=0;
     <button #trigger type="button" [attr.data-tier]="tier" [attr.aria-describedby]="hintId"
       (mouseenter)="show()" (mouseleave)="scheduleHide()" (focus)="show()" (blur)="scheduleHide()" (click)="show()">
       <span class="symbol" aria-hidden="true"><span class="fa-solid" [ngClass]="icon"></span></span>
-      <span>{{title}}</span>
+      <span>{{ tr(title) }}</span>
     </button>
     <div #hint popover="auto" role="tooltip" [id]="hintId" class="hint" (mouseenter)="cancelHide()" (mouseleave)="scheduleHide()">
-      <strong>{{title}}</strong><span>{{description}}</span>
+      <strong>{{ tr(title) }}</strong><span>{{ tr(description) }}</span>
     </div>`,
   styles:[`
     :host{display:block;min-width:0;width:100%;}button{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:none;color:#e5eaf2;font:inherit;text-align:left;cursor:help;min-height:32px;}button>span:last-child{overflow-wrap:anywhere;}
@@ -22,6 +23,8 @@ let nextHintId=0;
   `]
 })
 export class AchievementHint implements OnDestroy {
+  readonly tr = translateUi;
+
   @Input() title=''; @Input() description=''; @Input() icon=''; @Input() tier='';
   readonly hintId='achievement-hint-'+(++nextHintId);
   @ViewChild('trigger',{static:true}) trigger!:ElementRef<HTMLButtonElement>;

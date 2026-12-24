@@ -1,60 +1,60 @@
 <button class="trigger" type="button" (click)="open()" aria-haspopup="dialog">
-  <i class="fa-solid fa-code-compare" aria-hidden="true"></i> Comparar perfis
+  <i class="fa-solid fa-code-compare" aria-hidden="true"></i> {{ tr('Comparar perfis') }}
 </button>
 
-<dialog #panel aria-label="Comparar perfis" (close)="clear()">
+<dialog #panel aria-label="{{ tr('Comparar perfis') }}" (close)="clear()">
   <header>
-    <h2>Comparar perfis</h2>
-    <button class="close" type="button" aria-label="Fechar comparação" (click)="panel.close()">×</button>
+    <h2>{{ tr('Comparar perfis') }}</h2>
+    <button class="close" type="button" aria-label="{{ tr('Fechar comparação') }}" (click)="panel.close()">×</button>
   </header>
   @if (failure()) {
-    <div class="notice" role="alert">{{ failure() }} <button type="button" (click)="open()">Tentar novamente</button></div>
+    <div class="notice" role="alert">{{ tr(failure()) }} <button type="button" (click)="open()">{{ tr('Tentar novamente') }}</button></div>
   } @else if (data(); as d) {
     <section class="summary">
       <div class="ring" [style.--angle]="(d.compatibility ?? 0) * 3.6 + 'deg'">
         <strong>{{ d.compatibility == null ? '—' : d.compatibility + '%' }}</strong>
       </div>
       <div>
-        <small>COMPATIBILIDADE</small>
-        <h3>Você e {{ d.name }}</h3>
+        <small>{{ tr('COMPATIBILIDADE') }}</small>
+        <h3>{{ tr('Você e') }} {{ d.name }}</h3>
         @if (d.compatibility == null) {
-          <p>Vocês avaliaram {{d.paired}} de {{d.minimum}} jogos em comum necessários para calcular a afinidade.</p>
+          <p>{{ tr('Vocês avaliaram') }} {{d.paired}} {{ tr('de') }} {{d.minimum}} {{ tr('jogos em comum necessários para calcular a afinidade.') }}</p>
         } @else {
-          <p>{{d.paired}} jogos avaliados pelos dois{{ d.paired < 10 ? ' · Estimativa inicial' : '' }}</p>
+          <p>{{d.paired}} {{ tr('jogos avaliados pelos dois') }}{{ d.paired < 10 ? tr(' · Estimativa inicial') : '' }}</p>
         }
       </div>
     </section>
     <div class="metrics">
-      <div><b>{{d.myTotal}}</b>Seus jogos</div>
-      <div><b>{{d.common.length}}</b>Em comum</div>
-      <div><b>{{d.theirTotal}}</b>Jogos de {{d.name}}</div>
+      <div><b>{{d.myTotal}}</b>{{ tr('Seus jogos') }}</div>
+      <div><b>{{d.common.length}}</b>{{ tr('Em comum') }}</div>
+      <div><b>{{d.theirTotal}}</b>{{ tr('Jogos de') }} {{d.name}}</div>
     </div>
     @if (d.sharedGenres.length) {
-      <div class="genres"><span>Gostos em comum</span>
-        @for (genre of d.sharedGenres; track genre) { <b>{{ labels[genre] || genre }}</b> }
+      <div class="genres"><span>{{ tr('Gostos em comum') }}</span>
+        @for (genre of d.sharedGenres; track genre) { <b>{{ tr(labels[genre] || genre) }}</b> }
       </div>
     }
     <details>
-      <summary>Como calculamos a afinidade?</summary>
-      <p>Usamos apenas jogos públicos dos dois perfis, exceto “Planejo jogar”. Critérios sem dados ficam fora da média, e os outros pesos são ajustados proporcionalmente.</p>
+      <summary>{{ tr('Como calculamos a afinidade?') }}</summary>
+      <p>{{ tr('Usamos apenas jogos públicos dos dois perfis, exceto “Planejo jogar”. Critérios sem dados ficam fora da média, e os outros pesos são ajustados proporcionalmente.') }}</p>
       <dl>
-        <dt>Proximidade das notas · 45%</dt><dd>{{d.ratings == null ? '—' : d.ratings+'%'}}</dd>
-        <dt>Distribuição de gêneros · 30%</dt><dd>{{d.genres == null ? '—' : d.genres+'%'}}</dd>
-        <dt>Jogos em comum · 15%</dt><dd>{{d.overlap == null ? '—' : d.overlap+'%'}}</dd>
-        <dt>Mesmo favorito · 10%</dt><dd>{{d.sameFavorite == null ? '—' : d.sameFavorite ? 'Sim' : 'Não'}}</dd>
+        <dt>{{ tr('Proximidade das notas · 45%') }}</dt><dd>{{d.ratings == null ? '—' : d.ratings+'%'}}</dd>
+        <dt>{{ tr('Distribuição de gêneros · 30%') }}</dt><dd>{{d.genres == null ? '—' : d.genres+'%'}}</dd>
+        <dt>{{ tr('Jogos em comum · 15%') }}</dt><dd>{{d.overlap == null ? '—' : d.overlap+'%'}}</dd>
+        <dt>{{ tr('Mesmo favorito · 10%') }}</dt><dd>{{d.sameFavorite == null ? '—' : d.sameFavorite ? tr('Sim') : tr('Não')}}</dd>
       </dl>
-      <p>Quanto menor a diferença média entre as notas, maior a afinidade. Jogos sem nota contam para a biblioteca, mas não para a comparação de notas.</p>
+      <p>{{ tr('Quanto menor a diferença média entre as notas, maior a afinidade. Jogos sem nota contam para a biblioteca, mas não para a comparação de notas.') }}</p>
     </details>
-    <h3 class="list-title">Jogos em comum</h3>
+    <h3 class="list-title">{{ tr('Jogos em comum') }}</h3>
     @if (d.common.length) {
       @if (d.paired > 0) {
-        <div class="tabs" role="group" aria-label="Ordenar por diferença de notas">
+        <div class="tabs" role="group" aria-label="{{ tr('Ordenar por diferença de notas') }}">
           @for (option of ['Todos','Mais próximas','Mais distantes']; track option) {
-            <button type="button" [attr.aria-pressed]="order() === option" (click)="changeOrder(option)">{{option}}</button>
+            <button type="button" [attr.aria-pressed]="order() === option" (click)="changeOrder(option)">{{ tr(option) }}</button>
           }
         </div>
       }
-      <div class="row heading"><span>Jogo</span><span>Você</span><span>{{d.name}}</span></div>
+      <div class="row heading"><span>{{ tr('Jogo') }}</span><span>{{ tr('Você') }}</span><span>{{d.name}}</span></div>
       @for (g of visible(); track g.rawgId) {
         <a class="row" [routerLink]="['/game',g.rawgId]" (click)="panel.close()">
           <span class="title">
@@ -65,10 +65,10 @@
         </a>
       }
       @if (visible().length < games().length) {
-        <button class="more" type="button" (click)="limit.set(limit()+8)">Exibir mais ({{games().length-visible().length}})</button>
+        <button class="more" type="button" (click)="limit.set(limit()+8)">{{ tr('Exibir mais (') }}{{games().length-visible().length}})</button>
       }
     } @else {
-      <p>Ainda não há jogos públicos em comum fora de “Planejo jogar”.</p>
+      <p>{{ tr('Ainda não há jogos públicos em comum fora de “Planejo jogar”.') }}</p>
     }
-  } @else { <p role="status" class="notice">Comparando bibliotecas…</p> }
+  } @else { <p role="status" class="notice">{{ tr('Comparando bibliotecas…') }}</p> }
 </dialog>

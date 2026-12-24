@@ -1,61 +1,61 @@
 <main>
   <header>
-    <div><span class="kicker">Minha rede</span><h1>Comunidade</h1></div>
+    <div><span class="kicker">{{ tr('Minha rede') }}</span><h1>{{ tr('Comunidade') }}</h1></div>
     <label class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-      <input type="search" maxlength="80" placeholder="Buscar por nome" aria-label="Buscar por nome" [value]="query" (input)="search($any($event.target).value)">
+      <input type="search" maxlength="80" placeholder="{{ tr('Buscar por nome') }}" aria-label="{{ tr('Buscar por nome') }}" [value]="query" (input)="search($any($event.target).value)">
     </label>
   </header>
-  <div class="filters" role="group" aria-label="Descobrir pessoas">
+  <div class="filters" role="group" aria-label="{{ tr('Descobrir pessoas') }}">
     @for(option of filters; track option.id){
-      <button type="button" [attr.aria-pressed]="option===active" (click)="choose(option)">{{option.name}}</button>
+      <button type="button" [attr.aria-pressed]="option===active" (click)="choose(option)">{{ tr(option.name) }}</button>
     }
   </div>
-  <p class="hint">{{active.hint}}</p>
-  <section aria-label="Pessoas" [attr.aria-busy]="busy()">
+  <p class="hint">{{ tr(active.hint) }}</p>
+  <section aria-label="{{ tr('Pessoas') }}" [attr.aria-busy]="busy()">
     @for(p of people(); track p.id){
       <article>
         <a class="identity" [routerLink]="['/profile',p.id]">
           <span class="avatar" aria-hidden="true">{{p.name.slice(0,1).toUpperCase()}}
             @if(p.avatar){<img [mglAvatar]="p.avatar" [class.spin]="p.rotating" loading="lazy" alt="" (error)="$any($event.target).hidden=true">}
           </span>
-          <span class="who"><strong>{{p.name}}</strong><small>Nível {{p.level}}</small></span>
+          <span class="who"><strong>{{p.name}}</strong><small>{{ tr('Nível') }} {{p.level}}</small></span>
         </a>
         <div class="reasons">
           @if(p.title){
             <a class="game" [routerLink]="['/game',p.rawgId]">
-              @if(p.together){<span class="live">Ambos jogando</span>}
-              @else {<span>Vocês jogaram</span>}
+              @if(p.together){<span class="live">{{ tr('Ambos jogando') }}</span>}
+              @else {<span>{{ tr('Vocês jogaram') }}</span>}
               <b>{{p.title}}</b>
             </a>
-            <p>{{p.common}} {{p.common===1?'jogo':'jogos'}} em comum
-              @if(p.similar){<span> · {{p.similar}} {{p.similar===1?'nota próxima':'notas próximas'}}</span>}
+            <p>{{p.common}} {{p.common===1?tr('jogo'):tr('jogos')}} {{ tr('em comum') }}
+              @if(p.similar){<span> · {{p.similar}} {{p.similar===1?tr('nota próxima'):tr('notas próximas')}}</span>}
             </p>
           }
           @if(p.connections){
             <details>
-              <summary>Seguido por {{p.connections}} {{p.connections===1?'pessoa que você segue':'pessoas que você segue'}}</summary>
+              <summary>{{ tr('Seguido por') }} {{p.connections}} {{p.connections===1?tr('pessoa que você segue'):tr('pessoas que você segue')}}</summary>
               @for(friend of p.via; track friend.id){<a [routerLink]="['/profile',friend.id]">{{friend.name}}</a>}
-              @if(p.connections>p.via.length){<small>Exibindo as primeiras {{p.via.length}} conexões.</small>}
+              @if(p.connections>p.via.length){<small>{{ tr('Exibindo as primeiras') }} {{p.via.length}} {{ tr('conexões.') }}</small>}
             </details>
           }
-          @if(!p.common && !p.connections){<p>Conheça o perfil de {{p.name}} e explore a biblioteca pública.</p>}
+          @if(!p.common && !p.connections){<p>{{ tr('Conheça o perfil de') }} {{p.name}} {{ tr('e explore a biblioteca pública.') }}</p>}
         </div>
         <footer>
           <app-profile-comparison [target]="p.id"/>
           <button class="follow" [class.on]="p.following" type="button" [disabled]="pending().has(p.id)" (click)="toggle(p)"
-            [attr.aria-label]="(p.following?'Deixar de seguir ':'Seguir ')+p.name">{{pending().has(p.id)?'Aguarde…':p.following?'Seguindo':'+ Seguir'}}</button>
+            [attr.aria-label]="(p.following?tr('Deixar de seguir '):tr('Seguir '))+p.name">{{pending().has(p.id)?tr('Aguarde…'):p.following?tr('Seguindo'):tr('+ Seguir')}}</button>
         </footer>
       </article>
     }
   </section>
   <div class="state" aria-live="polite">
-    @if(busy()){Buscando pessoas…}
-    @else if(failure()){<p>{{failure()}}</p><button (click)="load(!!next)">Tentar novamente</button>}
+    @if(busy()){ {{ tr('Buscando pessoas…') }}}
+    @else if(failure()){<p>{{ tr(failure()) }}</p><button (click)="load(!!next)">{{ tr('Tentar novamente') }}</button>}
     @else if(!people().length){
-      <p>{{query.trim()?'Nenhum perfil com esse nome neste filtro.':'Nenhuma sugestão disponível neste filtro.'}}</p>
-      @if(active.id!=='FOR_YOU' || query){<button (click)="active=filters[0];search('')">Ver todas as sugestões</button>}
+      <p>{{query.trim()?tr('Nenhum perfil com esse nome neste filtro.'):tr('Nenhuma sugestão disponível neste filtro.')}}</p>
+      @if(active.id!=='FOR_YOU' || query){<button (click)="active=filters[0];search('')">{{ tr('Ver todas as sugestões') }}</button>}
     }
-    @else if(next){<button type="button" (click)="load(true)">Mostrar mais pessoas</button>}
+    @else if(next){<button type="button" (click)="load(true)">{{ tr('Mostrar mais pessoas') }}</button>}
   </div>
 </main>

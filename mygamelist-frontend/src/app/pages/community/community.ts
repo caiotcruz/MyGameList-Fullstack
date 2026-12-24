@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import { Avatar } from '../../shared/avatar';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -22,6 +23,8 @@ interface Page { items:Person[]; next:string|null }
   styleUrl:'./community.css'
 })
 export class Community implements OnInit, OnDestroy {
+  readonly tr = translateUi;
+
   private http=inject(HttpClient);
   private follows=inject(FollowService);
   private feedback=inject(Feedback);

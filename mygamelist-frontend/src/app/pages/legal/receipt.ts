@@ -1,3 +1,4 @@
+import { translate as translateUi } from '../../i18n';
 import {Component, inject, signal, OnInit} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
@@ -15,20 +16,22 @@ interface Receipt {version:string|null; acceptedAt:string|null}
     button:disabled{opacity:.55;cursor:default}`],
   template:`
     @if(current() && current()?.version!==version){
-      <p>Não há aceite registrado para a versão atual. Você pode conferir os documentos e registrar sua escolha aqui.</p>
+      <p>{{ tr('Não há aceite registrado para a versão atual. Você pode conferir os documentos e registrar sua escolha aqui.') }}</p>
       <app-acceptance [(checked)]="checked" [disabled]="busy()" />
-      <button type="button" [disabled]="busy()||!checked" (click)="save()">Registrar aceite</button>
+      <button type="button" [disabled]="busy()||!checked" (click)="save()">{{ tr('Registrar aceite') }}</button>
     }@else{
-      <a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> ·
-      <a href="/politica-de-privacidade" target="_blank" rel="noopener">Política de Privacidade</a>
+      <a href="/termos" target="_blank" rel="noopener">{{ tr('Termos de Uso') }}</a> ·
+      <a href="/politica-de-privacidade" target="_blank" rel="noopener">{{ tr('Política de Privacidade') }}</a>
       @if(current(); as receipt){
-        <p role="status">Versão {{receipt.version}} · Aceite registrado em {{receipt.acceptedAt | date:'dd/MM/yyyy HH:mm'}}.</p>
+        <p role="status">{{ tr('Versão') }} {{receipt.version}} {{ tr('· Aceite registrado em') }} {{receipt.acceptedAt | date:tr('dd/MM/yyyy HH:mm'):undefined:tr('pt-BR')}}.</p>
       }
     }
-    @if(error()){<p role="alert">{{error()}}</p><button type="button" (click)="load()">Atualizar</button>}
+    @if(error()){<p role="alert">{{ tr(error()) }}</p><button type="button" (click)="load()">{{ tr('Atualizar') }}</button>}
   `
 })
 export class LegalReceipt implements OnInit {
+  readonly tr = translateUi;
+
   private http=inject(HttpClient);
   private url=environment.apiUrl+'/account/legal';
   version=LEGAL_VERSION;
