@@ -36,3 +36,7 @@ build/
 .env.*
 !.env.example
 *.dump
+
+.local-backup/
+*.age
+*.agekey

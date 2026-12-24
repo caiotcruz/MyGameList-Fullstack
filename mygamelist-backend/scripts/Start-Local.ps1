@@ -66,5 +66,9 @@ try {
         docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/016_legal.sql
         if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao dos termos.' }
     }
+    if ($env:LOCALAPPDATA -and (Test-Path (Join-Path $env:LOCALAPPDATA 'MyGameList/backup/enabled'))) {
+        try { & "$PSScriptRoot/Backup.ps1" Resume }
+        catch { Write-Warning "Backup automatico nao iniciou: $_" }
+    }
     & ./mvnw.cmd spring-boot:run
 } finally { Pop-Location }

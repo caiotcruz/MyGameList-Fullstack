@@ -5,3 +5,7 @@ target
 .git
 *.dump
 *.log
+
+.local-backup/
+*.age
+*.agekey

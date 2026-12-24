@@ -60,6 +60,27 @@ services:
       interval: 10s
       timeout: 5s
       retries: 20
+  backup:
+    profiles: ["backup"]
+    build: ./ops/backup
+    restart: unless-stopped
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 128
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+    volumes:
+      - "${MGL_BACKUP_ROOT:-./.local-backup}/copies:/copies"
+      - "${MGL_BACKUP_ROOT:-./.local-backup}/keys:/keys:ro"
+    healthcheck:
+      test: ["CMD", "python3", "/opt/backup.py", "health"]
+      interval: 5m
+      timeout: 15s
+      start_period: 2m
+      retries: 2
 volumes:
   postgres_data:
   rabbitmq_data:

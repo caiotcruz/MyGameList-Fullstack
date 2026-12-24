@@ -1,0 +1,15 @@
+\getenv reader_password MGL_READER_PASSWORD
+BEGIN;
+SELECT 'CREATE ROLE mgl_backup LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS'
+WHERE NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='mgl_backup')
+\gexec
+SELECT format('ALTER ROLE mgl_backup PASSWORD %L', :'reader_password')
+\gexec
+ALTER ROLE mgl_backup SET default_transaction_read_only=on;
+GRANT CONNECT ON DATABASE mygamelist TO mgl_backup;
+GRANT USAGE ON SCHEMA public TO mgl_backup;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO mgl_backup;
+GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO mgl_backup;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT SELECT ON TABLES TO mgl_backup;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT SELECT ON SEQUENCES TO mgl_backup;
+COMMIT;
