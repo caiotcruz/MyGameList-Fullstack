@@ -35,5 +35,14 @@ public class ApiExceptionHandler {
  @ExceptionHandler(IllegalArgumentException.class) public ResponseEntity<Map<String,String>> invalid(IllegalArgumentException e){return response(HttpStatus.BAD_REQUEST,"INVALID_REQUEST","Dados inválidos. Confira os campos e tente novamente.");}
  @ExceptionHandler(HttpMessageNotReadableException.class) public ResponseEntity<Map<String,String>> unreadable(Exception e){return response(HttpStatus.BAD_REQUEST,"INVALID_BODY","Formato de dados inválido.");}
  @ExceptionHandler(MethodArgumentNotValidException.class) public ResponseEntity<Map<String,String>> validation(MethodArgumentNotValidException e){String message=e.getBindingResult().getFieldErrors().stream().findFirst().map(f->Objects.requireNonNullElse(f.getDefaultMessage(),"Campo inválido.")).orElse("Confira os dados informados.");return response(HttpStatus.BAD_REQUEST,"VALIDATION_FAILED",message);}
- @ExceptionHandler(Exception.class) public ResponseEntity<Map<String,String>> unexpected(Exception e){String id=UUID.randomUUID().toString();org.slf4j.LoggerFactory.getLogger(getClass()).error("Request {} failed: {}",id,e.getClass().getName());return ResponseEntity.status(500).body(Map.of("code","INTERNAL_ERROR","message","Não foi possível concluir agora. Tente novamente.","requestId",id));}
+ @ExceptionHandler(Exception.class)
+ public ResponseEntity<Map<String,String>> unexpected(Exception e, jakarta.servlet.http.HttpServletResponse response){
+    String id=response.getHeader("X-Request-ID");
+    if(id==null) {
+        id=UUID.randomUUID().toString();
+        response.setHeader("X-Request-ID",id);
+    }
+    org.slf4j.LoggerFactory.getLogger(getClass()).error("Request {} failed: {}",id,e.getClass().getName());
+    return ResponseEntity.status(500).body(Map.of("code","INTERNAL_ERROR","message","Não foi possível concluir agora. Tente novamente.","requestId",id));
+ }
 }

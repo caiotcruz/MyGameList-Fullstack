@@ -55,6 +55,7 @@ public class SecurityConfigurations {
                     }))
                 .authorizeHttpRequests(req -> req
                      .requestMatchers("/actuator/health/**", "/actuator/prometheus").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/readyz").permitAll()
                     .requestMatchers(HttpMethod.POST, "/auth/google/start", "/auth/google", "/auth/login", "/auth/register", "/auth/verify",
                             "/auth/forgot-password", "/auth/reset-password", "/auth/resend-verification").permitAll()
                     .anyRequest().authenticated())

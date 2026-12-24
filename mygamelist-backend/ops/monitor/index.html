@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Operação · MyGameList</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+<header><div class="wrap row">
+  <div class="brand"><svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#12332e"/><path d="M15 44V20l17 14 17-14v24" fill="none" stroke="#66e6ca" stroke-width="6" stroke-linejoin="round"/><circle cx="49" cy="20" r="4" fill="#f5ca79"/></svg>MyGameList <span>Local</span></div>
+  <div class="row"><button id="notify">Ativar alertas</button><button id="refresh" aria-label="Atualizar painel">Atualizar</button></div>
+</div></header>
+<main class="wrap">
+  <div class="row title"><div><small>OPERAÇÃO</small><h1>Saúde do sistema</h1></div><p id="stamp">Conectando ao monitor…</p></div>
+  <p id="notice" role="status" hidden></p>
+  <div id="banner" role="status">Aguardando primeira coleta…</div>
+  <div id="dashboard" hidden>
+    <div id="services"></div>
+    <section class="panel">
+      <div class="row"><h2>Disponibilidade da API</h2><span class="tag">Últimas 24 h</span></div>
+      <div class="summary"><strong id="uptime"></strong><span id="samples"></span></div>
+      <div id="timeline" aria-label="Disponibilidade em intervalos de 30 minutos"></div>
+      <div class="row legend"><span>24 h atrás</span><div><i class="ok"></i>Disponível <i class="warn"></i>Parcial <i class="bad"></i>Fora <i></i>Sem dados</div><span>Agora</span></div>
+    </section>
+    <div class="row sub"><h2>Tráfego da API</h2><span class="tag">Últimos 5 min</span></div>
+    <div id="traffic"></div>
+    <div class="lower">
+      <section class="panel"><h2>Incidentes recentes</h2><p>Serviços: duas falhas seguidas. Erros 5xx e de e-mail: alerta na primeira coleta.</p><div id="incidents"></div></section>
+      <section class="panel"><h2>Erros por área</h2><p>Respostas 5xx nos últimos 5 minutos</p><div id="errors"></div><p class="help">Para investigar um erro 500 inesperado, procure no log da API o código X-Request-ID da resposta.</p></section>
+    </div>
+    <footer>Coleta a cada 20 s · Histórico local por 14 dias · Intervalos sem coleta não contam como disponibilidade.</footer>
+  </div>
+</main></body></html>
