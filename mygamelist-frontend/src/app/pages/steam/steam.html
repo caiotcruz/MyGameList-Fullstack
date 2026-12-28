@@ -1,0 +1,103 @@
+<section class="steam">
+  <a [routerLink]="profile">← {{t('Meu perfil','My profile')}}</a>
+  <header><i aria-hidden="true" class="fa-brands fa-steam"></i>
+    <div><small>MYGAMELIST / {{t('CONEXÕES','CONNECTIONS')}}</small><h1>Steam</h1></div>
+  </header>
+  @if(error()){<p class="error" role="alert">{{error()}}</p>}
+  @if(reconnecting()){<p role="status">{{t('Reconectando para consultar o progresso…','Reconnecting to check progress…')}}</p>}
+  @if(info(); as s){
+    <article>
+      <div class="line"><h2>{{s.steamId?t('Conta vinculada','Linked account'):t('Conectar conta','Connect account')}}</h2>
+        @if(s.steamId){<span class="id">{{s.steamId}}</span>}
+      </div>
+      <p>{{t('Sua biblioteca Steam é privada. Você decide se compartilha o progresso por jogo. A atualização é manual.','Your Steam library is private. You control per-game progress sharing. Updates are manual.')}}</p>
+      @if(!s.enabled){<p role="status">{{t('Configure STEAM_API_KEY no backend para habilitar a integração.','Set STEAM_API_KEY on the server to enable this integration.')}}</p>}
+      @if(!s.steamId){
+        <p>{{t('Você vai entrar no site da Steam para confirmar sua identidade. A vinculação salva seu SteamID, sem importar jogos.','Sign in on Steam to confirm your identity. Linking saves your SteamID without importing games.')}}</p>
+        <button class="primary" [disabled]="busy() || !s.enabled" (click)="action('link')">{{t('Vincular Steam','Link Steam')}}</button>
+      }@else{
+        <p>{{t('Jogos novos entram na lista pública como “Planejo jogar” ou “Platinado” se todas as conquistas forem confirmadas. Sem posts no feed. Jogos já cadastrados continuam como estão.','New games join your public list as “Plan to play” or “Platinum” if all achievements are confirmed. No feed posts. Existing entries stay unchanged.')}}</p>
+        <button type="button" role="switch" [attr.aria-checked]="!!s.shareProgress" [disabled]="busy()" (click)="share(!s.shareProgress)">
+          {{t('Exibir horas e conquistas no perfil','Show playtime and achievements on profile')}} · {{s.shareProgress?t('Sim','On'):t('Não','Off')}}
+        </button>
+        <p>{{t('Outros usuários só poderão ver os detalhes de jogos públicos da sua coleção.','Others can only view details of public games in your collection.')}}</p>
+        @if(s.lastSync){<p>{{t('Última sincronização completa','Last completed sync')}} · {{date(s.lastSync)}}</p>}
+        @let resume = !['RUNNING','DONE','IDLE'].includes(s.state);
+        @if(s.state==='RUNNING' || (resume && s.total>0)){
+          <progress [value]="s.processed" [max]="s.total || 1" aria-label="Steam"></progress>
+          <p role="status">{{s.state==='RUNNING'?t('Sincronizando','Syncing'):t('Salvos','Saved')}} · {{s.processed}} / {{s.total}}</p>
+        }
+        @if(s.state==='RUNNING'){
+          <p>{{t('Pode sair desta página. A sincronização continua no servidor.','You can leave this page. Sync continues on the server.')}}</p>
+        }@else if(message(s.state)){
+          <p role="alert" class="error">{{message(s.state)}}</p>
+          <p>{{t('Por 24 horas após o início, a retomada aproveita jogos já salvos com o mesmo título e tempo de jogo.','For 24 hours from the start, resuming reuses saved games with unchanged titles and playtime.')}}</p>
+        }
+        @if(s.state==='DONE'){
+          <div class="stats">
+            <div><b>{{s.total}}</b>{{t('Na Steam','On Steam')}}</div>
+            <div><b>{{s.added}}</b>{{t('Novos','Added')}}</div>
+            <div><b>{{s.total-s.added-s.unmatched}}</b>{{t('Preservados','Preserved')}}</div>
+            <div><b>{{s.unmatched}}</b>{{t('Só na Steam','Steam only')}}</div>
+          </div>
+          @if(s.unmatched){<p>{{t('Sem correspondência confirmada ou com restrição de conteúdo: ficam apenas nesta área privada.','Unverified matches or restricted games stay in this private area only.')}}</p>}
+          @if(s.unavailable){<p>{{t('Sem dados de conquistas','Achievement data unavailable')}}: {{s.unavailable}}</p>}
+        }
+        @if(s.reused){<p>{{t('Jogos reaproveitados','Reused games')}}: {{s.reused}}</p>}
+        @if(s.state!=='RUNNING'){
+          <label class="full-sync"><input type="checkbox" [checked]="full" [disabled]="busy()" (change)="full=$any($event.target).checked">
+            {{t('Forçar sincronização completa','Force full sync')}}</label>
+          <p>{{t('Por padrão, jogos identificados com o mesmo tempo de jogo reutilizam conquistas por até 7 dias. A opção completa recomeça do zero sem apagar sua coleção.','By default, matched games with unchanged playtime reuse achievements for up to 7 days. Full sync starts over without deleting your collection.')}}</p>
+        }
+        <div class="line">
+          <button class="primary" [disabled]="busy() || !s.enabled || s.state==='RUNNING'" (click)="action('sync')">{{resume && !full?t('Retomar sincronização','Resume sync'):t('Sincronizar biblioteca','Sync library')}}</button>
+          <button [disabled]="busy()" (click)="confirm.set(!confirm())" [attr.aria-expanded]="confirm()">{{t('Desvincular','Unlink')}}</button>
+        </div>
+        @if(confirm()){
+          <p>{{t('Isso interrompe a sincronização e apaga os dados privados da Steam. Os jogos da coleção permanecem.','This stops sync and erases private Steam data. Collection entries remain.')}}</p>
+          <button class="error" [disabled]="busy()" (click)="action('unlink')">{{t('Confirmar desvinculação','Confirm unlink')}}</button>
+        }
+      }
+    </article>
+    @if(s.steamId){
+      <div class="line shelf"><h2>{{t('Biblioteca privada','Private library')}}</h2>
+        <form (submit)="$event.preventDefault(); load(0,term.value)">
+          <input #term type="search" maxlength="150" [placeholder]="t('Buscar jogo','Find a game')" [attr.aria-label]="t('Buscar jogo','Find a game')">
+          <button>{{t('Buscar','Search')}}</button>
+        </form>
+      </div>
+      @for(g of rows().slice(0,20);track g.app){
+        <button class="row" (click)="inspect({app:g.app})" aria-haspopup="dialog">
+          <span>{{g.title}} @if(!g.rawg){<small> · Steam</small>}</span>
+          <strong>{{t('Detalhes','Details')}} →</strong>
+        </button>
+      }@empty{<p>{{t('Nenhum jogo para mostrar.','No games to show.')}}</p>}
+      @if(page || rows().length>20){
+        <div class="line pages"><button [disabled]="!page" (click)="load(page-1,query)">← {{t('Anterior','Previous')}}</button>
+          {{page+1}} <button [disabled]="rows().length<=20" (click)="load(page+1,query)">{{t('Próxima','Next')}} →</button>
+        </div>
+      }
+    }
+  }@else if(!error()){<p role="status">{{t('Carregando…','Loading…')}}</p>}
+  <footer>Powered by Steam · <a routerLink="/politica-de-privacidade">{{t('Privacidade','Privacy')}}</a></footer>
+</section>
+
+<dialog #details aria-labelledby="steam-title" (close)="selected.set(null)">
+  @if(selected(); as g){
+    <div class="line"><small>STEAM</small><button (click)="details.close()">{{t('Fechar','Close')}}</button></div>
+    <h2 id="steam-title">{{g.title}}</h2>
+    <p>{{date(g.synced)}}</p>
+    <div class="stats">
+      <div><b>{{g.minutes===null?'—':duration(g.minutes)}}</b>{{t('Tempo jogado','Playtime')}}</div>
+      <div><b>{{g.badges===null?'—':unlocked(g)+' / '+g.badges.length}}</b>{{t('Conquistas','Achievements')}}</div>
+    </div>
+    @if(g.rawg){<a [routerLink]="['/game',g.rawg]">{{t('Ver jogo','View game')}} →</a>}
+    @if(!g.badges?.length){<p>{{t('Nenhuma conquista disponível para exibir.','No achievements available to show.')}}</p>}
+    @for(b of g.badges;track $index){
+      <div class="badge" [class.won]="b.unlocked">
+        <span aria-hidden="true">{{b.unlocked?'✓':'○'}}</span>
+        <span class="mgl-sr">{{b.unlocked?t('Desbloqueada','Unlocked'):t('Bloqueada','Locked')}}</span> {{b.name}}
+      </div>
+    }
+  }
+</dialog>

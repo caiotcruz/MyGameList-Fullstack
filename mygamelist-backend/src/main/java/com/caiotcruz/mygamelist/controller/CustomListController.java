@@ -44,6 +44,11 @@ public class CustomListController {
     @PutMapping("/{id}/like")
     public void like(@PathVariable long id,@RequestParam boolean liked) { lists.like(id,liked); }
 
+    @PostMapping("/{id}/share")
+    public long share(@PathVariable long id,@Valid @RequestBody CustomLists.Share form) {
+        return lists.share(id,form);
+    }
+
     @PostMapping("/{id}/comments")
     public void comment(@PathVariable long id,@Valid @RequestBody CustomLists.Comment comment) { lists.comment(id,comment); }
 

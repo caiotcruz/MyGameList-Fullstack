@@ -1,3 +1,4 @@
+import { Modal } from '../../modal';
 import { translate as translateUi } from '../../i18n';
 import { CATALOG_CONSOLES } from '../../shared/game-platforms';
 import { GameEntryOptions } from '../../components/game-entry-options/game-entry-options';
@@ -18,7 +19,7 @@ import { RouterModule, Router } from '@angular/router';
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [GameEntryOptions, FormsModule, CommonModule, RouterModule],
+  imports: [Modal, GameEntryOptions, FormsModule, CommonModule, RouterModule],
   templateUrl: './search.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './search.css'
@@ -75,7 +76,6 @@ export class Search implements OnInit {
 
   games: any[] = [];
   trendingGames: any[] = [];
-  displayTrendingGames: any[] = [];
   currentPage = 1;
   isLoading = false;
   isSaving = false;
@@ -136,7 +136,6 @@ export class Search implements OnInit {
     this.gameService.getTrendingGames(10).subscribe({
       next: (res: any[]) => {
         this.trendingGames = res || [];
-        this.displayTrendingGames = [...this.trendingGames, ...this.trendingGames];
         this.cdr.detectChanges();
       },
       error: (err) => console.error('Erro ao carregar trending:', err)

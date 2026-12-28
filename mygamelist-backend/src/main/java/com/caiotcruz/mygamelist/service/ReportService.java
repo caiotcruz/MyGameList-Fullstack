@@ -9,13 +9,15 @@ import java.util.*;
 @Service
 public class ReportService {
  public enum Target { USER, ACTIVITY, COMMENT, REVIEW, MESSAGE, CUSTOM_LIST, LIST_COMMENT }
- public enum Reason { SPAM, HARASSMENT, HATE, INAPPROPRIATE, OTHER }
+ public enum Reason { SPAM, HARASSMENT, HATE, INAPPROPRIATE, UNTAGGED_SPOILER, OTHER }
  public enum Status { OPEN, REVIEWING, RESOLVED, DISMISSED }
  public record Request(@NotNull Target targetType,@NotNull @Positive Long targetId,@NotNull Reason reason,@NotNull @Size(max=2000) String details){}
  public record Decision(@NotNull @PositiveOrZero Long revision,@NotNull Status status,@NotBlank @Size(max=2000) String note){}
  private final JdbcTemplate db;private final CommunitySafety safety;private final UserLocks locks;
  public ReportService(JdbcTemplate db,CommunitySafety safety,UserLocks locks){this.db=db;this.safety=safety;this.locks=locks;}
  @Transactional public long submit(Request request){
+  if(request.reason()==Reason.UNTAGGED_SPOILER && request.targetType()!=Target.MESSAGE && request.targetType()!=Target.ACTIVITY)
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
   long reporter=safety.me().getId();locks.lock(reporter);
   var previous=db.queryForList("SELECT id FROM tb_content_reports WHERE reporter_id=? AND target_type=? AND target_id=?",Long.class,reporter,request.targetType().name(),request.targetId());
   if(!previous.isEmpty())return previous.get(0);

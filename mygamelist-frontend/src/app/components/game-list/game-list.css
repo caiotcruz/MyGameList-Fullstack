@@ -152,7 +152,10 @@ input[type="number"] {
   text-overflow: ellipsis;
 }
 
+.steam-title{padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:left}
+.steam-title:focus-visible{outline-offset:-2px}
 .game-meta-pills {
+  flex-wrap:wrap;
   display: flex;
   gap: 10px;
   align-items: center;
@@ -750,3 +753,12 @@ input[type="number"] {
 .library-toolbar input:focus-visible,.library-toolbar select:focus-visible{border-color:var(--mgl-accent);outline:2px solid rgba(var(--mgl-accent-rgb),.3);outline-offset:2px;}
 .library-toolbar button:hover,.library-pagination button:hover:not(:disabled){border-color:var(--mgl-accent);color:var(--mgl-accent);}
 .library-pagination button:disabled{opacity:.4;cursor:default;}
+
+.steam-trigger,.steam-progress button{background:#080d11;color:var(--mgl-accent);border:1px solid #ffffff32;border-radius:12px;padding:.45rem .7rem;cursor:pointer;font:inherit;font-size:.82rem}
+.steam-progress{margin:auto;border:1px solid #ffffff25;border-radius:22px;width:min(460px,92vw);max-height:88dvh;box-sizing:border-box;padding:clamp(16px,4vw,28px);color:#edf4f8;background:#10161c;overflow:auto;overflow-wrap:anywhere}
+.steam-progress::backdrop{background:#000b}
+.steam-progress small,.steam-progress b,.steam-progress i,.steam-progress a{color:var(--mgl-accent)}
+.steam-progress progress{width:100%;accent-color:var(--mgl-accent)}
+.steam-progress ul{list-style:none;padding:0;max-height:36dvh;overflow:auto;overscroll-behavior:contain}
+.steam-progress li{padding:.75rem .25rem;border-bottom:1px solid #ffffff15}
+.steam-progress footer{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:20px}

@@ -28,7 +28,7 @@
 
     <section class="action-hub-grid">
       
-      <div class="hub-card playing-now-card" *ngIf="currentlyPlayingGame?.game?.rawgId; else searchPrompt" [routerLink]="['/game', currentlyPlayingGame.game.rawgId]">
+      <a mglLink class="hub-card playing-now-card" *ngIf="currentlyPlayingGame?.game?.rawgId; else searchPrompt" [routerLink]="['/game', currentlyPlayingGame.game.rawgId]">
         <div class="card-bg-blur" [style.backgroundImage]="'url(' + (currentlyPlayingGame.game?.background_image || currentlyPlayingGame.game?.coverUrl) + ')'"></div>
         <div class="playing-overlay"></div>
         
@@ -37,19 +37,19 @@
           <h3 class="game-title-now">{{ currentlyPlayingGame.game?.title }}</h3>
           <span class="action-hint">{{ tr('Toque para atualizar status') }} <span class="fa-solid fa-chevron-right"></span></span>
         </div>
-      </div>
+      </a>
 
       <ng-template #searchPrompt>
-        <div class="hub-card empty-playing-card" routerLink="/search">
+        <a mglLink class="hub-card empty-playing-card" routerLink="/search">
           <div class="empty-icon-box"><span class="fa-solid fa-plus"></span></div>
           <div class="empty-texts">
             <h3>{{ tr('Nenhum jogo em andamento') }}</h3>
             <p>{{ tr('Explore o catálogo para definir sua próxima aventura.') }}</p>
           </div>
-        </div>
+        </a>
       </ng-template>
 
-      <div class="hub-card trending-card" *ngIf="trendingGame; else defaultSearchCard" [routerLink]="['/game', trendingGame.rawgId]">
+      <a mglLink class="hub-card trending-card" *ngIf="trendingGame; else defaultSearchCard" [routerLink]="['/game', trendingGame.rawgId]">
         <div class="card-bg-blur" [style.backgroundImage]="'url(' + trendingGame.coverUrl + ')'"></div>
         <div class="trending-overlay"></div>
 
@@ -66,16 +66,16 @@
             </span>
           </div>
         </div>
-      </div>
+      </a>
 
       <ng-template #defaultSearchCard>
-        <div class="hub-card empty-playing-card" routerLink="/search">
+        <a mglLink class="hub-card empty-playing-card" routerLink="/search">
           <div class="empty-icon-box"><span class="fa-solid fa-compass"></span></div>
           <div class="empty-texts">
             <h3>{{ tr('Explorar Títulos') }}</h3>
             <p>{{ tr('Descubra o que a comunidade está jogando.') }}</p>
           </div>
-        </div>
+        </a>
       </ng-template>
 
     </section>

@@ -1,3 +1,8 @@
+import { HttpClient } from '@angular/common/http';
+import { Subscription } from 'rxjs';
+import { signal } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { Modal } from '../../modal';
 import { gameStatuses, translate as translateUi } from '../../i18n';
 import { GAME_PLATFORMS } from '../../shared/game-platforms';
 import { LibraryEntry, LibrarySort, selectLibrary } from '../../shared/library-view';
@@ -15,7 +20,7 @@ import { RouterModule, Router } from '@angular/router';
 @Component({
   selector: 'app-game-list',
   standalone: true,
-  imports: [GameEntryOptions, PlatformBadge, CommonModule, FormsModule, RouterModule],
+  imports: [Modal, GameEntryOptions, PlatformBadge, CommonModule, FormsModule, RouterModule],
   templateUrl: './game-list.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './game-list.css'
@@ -34,6 +39,31 @@ export class GameList implements OnChanges, OnDestroy {
   gameService = inject(GameService);
   cdr = inject(ChangeDetectorRef);
   router = inject(Router);
+
+  @Input() profileId=0;
+  private http=inject(HttpClient);
+  private catalogRequest?:Subscription;
+  private detailRequest?:Subscription;
+  steamIds=signal(new Set<number>());
+  steamGame=signal<{title:string;rawgId:number}|null>(null);
+  progress=signal<{minutes:number|null;badges:{name:string;unlocked:boolean}[]|null;synced:string}|null>(null);
+  unavailable=signal(false);
+  hours=(n:number)=>Math.floor(n/60)+' h '+n%60+' min';
+  get earned(){return this.progress()?.badges?.filter(b=>b.unlocked)??[];}
+  closeSteam(){
+    this.detailRequest?.unsubscribe();
+    this.steamGame.set(null);
+    this.progress.set(null);
+  }
+  openSteam(item:LibraryEntry,event?:Event){
+    event?.stopPropagation();
+    this.closeSteam();
+    this.steamGame.set(item.game);
+    this.unavailable.set(false);
+    this.detailRequest=this.http.get<NonNullable<ReturnType<typeof this.progress>>>(
+      environment.apiUrl+'/steam/profiles/'+this.profileId+'/'+item.game.rawgId
+    ).subscribe({next:p=>this.progress.set(p),error:()=>this.unavailable.set(true)});
+  }
 
   @Input() games: LibraryEntry[] = [];
   @Input() isOwner: boolean = false;
@@ -63,7 +93,7 @@ export class GameList implements OnChanges, OnDestroy {
     clearTimeout(this.queryTimer);
     this.queryTimer=setTimeout(()=>{this.updateView();this.cdr.markForCheck();},180);
   }
-  ngOnDestroy(){clearTimeout(this.queryTimer);this.drafts.flush();}
+  ngOnDestroy(){this.catalogRequest?.unsubscribe();this.closeSteam();clearTimeout(this.queryTimer);this.drafts.flush();}
   setPage(page:number){
     this.page=Math.max(1,Math.min(page,this.pages));
     this.visibleGames=this.filteredGames.slice((this.page-1)*this.pageSize,this.page*this.pageSize);
@@ -72,6 +102,15 @@ export class GameList implements OnChanges, OnDestroy {
   hasExternalPlaytime = false;
 
   ngOnChanges(changes: SimpleChanges) {
+    if(changes['profileId']||changes['games']){
+      this.catalogRequest?.unsubscribe();
+      this.closeSteam();
+      this.steamIds.set(new Set());
+      if(this.profileId && this.games.length){
+        this.catalogRequest=this.http.get<number[]>(environment.apiUrl+'/steam/profiles/'+this.profileId)
+          .subscribe({next:ids=>this.steamIds.set(new Set(ids)),error:()=>this.steamIds.set(new Set())});
+      }
+    }
     if(changes['games']) { this.hasExternalPlaytime=this.games.some(g=>g.externalProgress?.some(p=>p.playtimeMinutes!==null)); this.updateView(false); this.calcularStats(); }
   }
   updateView(resetPage=true) {
@@ -114,6 +153,7 @@ export class GameList implements OnChanges, OnDestroy {
   }
 
   navegarParaJogo(item: any) {
+    if(this.steamIds().has(item.game.rawgId))return this.openSteam(item);
     this.router.navigate(['/game', item.game.rawgId]);
   }
 

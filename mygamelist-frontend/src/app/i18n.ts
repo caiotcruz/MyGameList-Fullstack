@@ -38,9 +38,9 @@ export function translate(value: string | null | undefined): string {
   standalone:true,
   template: `
     <div role="group" [attr.aria-label]="locale()==='en-US'?'Language':'Idioma'">
-      <button type="button" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)"
+      <button type="button" lang="pt-BR" aria-label="PT — Português (Brasil)" title="Português (Brasil)"
         [attr.aria-pressed]="locale()==='pt-BR'" (click)="select('pt-BR')">PT</button>
-      <button type="button" lang="en" aria-label="English" title="English"
+      <button type="button" lang="en" aria-label="EN — English" title="English"
         [attr.aria-pressed]="locale()==='en-US'" (click)="select('en-US')">EN</button>
     </div>`,
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -48,7 +48,7 @@ export function translate(value: string | null | undefined): string {
     :host{display:inline-flex;vertical-align:middle;align-self:center}
     div{display:flex;padding:3px;background:#101719;border:1px solid #526062;border-radius:22px}
     button{font:700 12px system-ui;cursor:pointer;border:none;border-radius:18px;background:transparent;color:#eee;min-height:32px;min-width:36px;padding:0 6px}
-    button[aria-pressed=true]{background:var(--mgl-accent,#66e6ca);color:#080d10}
+    :host button[aria-pressed=true]{background:var(--mgl-accent-strong,#126e64);color:white;opacity:1}
     button:hover{box-shadow:inset 0 0 0 1px white}
     button:focus-visible{outline:2px solid #fff;outline-offset:1px}
   `

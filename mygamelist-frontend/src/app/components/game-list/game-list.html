@@ -20,21 +20,21 @@
     <span class="library-count" aria-live="polite">{{filteredGames.length}} {{ tr('de') }} {{games.length}} {{ tr('jogos') }}</span>
   </section>
   <div class="list-header-pro" *ngIf="games.length > 0">
-    <div class="header-col sortable" (click)="ordenar('title')">
+    <button type="button" mglAction class="header-col sortable" (click)="ordenar('title')">
       {{ tr('Nome do Jogo') }} <span class="sort-icon">{{ getSortIcon('title') }}</span>
-    </div>
+    </button>
 
     <div class="header-info-group">
       <button class="btn-reset-sort" *ngIf="sortColumn" (click)="limparOrdenacao()">
         <span class="fa-solid fa-xmark"></span> {{ tr('Ordem Padrão') }}
       </button>
 
-      <div class="header-col sortable" (click)="ordenar('status')">
+      <button type="button" mglAction class="header-col sortable" (click)="ordenar('status')">
         Status <span class="sort-icon">{{ getSortIcon('status') }}</span>
-      </div>
-      <div class="header-col sortable" (click)="ordenar('score')">
+      </button>
+      <button type="button" mglAction class="header-col sortable" (click)="ordenar('score')">
         {{ tr('Nota') }} <span class="sort-icon">{{ getSortIcon('score') }}</span>
-      </div>
+      </button>
       <div class="header-col">{{ tr('Ações') }}</div>
     </div>
   </div>
@@ -46,13 +46,19 @@
          (click)="navegarParaJogo(item)">
       <div class="card-left">
         <div class="poster-vessel">
-          <img [src]="item.game.coverUrl || item.game.background_image">
+          <img alt="" [src]="item.game.coverUrl || item.game.background_image">
           <div class="fav-icon" *ngIf="item.favorite">
             <span class="fa-solid fa-star"></span>
           </div>
         </div>
         <div class="game-info-vessel">
-          <h4>{{ item.game.title }}</h4>
+          <h4>
+            @if(steamIds().has(item.game.rawgId)){
+              <button type="button" class="steam-title" aria-haspopup="dialog" (click)="openSteam(item,$event)">{{item.game.title}}</button>
+            }@else{
+              <a class="mgl-link" [routerLink]="['/game',item.game.rawgId]" (click)="$event.stopPropagation()">{{ item.game.title }}</a>
+            }
+          </h4>
           <div class="game-meta-pills">
             <app-platform-badge [platform]="item.platform"></app-platform-badge>
             <span class="status-pill" *ngIf="isOwner && item.hidden"><span class="fa-solid fa-lock" aria-hidden="true"></span> {{ tr('Só você') }}</span>
@@ -60,7 +66,12 @@
             <span class="score-pill" *ngIf="(item.score || 0) > 0">
               <span class="fa-solid fa-star text-warning"></span> {{ item.score }}
             </span>
-            <button class="review-pill-btn" *ngIf="item.review" (click)="lerReview(item, $event)">
+            @if(steamIds().has(item.game.rawgId)){
+              <button type="button" class="steam-trigger" [attr.aria-label]="tr('Progresso Steam')+' · '+item.game.title" (click)="openSteam(item,$event)">
+                <i class="fa-brands fa-steam" aria-hidden="true"></i> Steam
+              </button>
+            }
+            <button class="review-pill-btn" [attr.aria-label]="tr('Ler review de')+' '+item.game.title" *ngIf="item.review" (click)="lerReview(item, $event)">
               <span class="fa-solid fa-file-lines"></span>
             </button>
           </div>
@@ -68,7 +79,7 @@
       </div>
 
       <div class="card-right" *ngIf="isOwner">
-        <button class="action-trigger favorite-btn"
+        <button class="action-trigger favorite-btn" [attr.aria-pressed]="!!item.favorite"
                 (click)="toggleFavorite(item, $event)"
                 [class.active]="item.favorite"
                 type="button"
@@ -107,11 +118,35 @@
     <p>{{ tr('Nenhum jogo encontrado nesta jornada.') }}</p>
   </div>
 
-  <div class="modal-blur" *ngIf="reviewSelecionada" (click)="fecharReview()">
+  @if(steamGame();as g){
+    <dialog mglModal class="steam-progress" aria-labelledby="steam-game-heading" (cancel)="$event.preventDefault();closeSteam()">
+      <small>{{tr('Progresso Steam')}}</small>
+      <h2 id="steam-game-heading">{{g.title}}</h2>
+      <div role="status">
+        @if(progress();as p){
+          @if(p.minutes!==null){<p>{{tr('Tempo de jogo')}} · <b>{{hours(p.minutes)}}</b></p>}
+          @if(p.badges?.length){
+            <p>{{tr('Conquistas obtidas')}} · <b>{{earned.length}} / {{p.badges?.length}}</b></p>
+            <progress [max]="p.badges?.length || 1" [value]="earned.length" [attr.aria-label]="tr('Conquistas obtidas')"></progress>
+          }@else{<p>{{tr('Sem dados de conquistas')}}</p>}
+        }@else{<p>{{unavailable()?tr('Progresso indisponível.'):tr('Carregando…')}}</p>}
+      </div>
+      @if(earned.length){
+        <ul tabindex="0" [attr.aria-label]="tr('Conquistas obtidas')">
+          @for(badge of earned;track $index){<li><i class="fa-solid fa-trophy" aria-hidden="true"></i> {{badge.name}}</li>}
+        </ul>
+      }
+      <footer><a [routerLink]="['/game',g.rawgId]">{{tr('Ver página do jogo')}}</a>
+        <button type="button" (click)="closeSteam()">{{tr('Fechar')}}</button>
+      </footer>
+    </dialog>
+  }
+  <dialog mglModal aria-labelledby="game-list-reviewSelecionada" (cancel)="$event.preventDefault(); fecharReview()"
+       class="modal-blur" *ngIf="reviewSelecionada" (click)="fecharReview()">
     <div class="modal-glass-card review-modal" (click)="$event.stopPropagation()">
 
       <div class="review-header-pop">
-        <h3>{{ reviewSelecionada.title }}</h3>
+        <h3 id="game-list-reviewSelecionada">{{ reviewSelecionada.title }}</h3>
         <span class="score-pop" *ngIf="reviewSelecionada.score > 0">
           <span class="fa-solid fa-star"></span> {{ reviewSelecionada.score }}/10
         </span>
@@ -119,10 +154,10 @@
 
       <div class="review-body-pop">
 
-        <div class="spoiler-warning-glass" *ngIf="reviewSelecionada.isSpoiler && !reviewSelecionada.showSpoilerText" (click)="toggleSpoilerReviewModal()">
+        <button type="button" mglAction class="spoiler-warning-glass" *ngIf="reviewSelecionada.isSpoiler && !reviewSelecionada.showSpoilerText" (click)="toggleSpoilerReviewModal()">
           <span class="fa-solid fa-eye-slash spoiler-icon"></span>
           <span class="spoiler-text">{{ tr('Contém spoilers •') }} <strong>{{ tr('Clique para ver') }}</strong></span>
-        </div>
+        </button>
 
         <div class="review-text-container" *ngIf="!reviewSelecionada.isSpoiler || reviewSelecionada.showSpoilerText">
           <p class="review-quote-text">"{{ reviewSelecionada.text }}"</p>
@@ -137,16 +172,18 @@
 
       <button class="btn-save-glow" (click)="fecharReview()">{{ tr('Fechar') }}</button>
     </div>
-  </div>
+  </dialog>
 
-  <div class="modal-blur" *ngIf="isModalOpen" (click)="fecharModal()">
+  <dialog mglModal aria-labelledby="game-list-isModalOpen" (cancel)="$event.preventDefault(); fecharModal()"
+       class="modal-blur" *ngIf="isModalOpen" (click)="fecharModal()">
     <div class="modal-glass-card" (click)="$event.stopPropagation()">
-      <h3 class="modal-title">{{ tr('Editar') }} {{ editingGame.title }}</h3>
+      <a class="safety-link" *ngIf="editingGame.platform==='STEAM'" routerLink="/steam" [queryParams]="{game:editingGame.rawgId}">Steam ↗</a>
+      <h3 id="game-list-isModalOpen" class="modal-title">{{ tr('Editar') }} {{ editingGame.title }}</h3>
 
       <div class="flex-fields-row">
         <div class="field-box small-field">
-          <label>Status</label>
-          <select [(ngModel)]="editingGame.status" (ngModelChange)="preserveDraft()">
+          <label for="game-list-status">Status</label>
+          <select id="game-list-status" [(ngModel)]="editingGame.status" (ngModelChange)="preserveDraft()">
             <option value="PLAYING">{{ tr('Jogando') }}</option>
             <option value="COMPLETED">{{ tr('Zerado') }}</option>
             <option value="PLATINUM">{{ tr('Platinado') }}</option>
@@ -155,14 +192,14 @@
           </select>
         </div>
         <div class="field-box tiny-field" *ngIf="editingGame.status !== 'PLAN_TO_PLAY'">
-          <label>{{ tr('Nota') }}</label>
-          <input type="number" [(ngModel)]="editingGame.score" (ngModelChange)="preserveDraft()" (change)="validarScore()" min="0" max="10">
+          <label for="game-list-score">{{ tr('Nota') }}</label>
+          <input id="game-list-score" type="number" [(ngModel)]="editingGame.score" (ngModelChange)="preserveDraft()" (change)="validarScore()" min="0" max="10">
         </div>
       </div>
 
       <div class="field-box" *ngIf="editingGame.status !== 'PLAN_TO_PLAY'">
-        <label>Review</label>
-        <textarea [(ngModel)]="editingGame.review" (ngModelChange)="preserveDraft()" [attr.maxlength]="limits.REVIEW" rows="8"></textarea>
+        <label for="game-list-review">Review</label>
+        <textarea id="game-list-review" [(ngModel)]="editingGame.review" (ngModelChange)="preserveDraft()" [attr.maxlength]="limits.REVIEW" rows="8"></textarea>
         <small class="text-counter">{{ editingGame.review?.length || 0 }} / {{ limits.REVIEW }} {{ tr('caracteres') }}</small>
       </div>
 
@@ -186,14 +223,15 @@
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 
-  <div class="modal-blur" *ngIf="gameParaRemover" (click)="cancelarRemocao()">
+  <dialog mglModal aria-labelledby="game-list-gameParaRemover" (cancel)="$event.preventDefault(); cancelarRemocao()"
+       class="modal-blur" *ngIf="gameParaRemover" (click)="cancelarRemocao()">
     <div class="modal-glass-card confirm-modal" (click)="$event.stopPropagation()">
       <div class="confirm-icon">
         <span class="fa-solid fa-triangle-exclamation"></span>
       </div>
-      <h3 class="modal-title">{{ tr('Remover Jogo?') }}</h3>
+      <h3 id="game-list-gameParaRemover" class="modal-title">{{ tr('Remover Jogo?') }}</h3>
       <p class="confirm-text">
         {{ tr('Você tem certeza que deseja remover') }} <strong>{{ gameParaRemover.game.title }}</strong> {{ tr('da sua coleção? Esta ação não pode ser desfeita.') }}
       </p>
@@ -202,5 +240,5 @@
         <button class="btn-confirm-delete" (click)="confirmarRemocao()">{{ tr('Sim, Remover') }}</button>
       </div>
     </div>
-  </div>
+  </dialog>
 </div>

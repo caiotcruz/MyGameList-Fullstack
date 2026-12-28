@@ -6,13 +6,13 @@
 
     <p class="form-error" role="alert" *ngIf="listError">{{ tr(listError) }}</p>
     <div class="conversations-list" *ngIf="conversations.length > 0">
-      <div class="conversation-item"
+      <button type="button" mglAction class="conversation-item"
            *ngFor="let c of conversations"
            [class.active]="activeUserId === c.otherUser.id"
            [class.unread]="c.unreadCount > 0"
            (click)="abrirConversa(c.otherUser.id, c.otherUser.name, c.otherUser.profilePicture)">
         <div class="avatar-mini">
-          <img *ngIf="c.otherUser.profilePicture" [mglAvatar]="c.otherUser.profilePicture">
+          <img alt="" *ngIf="c.otherUser.profilePicture" [mglAvatar]="c.otherUser.profilePicture">
           <span *ngIf="!c.otherUser.profilePicture">{{ c.otherUser.name.charAt(0) }}</span>
         </div>
         <div class="conversation-info">
@@ -27,7 +27,7 @@
             <span class="unread-badge" *ngIf="c.unreadCount > 0">{{ c.unreadCount }}</span>
           </div>
         </div>
-      </div>
+      </button>
     </div>
 
     <div class="empty-conversations" *ngIf="!isLoadingList && conversations.length === 0">
@@ -41,13 +41,13 @@
         {{ conversations.length === 0 ? tr('Comece uma conversa') : tr('Outras pessoas') }}
       </span>
       <div class="contacts-grid">
-        <div class="contact-card" *ngFor="let contact of contacts" (click)="abrirConversa(contact.id, contact.name, contact.profilePicture)">
+        <button type="button" mglAction class="contact-card" *ngFor="let contact of contacts" (click)="abrirConversa(contact.id, contact.name, contact.profilePicture)">
           <div class="avatar-mini">
-            <img *ngIf="contact.profilePicture" [mglAvatar]="contact.profilePicture">
+            <img alt="" *ngIf="contact.profilePicture" [mglAvatar]="contact.profilePicture">
             <span *ngIf="!contact.profilePicture">{{ contact.name.charAt(0) }}</span>
           </div>
           <span class="contact-name">{{ contact.name }}</span>
-        </div>
+        </button>
       </div>
     </div>
 
@@ -57,17 +57,17 @@
     </div>
   </aside>
 
-  <main class="thread-panel">
+  <section class="thread-panel" [attr.aria-label]="activeUserName || tr('Mensagens')" tabindex="-1" id="active-thread">
     <ng-container *ngIf="activeUserId; else noThreadSelected">
       <div class="thread-header">
         <div class="thread-user">
           <div class="avatar-mini">
-            <img *ngIf="activeUserAvatar" [mglAvatar]="activeUserAvatar">
+            <img alt="" *ngIf="activeUserAvatar" [mglAvatar]="activeUserAvatar">
             <span *ngIf="!activeUserAvatar">{{ activeUserName.charAt(0) }}</span>
           </div>
           <span class="thread-user-name">{{ activeUserName }}</span>
         </div>
-        <button class="btn-close-thread" (click)="fecharThread()">
+        <button class="btn-close-thread" aria-label="{{ tr('Fechar conversa') }}" (click)="fecharThread()">
           <span class="fa-solid fa-xmark"></span>
         </button>
       </div>
@@ -75,7 +75,7 @@
       <app-safety-actions *ngIf="!threadError && activeUserId>0" targetType="USER" [targetId]="activeUserId" [ownerId]="activeUserId" [allowBlock]="true" (blocked)="onBlocked()" />
       <p class="form-error" role="alert" *ngIf="threadError">{{ tr(threadError) }}</p>
       <p class="draft-note" *ngIf="!canSend && !isLoadingThread && !threadError">{{activeUserId<0 ? tr('Conta excluída. Apenas as suas mensagens foram mantidas.') : tr('Esta pessoa não está recebendo mensagens suas no momento.')}}</p>
-      <div class="thread-scroll" #threadScroll>
+      <div class="thread-scroll" role="log" tabindex="0" [attr.aria-label]="activeUserName" #threadScroll>
         <button type="button" class="safety-link" *ngIf="nextBefore" [disabled]="loadingOlder" (click)="carregarAnteriores()">{{loadingOlder ? tr('Carregando…') : tr('Mensagens anteriores')}}</button>
         <div class="loading-thread" *ngIf="isLoadingThread">
           <div class="spinner-neon-small"></div>
@@ -113,5 +113,5 @@
         <p>{{ tr('Selecione uma conversa ou comece uma nova') }}</p>
       </div>
     </ng-template>
-  </main>
+  </section>
 </div>

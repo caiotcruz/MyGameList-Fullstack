@@ -24,6 +24,9 @@ export class Lists {
     return this.http.get<Card[]>(this.url+(game?'?game='+game:'?profile='+profile));
   }
   create(form:Form,game:number){return this.http.post<number>(this.url+(game?'?game='+game:''),form);}
+  publish(id:number,revision:number,text:string,spoiler:boolean,sensitive:boolean){
+    return this.http.post<number>(this.url+'/'+id+'/share',{revision,text,spoiler,sensitive});
+  }
   detail(id:number){return this.http.get<Detail>(this.url+'/'+id);}
   edit(id:number,form:Form){return this.http.put<void>(this.url+'/'+id,form);}
   delete(id:number,revision:number){return this.http.delete<void>(this.url+'/'+id+'?revision='+revision);}

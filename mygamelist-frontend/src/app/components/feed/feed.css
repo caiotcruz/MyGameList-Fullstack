@@ -403,3 +403,5 @@ button:disabled { cursor:default; opacity:.58; }
   .filters select { flex:1; min-width:136px; }
   .inline-editor { padding:8px; }
 }
+
+.shared-list{display:flex;gap:.8rem;align-items:center;padding:1rem;margin:.8rem 0;border:1px solid #ffffff30;border-radius:14px;background:#080d12;color:var(--mgl-accent);font-weight:650;text-decoration:none}.shared-list span{margin-left:auto}.shared-list:hover{border-color:currentColor}

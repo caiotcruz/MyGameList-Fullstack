@@ -33,7 +33,7 @@
   <div class="activity-card-glass" *ngFor="let item of activities">
 
     <div class="game-cover-wrapper" *ngIf="item.game">
-      <img [src]="item.game.coverUrl" class="game-cover" [routerLink]="['/game', item.game.rawgId]">
+      <a class="mgl-link" [routerLink]="['/game', item.game.rawgId]"><img [src]="item.game.coverUrl" class="game-cover" [alt]="item.game.title"></a>
 
       <div class="rating-badge" *ngIf="temNota(item)">
         {{ getRatingValue(item) || item.ratingValue }}
@@ -43,13 +43,13 @@
     <div class="activity-body">
       <div class="activity-info">
         <p class="activity-text">
-          <span class="user-link" [routerLink]="['/profile', item.user.id]">{{ item.user.name }}</span>
+          <a mglLink class="user-link" [routerLink]="['/profile', item.user.id]">{{ item.user.name }}</a>
 
           <span class="action-tag">
             {{ hasAction(item,'POST') ? (item.game ? tr('publicou sobre') : tr('publicou')) : hasAction(item,'ADDED_TO_LIST') ? tr('adicionou à biblioteca') : tr('atualizou') }}
           </span>
 
-          <span class="game-link" *ngIf="item.game" [routerLink]="['/game', item.game.rawgId]">{{ item.game.title }}</span>
+          <a mglLink class="game-link" *ngIf="item.game" [routerLink]="['/game', item.game.rawgId]">{{ item.game.title }}</a>
         </p>
 
         <div class="combo-details">
@@ -89,6 +89,12 @@
           <div class="review-text-container" *ngIf="!item.reviewSpoiler || item.showSpoilerText">
             @if(hasAction(item,'POST')){
               <p class="post-body">{{item.expanded ? item.reviewText : (item.reviewText | slice:0:600)}}{{!item.expanded && item.reviewText.length>600?'…':''}}</p>
+              @if(item.customListId){
+                <a class="shared-list" [routerLink]="['/lists',item.customListId]">
+                  <i aria-hidden="true" class="fa-solid fa-layer-group"></i>
+                  {{tr('Abrir lista personalizada')}} <span aria-hidden="true">→</span>
+                </a>
+              }
               @if(item.reviewText.length>600){
                 <button type="button" class="more" (click)="item.expanded=!item.expanded">{{item.expanded?tr('Mostrar menos'):tr('Ler mais')}}</button>
               }
@@ -106,14 +112,14 @@
       </div>
 
       <div class="activity-actions">
-        <button class="action-btn" [class.active-like]="item.likedByMe" (click)="toggleLike(item)">
+        <button class="action-btn" [class.active-like]="item.likedByMe" [attr.aria-pressed]="item.likedByMe" aria-label="{{ tr('Curtir') }} {{item.likesCount || 0}}" (click)="toggleLike(item)">
           <span class="icon">
             <span [className]="item.likedByMe ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></span>
           </span>
           <span class="count">{{ item.likesCount || 0 }}</span>
         </button>
 
-        <button class="action-btn" (click)="toggleComments(item)">
+        <button class="action-btn" [attr.aria-expanded]="!!item.showComments" aria-label="{{ tr('Comentários') }} {{item.comments?.length || 0}}" (click)="toggleComments(item)">
           <span class="icon">
             <span class="fa-solid fa-comment"></span>
           </span>

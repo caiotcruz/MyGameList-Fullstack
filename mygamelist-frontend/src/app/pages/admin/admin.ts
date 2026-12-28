@@ -25,7 +25,7 @@ export class Admin implements OnInit {
   roleName(role:Role){return this.roles[role];}
   readonly singular={OPEN:'Aberta',REVIEWING:'Em análise',RESOLVED:'Resolvida',DISMISSED:'Descartada'};
   readonly states=Object.keys(this.labels) as Status[];
-  readonly reasons:Record<string,string>={SPAM:'Spam',HARASSMENT:'Assédio',HATE:'Discurso de ódio',INAPPROPRIATE:'Conteúdo impróprio',OTHER:'Outro'};
+  readonly reasons:Record<string,string>={SPAM:'Spam',UNTAGGED_SPOILER:'Spoiler sem aviso',HARASSMENT:'Assédio',HATE:'Discurso de ódio',INAPPROPRIATE:'Conteúdo impróprio',OTHER:'Outro'};
   readonly types:Record<string,string>={USER:'Perfil',ACTIVITY:'Publicação',COMMENT:'Comentário',REVIEW:'Avaliação',MESSAGE:'Mensagem',CUSTOM_LIST:'Lista',LIST_COMMENT:'Comentário em lista'};
   readonly icons:Record<string,string>={USER:'user',ACTIVITY:'newspaper',COMMENT:'comment',REVIEW:'star',MESSAGE:'envelope',CUSTOM_LIST:'list',LIST_COMMENT:'comments'};
   readonly reasonsList=Object.keys(this.reasons);

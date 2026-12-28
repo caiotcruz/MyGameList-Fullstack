@@ -42,7 +42,7 @@
             <div class="meta-score">{{ data.metacritic }}</div>
           </div>
 
-          <div class="user-status-glass" (click)="abrirModal()">
+          <button type="button" mglAction class="user-status-glass" (click)="abrirModal()">
             <div class="status-icon-box">
               <span>
                 <span [className]="data.userStatus ? 'fa-solid fa-check text-success' : 'fa-solid fa-plus'"></span>
@@ -55,7 +55,7 @@
               <span class="status-subtext" *ngIf="data.userScore > 0">{{ tr('Sua nota:') }} <strong>{{ data.userScore }}/10</strong></span>
               <span class="status-subtext" *ngIf="!data.userStatus">{{ tr('Toque para configurar') }}</span>
             </div>
-          </div>
+          </button>
         </div>
         <app-list-shelf [game]="data.externalId" [owner]="true" [hiddenGame]="!!data.myHidden" />
       </div>
@@ -77,19 +77,19 @@
       </span>
 
       <div class="screenshots-strip" *ngIf="screenshots.length > 0">
-        <div class="screenshot-thumb" *ngFor="let shot of screenshots; let i = index" (click)="openLightbox(i)">
+        <button type="button" mglAction class="screenshot-thumb" [attr.aria-label]="tr('Capturas de tela') + ' ' + (i+1)" *ngFor="let shot of screenshots; let i = index" (click)="openLightbox(i)">
           <img [src]="shot.image" alt="Screenshot">
-        </div>
+        </button>
       </div>
 
       <div class="trailers-strip" *ngIf="trailers.length > 0">
-        <div class="trailer-thumb" *ngFor="let trailer of trailers" (click)="playTrailer(trailer)">
+        <button type="button" mglAction class="trailer-thumb" *ngFor="let trailer of trailers" (click)="playTrailer(trailer)">
           <img [src]="trailer.previewImage" alt="Trailer">
           <div class="play-overlay">
             <span class="fa-solid fa-play"></span>
           </div>
           <span class="trailer-name">{{ trailer.name }}</span>
-        </div>
+        </button>
       </div>
     </div>
   </div>
@@ -140,8 +140,8 @@
         <span class="fa-solid fa-chart-line icon-margin"></span> {{ tr('Distribuição de Notas da Comunidade') }}
       </span>
 
-      <div class="chart-main-area">
-        <div class="chart-bar-vessel" *ngFor="let bar of chartData; trackBy: trackByScore">
+      <div class="chart-main-area" tabindex="0" role="group" aria-label="{{ tr('Distribuição de Notas') }}">
+        <div class="chart-bar-vessel" role="img" aria-label="{{ tr('Nota') }} {{bar.score}}: {{bar.count}}" *ngFor="let bar of chartData; trackBy: trackByScore">
           <div class="bar-outer">
             <div class="bar-inner" [style.height.%]="bar.heightPc">
               <span class="count-pop" *ngIf="bar.count > 0">{{ bar.count }}</span>
@@ -162,7 +162,7 @@
     <div class="related-block" *ngIf="additions.length > 0">
       <span class="related-subheader">{{ tr('Edições e DLCs') }}</span>
       <div class="related-strip">
-        <div class="related-card" *ngFor="let item of additions" [routerLink]="['/game', item.rawgId]">
+        <a mglLink class="related-card" *ngFor="let item of additions" [routerLink]="['/game', item.rawgId]">
           <img [src]="item.backgroundImage || 'no-image.svg'" [alt]="item.name">
           <div class="related-info">
             <span class="related-name">{{ item.name }}</span>
@@ -170,14 +170,14 @@
               <span class="fa-solid fa-star"></span> {{ item.metacritic }}
             </span>
           </div>
-        </div>
+        </a>
       </div>
     </div>
 
     <div class="related-block" *ngIf="series.length > 0">
       <span class="related-subheader">{{ tr('Jogos da Série') }}</span>
       <div class="related-strip">
-        <div class="related-card" *ngFor="let item of series" [routerLink]="['/game', item.rawgId]">
+        <a mglLink class="related-card" *ngFor="let item of series" [routerLink]="['/game', item.rawgId]">
           <img [src]="item.backgroundImage || 'no-image.svg'" [alt]="item.name">
           <div class="related-info">
             <span class="related-name">{{ item.name }}</span>
@@ -185,7 +185,7 @@
               <span class="fa-solid fa-star"></span> {{ item.metacritic }}
             </span>
           </div>
-        </div>
+        </a>
       </div>
     </div>
   </div>
@@ -221,26 +221,26 @@
     <div class="reviews-stack" *ngIf="data.latestReviews.length > 0">
       <div class="review-card-glass" *ngFor="let rev of data.latestReviews">
         <div class="rev-header">
-          <div class="user-pill" [routerLink]="['/profile', rev.userId]">
+          <a mglLink class="user-pill" [routerLink]="['/profile', rev.userId]">
             <div class="avatar-mini clickable">
-              <img *ngIf="rev.userAvatar" [mglAvatar]="rev.userAvatar">
+              <img alt="" *ngIf="rev.userAvatar" [mglAvatar]="rev.userAvatar">
               <span *ngIf="!rev.userAvatar">{{ rev.userName.charAt(0) }}</span>
             </div>
             <div class="user-details">
               <strong class="reviewer-name user-link">{{ rev.userName }}</strong>
               <span class="review-date">{{ rev.date | date:tr('dd MMM yyyy'):undefined:tr('pt-BR') }}</span>
             </div>
-          </div>
+          </a>
           <div class="rev-score-badge" [style.color]="getScoreColor(rev.score)">
             {{ rev.score }}/10
           </div>
         </div>
 
         <div class="review-body-box">
-          <div class="spoiler-warning-glass" *ngIf="rev.isSpoiler && !rev.showSpoilerText" (click)="toggleSpoiler(rev)">
+          <button type="button" mglAction class="spoiler-warning-glass" *ngIf="rev.isSpoiler && !rev.showSpoilerText" (click)="toggleSpoiler(rev)">
             <span class="fa-solid fa-eye-slash spoiler-icon"></span>
             <span class="spoiler-text">{{ tr('Contém spoilers •') }} <strong>{{ tr('Clique para ver') }}</strong></span>
-          </div>
+          </button>
 
           <div class="review-text-container" *ngIf="!rev.isSpoiler || rev.showSpoilerText">
             <p class="rev-text">"{{ rev.review }}"</p>
@@ -255,10 +255,10 @@
         <div class="rev-footer">
           <app-safety-actions targetType="REVIEW" [targetId]="rev.reviewId" [ownerId]="rev.userId" />
           <div class="vote-group">
-            <button class="vote-btn" [class.active-like]="rev.myVote === 'LIKE'" (click)="votar(rev, 'LIKE')">
+            <button class="vote-btn" aria-label="{{ tr('Curtir') }}" [attr.aria-pressed]="rev.myVote === 'LIKE'" [class.active-like]="rev.myVote === 'LIKE'" (click)="votar(rev, 'LIKE')">
               <span class="fa-solid fa-thumbs-up"></span> {{ rev.likesCount }}
             </button>
-            <button class="vote-btn" [class.active-dislike]="rev.myVote === 'DISLIKE'" (click)="votar(rev, 'DISLIKE')">
+            <button class="vote-btn" aria-label="{{ tr('Não curtir') }}" [attr.aria-pressed]="rev.myVote === 'DISLIKE'" [class.active-dislike]="rev.myVote === 'DISLIKE'" (click)="votar(rev, 'DISLIKE')">
               <span class="fa-solid fa-thumbs-down"></span> {{ rev.dislikesCount }}
             </button>
           </div>
@@ -279,42 +279,45 @@
   </div>
 </div>
 
-<div class="modal-blur lightbox-blur" *ngIf="lightboxIndex !== null" (click)="closeLightbox()">
-  <button type="button" class="lightbox-nav lightbox-prev" (click)="prevScreenshot($event)">
+<dialog mglModal aria-label="{{ tr('Capturas de tela') }}" (cancel)="$event.preventDefault(); closeLightbox()"
+       class="modal-blur lightbox-blur" *ngIf="lightboxIndex !== null" (click)="closeLightbox()">
+  <button type="button" class="lightbox-nav lightbox-prev" aria-label="{{ tr('Anterior') }}" (click)="prevScreenshot($event)">
     <span class="fa-solid fa-chevron-left"></span>
   </button>
 
   <img [src]="screenshots[lightboxIndex].image" class="lightbox-image" (click)="$event.stopPropagation()" alt="{{ tr('Screenshot ampliada') }}">
 
-  <button type="button" class="lightbox-nav lightbox-next" (click)="nextScreenshot($event)">
+  <button type="button" class="lightbox-nav lightbox-next" aria-label="{{ tr('Próxima') }}" (click)="nextScreenshot($event)">
     <span class="fa-solid fa-chevron-right"></span>
   </button>
 
-  <button type="button" class="lightbox-close" (click)="closeLightbox()">
+  <button type="button" class="lightbox-close" aria-label="{{ tr('Fechar') }}" (click)="closeLightbox()">
     <span class="fa-solid fa-xmark"></span>
   </button>
-</div>
+</dialog>
 
-<div class="modal-blur" *ngIf="activeTrailer" (click)="closeTrailer()">
+<dialog mglModal aria-label="{{ tr('Trailer') }}" (cancel)="$event.preventDefault(); closeTrailer()"
+       class="modal-blur" *ngIf="activeTrailer" (click)="closeTrailer()">
   <div class="trailer-modal-card" (click)="$event.stopPropagation()">
     <video [src]="activeTrailer.videoUrl" controls autoplay class="trailer-video"></video>
-    <button type="button" class="lightbox-close" (click)="closeTrailer()">
+    <button type="button" class="lightbox-close" aria-label="{{ tr('Fechar') }}" (click)="closeTrailer()">
       <span class="fa-solid fa-xmark"></span>
     </button>
   </div>
-</div>
+</dialog>
 
-<div class="modal-blur" *ngIf="isModalOpen" (click)="fecharModal()">
+<dialog mglModal aria-labelledby="game-details-isModalOpen" (cancel)="$event.preventDefault(); fecharModal()"
+       class="modal-blur" *ngIf="isModalOpen" (click)="fecharModal()">
   <div class="modal-glass-card" (click)="$event.stopPropagation()">
-    <h3 class="modal-title">{{ data?.userStatus ? tr('Editar Jogo') : tr('Adicionar Jogo') }}</h3>
+    <h3 id="game-details-isModalOpen" class="modal-title">{{ data?.userStatus ? tr('Editar Jogo') : tr('Adicionar Jogo') }}</h3>
     <p class="game-subtitle-highlight">{{ data?.title }}</p>
 
     <div class="flex-fields-row">
       <div class="field-box small-field">
-        <label>Status</label>
+        <label for="game-details-status">Status</label>
 
         <div class="select-container">
-          <select [(ngModel)]="editingGame.status" (ngModelChange)="preserveDraft()" (change)="verificarStatus()">
+          <select id="game-details-status" [(ngModel)]="editingGame.status" (ngModelChange)="preserveDraft()" (change)="verificarStatus()">
             <option value="PLAN_TO_PLAY">{{ tr('Planejo Jogar') }}</option>
             <option value="PLAYING">{{ tr('Jogando') }}</option>
             <option value="COMPLETED">{{ tr('Zerado') }}</option>
@@ -325,14 +328,14 @@
       </div>
 
       <div class="field-box tiny-field" *ngIf="editingGame.status !== 'PLAN_TO_PLAY'">
-        <label>{{ tr('Nota') }}</label>
-        <input type="number" min="0" max="10" [(ngModel)]="editingGame.score" (ngModelChange)="preserveDraft()" (change)="validarScore()">
+        <label for="game-details-score">{{ tr('Nota') }}</label>
+        <input id="game-details-score" type="number" min="0" max="10" [(ngModel)]="editingGame.score" (ngModelChange)="preserveDraft()" (change)="validarScore()">
       </div>
     </div>
 
     <div class="field-box" *ngIf="editingGame.status !== 'PLAN_TO_PLAY'">
-      <label>{{ tr('Review Rápido') }}</label>
-      <textarea rows="8" [(ngModel)]="editingGame.review" (ngModelChange)="preserveDraft()" [attr.maxlength]="limits.REVIEW" placeholder="{{ tr('O que achou desse título?') }}"></textarea>
+      <label for="game-details-review">{{ tr('Review Rápido') }}</label>
+      <textarea id="game-details-review" rows="8" [(ngModel)]="editingGame.review" (ngModelChange)="preserveDraft()" [attr.maxlength]="limits.REVIEW" placeholder="{{ tr('O que achou desse título?') }}"></textarea>
         <small class="text-counter">{{ editingGame.review?.length || 0 }} / {{ limits.REVIEW }} {{ tr('caracteres') }}</small>
     </div>
 
@@ -355,4 +358,4 @@
       </button>
     </div>
   </div>
-</div>
+</dialog>

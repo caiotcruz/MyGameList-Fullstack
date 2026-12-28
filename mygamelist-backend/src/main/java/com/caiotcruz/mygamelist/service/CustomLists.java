@@ -16,6 +16,36 @@ public class CustomLists {
     private final CommunitySafety safety;
     private final UserLocks locks;
     private final GameService games;
+    private final com.caiotcruz.mygamelist.repository.ActivityRepository activities;
+
+    public record Share(@NotNull @PositiveOrZero Long revision,@NotNull @Size(max=5000) String text,
+                        boolean spoiler,boolean sensitive) {}
+
+    @Transactional
+    public long share(long id,Share form) {
+        var owner=safety.me();
+        locks.lock(owner.getId());
+        var info=access(id,owner.getId(),true,true);
+        check(info,form.revision());
+        if(!info.published())throw missing();
+        if(Boolean.TRUE.equals(db.queryForObject("""
+            SELECT EXISTS(SELECT 1 FROM tb_activities WHERE custom_list_id=? AND NOT is_private)
+            """,Boolean.class,id)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Esta lista já está no feed.");
+        var post=new com.caiotcruz.mygamelist.model.Activity();
+        post.setUser(owner);
+        post.setType(com.caiotcruz.mygamelist.model.enums.ActivityType.POST);
+        post.setGroupId(UUID.randomUUID().toString());
+        post.setCustomListId(id);
+        post.setDetail(form.text().isBlank()?info.title():form.text().strip());
+        post.setSpoiler(form.spoiler());
+        post.setSensitive(form.sensitive());
+        return activities.save(post).getId();
+    }
+
+    private void retireShare(long id) {
+        db.update("UPDATE tb_activities SET is_private=true,detail=NULL WHERE custom_list_id=? AND NOT is_private",id);
+    }
 
     public record Form(@NotBlank @Size(max=100) String title, @NotNull @Size(max=1500) String description,
                        @NotNull Boolean published, @NotNull @PositiveOrZero Long revision) {}
@@ -137,6 +167,7 @@ public class CustomLists {
     @Transactional
     public void edit(long id,Form form) {
         check(access(id,safety.me().getId(),true,true),form.revision());
+        if(!form.published())retireShare(id);
         db.update("""
             UPDATE tb_custom_lists SET title=?,description=?,published=?,revision=revision+1,updated_at=now()
             WHERE id=?
@@ -146,6 +177,7 @@ public class CustomLists {
     @Transactional
     public void delete(long id,long revision) {
         check(access(id,safety.me().getId(),true,true),revision);
+        retireShare(id);
         db.update("DELETE FROM tb_custom_lists WHERE id=?",id);
     }
 

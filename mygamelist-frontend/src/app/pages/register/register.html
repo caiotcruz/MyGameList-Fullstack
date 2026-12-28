@@ -3,7 +3,7 @@
     <span class="fa-solid fa-xmark"></span>
   </button>
   <app-language />
-  <h2 class="brand-logo" (click)="router.navigate(['/'])">MyGameList</h2>
+  <h1 class="brand-logo"><a class="mgl-link" href="/">MyGameList</a></h1>
   <h2>{{ tr('Junte-se a nós') }}</h2>
   <span class="subtitle">{{ tr('Crie sua conta no MyGameList') }}</span>
 
@@ -12,7 +12,7 @@
   <div class="form-group">
     <label for="name">{{ tr('Nome de usuário') }}</label>
     <input
-      id="name"
+      id="name" autocomplete="name"
       type="text"
       [(ngModel)]="name" [attr.maxlength]="limits.NAME"
       (input)="errorMessage = ''"
@@ -24,7 +24,7 @@
     <label for="reg-email">Email</label>
     <input
       id="reg-email"
-      type="email"
+      type="email" autocomplete="email"
       [(ngModel)]="email"
       (input)="errorMessage = ''"
       placeholder="{{ tr('seu@email.com') }}"

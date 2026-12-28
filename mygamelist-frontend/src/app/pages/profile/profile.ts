@@ -1,3 +1,4 @@
+import { Modal } from '../../modal';
 import { translate as translateUi } from '../../i18n';
 import { AvatarEditor } from '../../components/avatar-editor/avatar-editor';
 import { Avatar } from '../../shared/avatar';
@@ -31,7 +32,7 @@ import { ListShelf } from '../../components/custom-lists/list-shelf';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [AvatarEditor, Avatar, ListShelf, ProfileComparison, PlatformBadge, AchievementHint, SafetyActions, CommonModule, GameList, FormsModule, RouterModule],
+  imports: [Modal, AvatarEditor, Avatar, ListShelf, ProfileComparison, PlatformBadge, AchievementHint, SafetyActions, CommonModule, GameList, FormsModule, RouterModule],
   templateUrl: './profile.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './profile.css'

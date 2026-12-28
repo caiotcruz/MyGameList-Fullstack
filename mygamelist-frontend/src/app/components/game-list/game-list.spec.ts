@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { vi } from 'vitest';
+import { vi, onTestFinished } from 'vitest';
 import { GameList } from './game-list';
 
 describe('GameList', () => {
@@ -29,6 +29,19 @@ describe('GameList', () => {
   });
 
   it('preserves a failed review and clears its draft only after a successful retry', () => {
+    // jsdom lacks native modal APIs. Browser tests cover focus and cancellation.
+    const proto = HTMLDialogElement.prototype;
+    if (!proto.showModal) {
+      Object.assign(proto, {
+        showModal(this: HTMLDialogElement) { this.open = true; },
+        close(this: HTMLDialogElement) { this.open = false; }
+      });
+      onTestFinished(() => {
+        fixture.destroy();
+        Reflect.deleteProperty(proto, 'showModal');
+        Reflect.deleteProperty(proto, 'close');
+      });
+    }
     localStorage.setItem('userId', '991');
     component.abrirEdicao({game:{rawgId:123,title:'Fixture'}, status:'COMPLETED',score:9,review:''}, new Event('click'));
     component.editingGame.review = 'Minha review que não pode sumir';

@@ -25,32 +25,31 @@
     </a>
   </header>
 
-  <section class="trending-carousel-section" *ngIf="!hasSearch && games.length === 0 && displayTrendingGames.length > 0">
+  <section class="trending-carousel-section" *ngIf="!hasSearch && games.length === 0 && trendingGames.length > 0">
     <div class="section-title-box">
       <span class="pill-tag-neon"><span class="fa-solid fa-fire text-orange"></span> {{ tr('Em alta · últimos 30 dias') }}</span>
       <h2>{{ tr('Principais Escolhas da Comunidade') }}</h2>
     </div>
 
-    <div class="carousel-track-viewport">
+    <div class="carousel-track-viewport" role="region" tabindex="0" aria-label="{{ tr('Principais Escolhas da Comunidade') }}">
       <div class="carousel-infinite-track">
         <div class="carousel-card"
-             *ngFor="let item of displayTrendingGames; let i = index"
-             [routerLink]="['/game', item.rawgId]">
+             *ngFor="let item of trendingGames; let i = index">
 
-          <div class="card-visual-carousel">
+          <a class="card-visual-carousel recommendation-cover" [routerLink]="['/game',item.rawgId]" [attr.aria-label]="tr('Ver ') + item.title">
             <img [src]="item.coverUrl || 'no-image.svg'" alt="{{ tr('Capa') }}" />
             <div class="rank-badge">#{{ (i % 10) + 1 }}</div>
             <div class="carousel-overlay"></div>
-          </div>
+          </a>
 
           <div class="carousel-card-info">
-            <h4 class="carousel-game-title">{{ item.title }}</h4>
+            <h4 class="carousel-game-title"><a class="mgl-link" [routerLink]="['/game',item.rawgId]">{{ item.title }}</a></h4>
             <span class="interactions-count" *ngIf="item.interactionsThisMonth">
               <span class="fa-solid fa-users text-cyan"></span> {{ item.interactionsThisMonth }} {{ tr('pontos') }}
             </span>
 
             <button
-              class="btn-add-mini"
+              class="btn-add-mini" [attr.aria-label]="tr('Adicionar ') + item.title + tr(' à lista')"
               [class.already-added]="estaNaLista(item.rawgId)"
               [disabled]="estaNaLista(item.rawgId)"
               (click)="adicionar(item); $event.stopPropagation()">
@@ -85,7 +84,7 @@
         <button type="button" aria-label="{{ tr('Recomendações anteriores') }}" (click)="recommendationTrack.scrollBy({left:-300,behavior:'smooth'})">←</button>
         <button type="button" aria-label="{{ tr('Próximas recomendações') }}" (click)="recommendationTrack.scrollBy({left:300,behavior:'smooth'})">→</button>
       </div>
-      <div #recommendationTrack class="recommendation-track" tabindex="0" aria-label="{{ tr('Carrossel de recomendações') }}">
+      <div #recommendationTrack class="recommendation-track" role="region" tabindex="0" aria-label="{{ tr('Carrossel de recomendações') }}">
         <article class="carousel-card" *ngFor="let item of rec.games">
           <a class="card-visual-carousel recommendation-cover" [routerLink]="['/game', item.rawgId]" [attr.aria-label]="tr('Ver ') + item.title">
             <img [src]="item.coverUrl || 'no-image.svg'" [alt]="item.title" loading="lazy" />
@@ -103,19 +102,20 @@
   </section>
 
   <p class="form-error" role="alert" *ngIf="searchError">{{ tr(searchError) }}</p>
-  <main class="results-grid" *ngIf="games.length > 0">
+  <span class="mgl-sr" role="status">{{ hasSearch && !isLoading ? tr('Jogos encontrados: ') + games.length : '' }}</span>
+  <section class="results-grid" *ngIf="games.length > 0">
     <div class="game-card-bento" *ngFor="let game of games">
-      <div class="card-visual" [routerLink]="['/game', game.id]">
+      <a [attr.aria-label]="game.name" mglLink class="card-visual" [routerLink]="['/game', game.id]">
         <img [src]="game.background_image || game.image || 'no-image.svg'"
              class="game-poster"
              alt="{{ tr('Capa do jogo') }}">
         <div class="card-overlay">
           <span class="year-badge">{{ game.released | date:tr('yyyy'):undefined:tr('pt-BR') }}</span>
         </div>
-      </div>
+      </a>
 
       <div class="card-content">
-        <h3 class="game-title" [routerLink]="['/game', game.id]">{{ game.name }}</h3>
+        <h3 class="game-title"><a class="mgl-link" [routerLink]="['/game',game.id]">{{ game.name }}</a></h3>
 
         <button
           class="btn-add-list"
@@ -133,7 +133,7 @@
         </button>
       </div>
     </div>
-  </main>
+  </section>
 
   <div class="search-feedback" *ngIf="isLoading && games.length === 0 && hasSearch">
     <div class="pulse-loader"></div>
@@ -154,16 +154,17 @@
   </footer>
 
   <!-- MODAL DE ADIÇÃO -->
-  <div class="modal-blur" *ngIf="isModalOpen" (click)="fecharModal()">
+  <dialog mglModal aria-labelledby="search-isModalOpen" (cancel)="$event.preventDefault(); fecharModal()"
+       class="modal-blur" *ngIf="isModalOpen" (click)="fecharModal()">
     <div class="modal-glass-card" (click)="$event.stopPropagation()">
-      <h3 class="modal-title">{{ tr('Adicionar Jogo') }}</h3>
+      <h3 id="search-isModalOpen" class="modal-title">{{ tr('Adicionar Jogo') }}</h3>
       <p class="game-subtitle-highlight">{{ editingGame.title }}</p>
 
       <div class="flex-fields-row">
         <div class="field-box small-field">
-          <label>Status</label>
+          <label for="search-status">Status</label>
           <div class="select-container">
-            <select [(ngModel)]="editingGame.status" (ngModelChange)="preserveDraft()" (change)="verificarStatus()">
+            <select id="search-status" [(ngModel)]="editingGame.status" (ngModelChange)="preserveDraft()" (change)="verificarStatus()">
               <option value="PLAN_TO_PLAY">{{ tr('Planejo Jogar') }}</option>
               <option value="PLAYING">{{ tr('Jogando') }}</option>
               <option value="COMPLETED">{{ tr('Zerado') }}</option>
@@ -174,14 +175,14 @@
         </div>
 
         <div class="field-box tiny-field" *ngIf="editingGame.status !== 'PLAN_TO_PLAY'">
-          <label>{{ tr('Nota') }}</label>
-          <input type="number" [(ngModel)]="editingGame.score" (ngModelChange)="preserveDraft()" (change)="validarScore()" min="0" max="10">
+          <label for="search-score">{{ tr('Nota') }}</label>
+          <input id="search-score" type="number" [(ngModel)]="editingGame.score" (ngModelChange)="preserveDraft()" (change)="validarScore()" min="0" max="10">
         </div>
       </div>
 
       <div class="field-box" *ngIf="editingGame.status !== 'PLAN_TO_PLAY'">
-        <label>Review</label>
-        <textarea rows="8" [(ngModel)]="editingGame.review" (ngModelChange)="preserveDraft()" [attr.maxlength]="limits.REVIEW" placeholder="{{ tr('O que achou desse título?') }}"></textarea>
+        <label for="search-review">Review</label>
+        <textarea id="search-review" rows="8" [(ngModel)]="editingGame.review" (ngModelChange)="preserveDraft()" [attr.maxlength]="limits.REVIEW" placeholder="{{ tr('O que achou desse título?') }}"></textarea>
         <small class="text-counter">{{ editingGame.review?.length || 0 }} / {{ limits.REVIEW }} {{ tr('caracteres') }}</small>
       </div>
 
@@ -205,7 +206,7 @@
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 </div>
 
 <dialog #filtersDialog class="catalog-filter-dialog" aria-labelledby="catalog-filter-title" (click)="$event.target === filtersDialog && filtersDialog.close()">

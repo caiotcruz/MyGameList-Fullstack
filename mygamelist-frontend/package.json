@@ -45,6 +45,7 @@
     "@angular/compiler-cli": "~22.3.4",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
+    "axe-core": "4.14.1",
     "jsdom": "^27.4.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.11"

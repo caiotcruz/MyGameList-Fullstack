@@ -21,6 +21,22 @@
             @if(!d.info.mine){
               <button [attr.aria-pressed]="d.liked" [disabled]="busy()" (click)="like(d)">{{d.liked?tr('♥ Curtida'):tr('♡ Curtir')}} · {{d.likes}}</button>
             } @else { <small>♥ {{d.likes}} {{d.likes===1?tr('curtida'):tr('curtidas')}}</small> }
+            @if(d.info.mine && !sorting()){
+              <button class="accent" [disabled]="busy()" (click)="caption='';spoiler=false;sensitive=false;publishError.set('');composer.showModal()">{{tr('Publicar no feed')}}</button>
+              <dialog #composer aria-labelledby="list-share-title" (cancel)="publishing() && $event.preventDefault()">
+                <h2 id="list-share-title">{{tr('Publicar no feed')}}</h2>
+                <p class="body">{{d.info.title}}</p>
+                <p>{{tr('A publicação abre a lista atual. Tornar a lista privada ou excluí-la remove a publicação.')}}</p>
+                <label>{{tr('Legenda (opcional)')}}<textarea [(ngModel)]="caption" maxlength="5000" rows="4" [placeholder]="d.info.title"></textarea></label>
+                <label class="check"><input type="checkbox" [(ngModel)]="spoiler"> {{tr('Contém spoilers')}}</label>
+                <label class="check"><input type="checkbox" [(ngModel)]="sensitive"> {{tr('Conteúdo sensível')}}</label>
+                @if(publishError()){<p role="alert" class="error">{{publishError()}}</p>}
+                <div class="actions">
+                  <button [disabled]="publishing()" (click)="composer.close()">{{tr('Cancelar')}}</button>
+                  <button class="accent" [disabled]="publishing()" (click)="publish(d,composer)">{{tr('Publicar')}}</button>
+                </div>
+              </dialog>
+            }
             <button (click)="share()">{{ tr('Copiar link') }}</button>
           }
           @if(d.info.mine && !sorting()){

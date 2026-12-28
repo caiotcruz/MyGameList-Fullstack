@@ -7,7 +7,7 @@
 
       <nav class="nav-links">
         <app-language />
-        <a (click)="scrollToFeatures($event)" class="nav-link" style="cursor: pointer;">Features</a>
+        <a href="#features" (click)="scrollToFeatures($event)" class="nav-link" style="cursor: pointer;">Features</a>
         <a routerLink="/login" class="nav-link login-link">{{ tr('Login') }}</a>
         <a routerLink="/register" class="register-btn">{{ tr('Criar Conta') }}</a>
       </nav>
@@ -75,7 +75,7 @@
     </div>
   </section>
 
-  <section class="features" id="features">
+  <section class="features" tabindex="-1" id="features">
     <h2>{{ tr('Organize sua vida gamer') }}</h2>
     <div class="grid-container">
       <div class="feature-card">

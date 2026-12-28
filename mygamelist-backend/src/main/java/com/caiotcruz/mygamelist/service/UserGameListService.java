@@ -76,16 +76,35 @@ public class UserGameListService {
             // Retire previous public snapshots permanently, including after making the entry public again.
             activityRepository.makePrivate(user.getId(), game.getId());
         } else if (wasHidden && !isNew) {
-            // Publish a fresh snapshot; old private groups and their interactions stay private.
+            // Retire any legacy rows before the new group is inserted. The modifying query
+            // flushes the visibility change and both operations commit together.
+            activityRepository.makePrivate(user.getId(), game.getId());
             var snapshot = new AddGameDTO(dto.rawgId(), item.getStatus(), item.getScore(),
                     item.getReview(), null, item.isSpoiler(), false, item.getPlatform(), true);
             createActivities(user, game, true, snapshot, null, null, null, item.getPlatform());
+            activityRepository.flush();
         } else {
             createActivities(user, game, isNew, dto, oldStatus, oldScore, oldReview, item.getPlatform());
         }
         applyExperienceChanges(user, oldStatus, item.getStatus(), oldReview, item.getReview());
 
         return savedItem;
+    }
+
+    // Called inside the Steam snapshot transaction. No activity or review events.
+    @Transactional
+    public boolean importSteam(Long owner, Game game, boolean perfect) {
+        locks.lock(owner);
+        User user = userRepository.findById(owner).orElseThrow();
+        if (listRepository.findByUserAndGame(user, game).isPresent()) return false;
+        UserGameList item = new UserGameList();
+        item.setUser(user);
+        item.setGame(game);
+        item.setPlatform(com.caiotcruz.mygamelist.model.enums.GamePlatform.STEAM);
+        item.setStatus(perfect ? GameStatus.PLATINUM : GameStatus.PLAN_TO_PLAY);
+        listRepository.save(item);
+        applyExperienceChanges(user, null, item.getStatus(), null, null);
+        return true;
     }
 
     public List<UserGameList> getMyList() {

@@ -31,6 +31,7 @@
           </div>
 
           <div class="actions-column" *ngIf="isMyProfile">
+            <a class="safety-link" routerLink="/steam"><i class="fa-brands fa-steam" aria-hidden="true"></i> Steam</a>
             <a class="safety-link" routerLink="/privacy">{{ tr('Privacidade') }}</a>
             <button class="btn-edit-profile-action" (click)="abrirEdicao()" title="{{ tr('Editar perfil') }}">
               <span class="fa-solid fa-pen"></span>
@@ -67,19 +68,19 @@
         </div>
 
         <div class="social-metrics">
-          <div class="metric clickable" (click)="abrirFollowModal('followers')">
+          <button type="button" mglAction class="metric clickable" (click)="abrirFollowModal('followers')">
             <span class="num">{{ statsData.followersCount }}</span> {{ tr('seguidores') }}
-          </div>
-          <div class="metric clickable" (click)="abrirFollowModal('following')">
+          </button>
+          <button type="button" mglAction class="metric clickable" (click)="abrirFollowModal('following')">
             <span class="num">{{ statsData.followingCount }}</span> {{ tr('seguindo') }}
-          </div>
+          </button>
         </div>
       </div>
     </div>
   </section>
 
   <div class="profile-dashboard-grid" *ngIf="!profileError">
-    <div class="glass-card fav-highlight clickable-card"
+    <a mglLink class="glass-card fav-highlight clickable-card"
          *ngIf="favoriteGame?.game"
          [routerLink]="['/game', favoriteGame.game.rawgId || favoriteGame.game.id]">
       <span class="label">
@@ -94,7 +95,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </a>
 
     <div class="glass-card fav-highlight" *ngIf="!favoriteGame?.game"><span class="label">{{ tr('Jogo em destaque') }}</span><p class="achievement-empty">{{ tr('Uma coleção começa com o primeiro jogo.') }}</p><a routerLink="/search" class="safety-link">{{ tr('Explorar jogos') }}</a></div>
     <div class="glass-card career-stats">
@@ -143,8 +144,8 @@
       <span class="label">
         <span class="fa-solid fa-chart-line icon-margin"></span> {{ tr('Distribuição de Notas') }}
       </span>
-      <div class="chart-main-area">
-        <div class="chart-bar-vessel" *ngFor="let data of chartData; trackBy: trackByScore">
+      <div class="chart-main-area" tabindex="0" role="group" aria-label="{{ tr('Distribuição de Notas') }}">
+        <div class="chart-bar-vessel" role="img" aria-label="{{ tr('Nota') }} {{data.score}}: {{data.count}}" *ngFor="let data of chartData; trackBy: trackByScore">
           <div class="bar-outer">
             <div class="bar-inner" [style.height.%]="data.heightPc">
               <span class="count-pop" *ngIf="data.count > 0">{{ data.count }}</span>
@@ -179,24 +180,26 @@
     </div>
     <app-game-list
       [games]="userGames"
+      [profileId]="userId"
       [isOwner]="isMyProfile"
       (listUpdated)="onListUpdated()">
     </app-game-list>
   </section>
 
-  <div class="modal-blur" *ngIf="isFollowModalOpen" (click)="fecharFollowModal()">
+  <dialog mglModal aria-label="{{ tr('Seguidores e seguindo') }}" (cancel)="$event.preventDefault(); fecharFollowModal()"
+       class="modal-blur" *ngIf="isFollowModalOpen" (click)="fecharFollowModal()">
     <div class="modal-glass-card follow-modal" (click)="$event.stopPropagation()">
 
       <div class="follow-tabs-header">
         <button
           class="tab-btn"
-          [class.active]="activeFollowTab === 'followers'"
+          [class.active]="activeFollowTab === 'followers'" [attr.aria-pressed]="activeFollowTab === 'followers'"
           (click)="activeFollowTab = 'followers'">
           {{ tr('Seguidores (') }}{{ statsData.followersCount }})
         </button>
         <button
           class="tab-btn"
-          [class.active]="activeFollowTab === 'following'"
+          [class.active]="activeFollowTab === 'following'" [attr.aria-pressed]="activeFollowTab === 'following'"
           (click)="activeFollowTab = 'following'">
           {{ tr('Seguindo (') }}{{ statsData.followingCount }})
         </button>
@@ -206,13 +209,13 @@
 
         <ng-container *ngIf="activeFollowTab === 'followers'">
           <div class="follow-user-card" *ngFor="let user of statsData.followers">
-            <div class="user-info-side" (click)="navegarParaPerfil(user.id)">
+            <button type="button" mglAction class="user-info-side" (click)="navegarParaPerfil(user.id)">
               <div class="avatar-mini-follow">
-                <img *ngIf="user.profilePicture" [mglAvatar]="user.profilePicture">
+                <img alt="" *ngIf="user.profilePicture" [mglAvatar]="user.profilePicture">
                 <span *ngIf="!user.profilePicture">{{ user.name.charAt(0) }}</span>
               </div>
               <span class="user-name-link">{{ user.name }}</span>
-            </div>
+            </button>
 
             <button
               *ngIf="user.id !== myId"
@@ -231,13 +234,13 @@
 
         <ng-container *ngIf="activeFollowTab === 'following'">
           <div class="follow-user-card" *ngFor="let user of statsData.following">
-            <div class="user-info-side" (click)="navegarParaPerfil(user.id)">
+            <button type="button" mglAction class="user-info-side" (click)="navegarParaPerfil(user.id)">
               <div class="avatar-mini-follow">
-                <img *ngIf="user.profilePicture" [mglAvatar]="user.profilePicture">
+                <img alt="" *ngIf="user.profilePicture" [mglAvatar]="user.profilePicture">
                 <span *ngIf="!user.profilePicture">{{ user.name.charAt(0) }}</span>
               </div>
               <span class="user-name-link">{{ user.name }}</span>
-            </div>
+            </button>
 
             <button
               *ngIf="user.id !== myId"
@@ -260,30 +263,31 @@
         <button class="btn-cancel" (click)="fecharFollowModal()">{{ tr('Fechar') }}</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
-  <div class="modal-blur" *ngIf="isEditingProfile" (click)="!savingProfile && (isEditingProfile = false)">
+  <dialog mglModal aria-labelledby="profile-isEditingProfile" (cancel)="$event.preventDefault(); !savingProfile && (isEditingProfile = false)"
+       class="modal-blur" *ngIf="isEditingProfile" (click)="!savingProfile && (isEditingProfile = false)">
     <div class="modal-glass-card" (click)="$event.stopPropagation()">
       <div class="modal-header-secret">
-        <h3 class="modal-title">{{ tr('Editar Perfil') }}</h3>
+        <h3 id="profile-isEditingProfile" class="modal-title">{{ tr('Editar Perfil') }}</h3>
         <button
           type="button"
           class="secret-spin-btn"
           [class.active]="editData.rotatingAvatar"
           (click)="editData.rotatingAvatar = !editData.rotatingAvatar"
-          title="???">
+          [attr.aria-pressed]="editData.rotatingAvatar" aria-label="{{ tr('Girar avatar') }}">
           <span class="fa-solid fa-arrows-spin"></span>
         </button>
       </div>
 
       <div class="field-box">
-        <label>{{ tr('Nome') }}</label>
-        <input [(ngModel)]="editData.name" [attr.maxlength]="limits.NAME" placeholder="{{ tr('Seu nome') }}" />
+        <label for="profile-name">{{ tr('Nome') }}</label>
+        <input id="profile-name" [(ngModel)]="editData.name" [attr.maxlength]="limits.NAME" placeholder="{{ tr('Seu nome') }}" />
       </div>
       <app-avatar-editor #editor [original]="userAvatar || ''" [name]="editData.name" [disabled]="savingProfile"/>
       <div class="field-box">
-        <label>Bio</label>
-        <textarea [(ngModel)]="editData.bio" [attr.maxlength]="limits.BIO" rows="4" placeholder="{{ tr('Conte sua história...') }}"></textarea>
+        <label for="profile-bio">Bio</label>
+        <textarea id="profile-bio" [(ngModel)]="editData.bio" [attr.maxlength]="limits.BIO" rows="4" placeholder="{{ tr('Conte sua história...') }}"></textarea>
         <small class="text-counter">{{editData.bio.length}} / {{limits.BIO}} {{ tr('caracteres') }}</small>
       </div>
       <fieldset class="profile-platform-picker">
@@ -309,5 +313,5 @@
         <button class="btn-save-glow" [disabled]="editor.busy() || savingProfile" (click)="salvarPerfil(editor)">{{savingProfile?tr('Salvando…'):tr('Salvar Alterações')}}</button>
       </div>
     </div>
-  </div>
+  </dialog>
 </div>

@@ -1,6 +1,6 @@
+<a class="skip-link" href="#content" (click)="$event.preventDefault(); content.focus(); content.scrollIntoView()">{{ tr('Pular para o conteúdo') }}</a>
 <app-navbar></app-navbar>
-<div class="main-content">
+<div #content id="content" tabindex="-1" class="main-content" [attr.role]="ownsMain() ? null : 'main'" [attr.aria-label]="pageName()">
   <router-outlet></router-outlet>
 </div>
-
 <app-feedback />

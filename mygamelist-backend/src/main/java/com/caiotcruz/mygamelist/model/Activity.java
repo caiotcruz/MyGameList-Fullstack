@@ -36,6 +36,9 @@ public class Activity {
     @JoinColumn(name = "game_id")
     private Game game;
 
+    @Column(name = "custom_list_id")
+    private Long customListId;
+
     @Column(name = "group_id")
     private String groupId;
 

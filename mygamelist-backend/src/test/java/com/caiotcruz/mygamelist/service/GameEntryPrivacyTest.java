@@ -73,6 +73,21 @@ class GameEntryPrivacyTest {
         assertTrue(captor.getAllValues().stream().allMatch(a->a.getPlatform()==GamePlatform.XBOX && !a.isSpoiler()));
         assertTrue(captor.getAllValues().stream().anyMatch(a->a.getType()==ActivityType.CHANGED_STATUS && "PLAYING".equals(a.getDetail())));
     }
+    @Test void steamPlanRevealedWithoutRatingStillPublishesASingleGroup(){
+        entry.setHidden(true);entry.setStatus(GameStatus.PLAN_TO_PLAY);entry.setReview(null);
+        var reveal=new AddGameDTO(22L,null,null,null,null,null,false,null,false);
+        service.addGameToList(reveal);
+        service.addGameToList(reveal);
+        var events=org.mockito.ArgumentCaptor.forClass(Activity.class);
+        var ordered=inOrder(activities);
+        ordered.verify(activities).makePrivate(1L,2L);
+        ordered.verify(activities,times(2)).save(events.capture());
+        ordered.verify(activities).flush();
+        ordered.verifyNoMoreInteractions();
+        assertEquals(1,events.getAllValues().stream().map(Activity::getGroupId).distinct().count());
+        assertTrue(events.getAllValues().stream().anyMatch(e->e.getType()==ActivityType.ADDED_TO_LIST));
+        verifyNoInteractions(levels);
+    }
     @Test void invalidNewPlatformDoesNotSaveOrPublish(){
         doThrow(new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"Unavailable"))
             .when(games).validatePlatform(22L,GamePlatform.XBOX);

@@ -3,7 +3,7 @@
         <span class="fa-solid fa-xmark"></span>
     </button>
   <app-language />
-    <h2 class="brand-logo" (click)="router.navigate(['/'])">MyGameList</h2>
+    <h1 class="brand-logo"><a class="mgl-link" href="/">MyGameList</a></h1>
     <h2>{{ tr('Verifique seu E-mail') }}</h2>
 
   <span class="subtitle">
@@ -28,11 +28,11 @@
     >
   </div>
 
-  <div class="msg-error" *ngIf="errorMessage">
+  <div role="alert" class="msg-error" *ngIf="errorMessage">
     {{ tr(errorMessage) }}
   </div>
 
-  <div class="msg-success" *ngIf="successMessage">
+  <div role="status" class="msg-success" *ngIf="successMessage">
     {{ tr(successMessage) }}
   </div>
 
@@ -49,7 +49,7 @@
   </button>
 
   <div class="register-link">
-    <a (click)="!isLoading && router.navigate(['/register'])">
+    <a href="/register" [attr.aria-disabled]="isLoading" (click)="$event.preventDefault(); !isLoading && router.navigate(['/register'])">
       {{ tr('Voltar para o cadastro') }}
     </a>
   </div>

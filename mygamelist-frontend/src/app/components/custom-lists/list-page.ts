@@ -143,6 +143,28 @@ export class ListPage {
       },error:e=>this.fail(e)
     });
   }
+  caption='';
+  spoiler=false;
+  sensitive=false;
+  publishing=signal(false);
+  publishError=signal('');
+  publish(d:Detail,dialog:HTMLDialogElement){
+    if(this.publishing()||!d.info.mine||!d.info.published)return;
+    this.publishing.set(true);
+    this.publishError.set('');
+    this.lists.publish(d.info.id,d.info.revision,this.caption,this.spoiler,this.sensitive)
+      .pipe(takeUntilDestroyed(this.destroy)).subscribe({
+        next:()=>{
+          this.publishing.set(false);
+          dialog.close();
+          this.feedback.show(this.tr('Lista publicada no feed.'));
+        },
+        error:e=>{
+          this.publishing.set(false);
+          this.publishError.set(e.status===409?this.tr('Lista já compartilhada ou alterada. Confira o feed e recarregue a lista.'):errorMessage(e));
+        }
+      });
+  }
   async share(){
     const link=location.origin+location.pathname;
     try {await navigator.clipboard.writeText(link);this.feedback.show('Link copiado.');}

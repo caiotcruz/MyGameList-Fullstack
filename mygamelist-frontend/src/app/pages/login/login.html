@@ -3,7 +3,7 @@
     <span class="fa-solid fa-xmark"></span>
   </button>
   <app-language />
-  <h2 class="brand-logo" (click)="router.navigate(['/'])">MyGameList</h2>
+  <h1 class="brand-logo"><a class="mgl-link" href="/">MyGameList</a></h1>
   <span class="subtitle">{{ tr('Faça login para gerenciar seus jogos') }}</span>
   
   <app-google-sign-in #google [disabled]="isLoading" />
@@ -12,7 +12,7 @@
     <label for="email">Email</label>
     <input 
       id="email" 
-      type="email" 
+      type="email" autocomplete="email" 
       [(ngModel)]="email" 
       placeholder="{{ tr('exemplo@email.com') }}"
       [disabled]="isLoading"
@@ -23,7 +23,7 @@
   <div class="form-group">
     <label for="password">{{ tr('Senha') }}</label>
     <input 
-      id="password" 
+      id="password" autocomplete="current-password" 
       type="password" 
       [(ngModel)]="password" 
       placeholder="{{ tr('Sua senha secreta') }}"
@@ -32,7 +32,7 @@
       (keyup.enter)="onLogin()">
 
       <div class="forgot-password-link">
-        <a (click)="!isLoading && router.navigate(['/forgot-password'])">{{ tr('Esqueci minha senha') }}</a>
+        <a href="/forgot-password" [attr.aria-disabled]="isLoading" (click)="$event.preventDefault(); !isLoading && router.navigate(['/forgot-password'])">{{ tr('Esqueci minha senha') }}</a>
       </div>
   </div>
 
@@ -47,7 +47,7 @@
 
   <div class="register-link">
     <span>{{ tr('Novo por aqui?') }}</span>
-    <a (click)="!isLoading && goToRegister()">{{ tr('Crie sua conta') }}</a>
+    <a href="/register" [attr.aria-disabled]="isLoading" (click)="$event.preventDefault(); !isLoading && goToRegister()">{{ tr('Crie sua conta') }}</a>
   </div>
   }
   <div class="legal-links"><a href="/termos" target="_blank" rel="noopener">{{ tr('Termos de Uso') }}</a> · <a href="/politica-de-privacidade" target="_blank" rel="noopener">{{ tr('Política de Privacidade') }}</a></div>

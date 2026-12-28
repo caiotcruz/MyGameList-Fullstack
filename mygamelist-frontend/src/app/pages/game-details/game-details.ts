@@ -1,3 +1,4 @@
+import { Modal } from '../../modal';
 import { translate as translateUi } from '../../i18n';
 import { Avatar } from '../../shared/avatar';
 import { PlatformCommunity } from '../../components/platform-community/platform-community';
@@ -29,7 +30,7 @@ import { ListShelf } from '../../components/custom-lists/list-shelf';
 @Component({
   selector: 'app-game-details',
   standalone: true,
-  imports: [Avatar, ListShelf, GameFriends, PlatformCommunity, GameEntryOptions, PlatformBadge, SafetyActions, CommonModule, RouterModule, FormsModule],
+  imports: [Modal, Avatar, ListShelf, GameFriends, PlatformCommunity, GameEntryOptions, PlatformBadge, SafetyActions, CommonModule, RouterModule, FormsModule],
   templateUrl: './game-details.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './game-details.css'

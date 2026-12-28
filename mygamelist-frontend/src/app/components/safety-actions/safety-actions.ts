@@ -22,7 +22,7 @@ template:`
    <p>{{ tr('Vocês deixarão de se seguir e não poderão interagir ou ver os perfis e conversas um do outro. O histórico será preservado. Você pode desbloquear em Privacidade.') }}</p>
   }@else{
    <p>{{ tr('Sua denúncia será enviada à moderação. Ela não é exibida ao usuário denunciado.') }}</p>
-   <label>{{ tr('Motivo') }}<select name="reason" [(ngModel)]="reason" required><option value="SPAM">Spam</option><option value="HARASSMENT">{{ tr('Assédio') }}</option><option value="HATE">{{ tr('Discurso de ódio') }}</option><option value="INAPPROPRIATE">{{ tr('Conteúdo inadequado') }}</option><option value="OTHER">{{ tr('Outro motivo') }}</option></select></label>
+   <label>{{ tr('Motivo') }}<select name="reason" [(ngModel)]="reason" required><option value="SPAM">Spam</option>@if(targetType==='ACTIVITY'||targetType==='MESSAGE'){<option value="UNTAGGED_SPOILER">{{tr('Spoiler sem aviso')}}</option>}<option value="HARASSMENT">{{ tr('Assédio') }}</option><option value="HATE">{{ tr('Discurso de ódio') }}</option><option value="INAPPROPRIATE">{{ tr('Conteúdo inadequado') }}</option><option value="OTHER">{{ tr('Outro motivo') }}</option></select></label>
    <label>{{ tr('Detalhes (opcional)') }}<textarea name="details" [(ngModel)]="details" maxlength="2000" rows="4"></textarea></label>
   }
   @if(error){<p class="form-error" role="alert">{{ tr(error) }}</p>}

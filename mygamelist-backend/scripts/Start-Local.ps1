@@ -69,6 +69,14 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de avatares.' }
         docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/017_avatars.sql
         if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de avatares.' }
+        docker compose --env-file .env cp src/main/resources/db/018_steam.sql postgres:/tmp/018_steam.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao de Steam.' }
+        docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/018_steam.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao de Steam.' }
+        docker compose --env-file .env cp src/main/resources/db/019_social_steam.sql postgres:/tmp/019_social_steam.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao copiar migracao social Steam.' }
+        docker compose --env-file .env exec -T postgres psql -U postgres -d mygamelist -1 -v ON_ERROR_STOP=1 -f /tmp/019_social_steam.sql
+        if ($LASTEXITCODE -ne 0) { throw 'Falha na migracao social Steam.' }
     }
     if ($env:LOCALAPPDATA -and (Test-Path (Join-Path $env:LOCALAPPDATA 'MyGameList/backup/enabled'))) {
         try { & "$PSScriptRoot/Backup.ps1" Resume }

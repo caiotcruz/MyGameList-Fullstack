@@ -30,8 +30,9 @@ export class Landing implements OnInit {
     const element = document.getElementById('features');
     
     if (element) {
+      element.focus({preventScroll:true});
       element.scrollIntoView({ 
-        behavior: 'smooth', 
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', 
         block: 'start', 
         inline: 'nearest' 
       });
