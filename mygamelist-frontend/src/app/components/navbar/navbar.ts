@@ -7,7 +7,7 @@ import { AuthService } from '../../services/auth';
 import { NotificationService } from '../../services/notification';
 import { MessageService } from '../../services/message';
 import { filter, takeUntil } from 'rxjs/operators';
-import { Subject, Subscription, forkJoin } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { errorMessage } from '../../services/feedback';
 
 @Component({
@@ -28,6 +28,7 @@ export class Navbar implements OnInit, OnDestroy {
 
   private cdr = inject(ChangeDetectorRef);
   private destroyed$ = new Subject<void>();
+  private countRequest?: Subscription;
   private notificationRequest?: Subscription;
   notificationsLoading = false;
   notificationsError = '';
@@ -84,9 +85,10 @@ export class Navbar implements OnInit, OnDestroy {
 
   checarNotificacoes() {
     if (this.shouldShowNavbar()) {
-      this.notificationService.getUnreadCount().pipe(takeUntil(this.destroyed$)).subscribe({
+      this.countRequest?.unsubscribe();
+      this.countRequest=this.notificationService.getUnreadCount().pipe(takeUntil(this.destroyed$)).subscribe({
         next: (count) => { this.unreadCount = count; this.cdr.markForCheck(); },
-        error: () => { this.unreadCount = 0; this.cdr.markForCheck(); }
+        error: () => {}
       });
     }
   }
@@ -136,23 +138,25 @@ export class Navbar implements OnInit, OnDestroy {
           this.notifications = data;
           this.notificationsLoading = false;
           this.cdr.markForCheck();
-          const unread = data.filter(n => !n.read);
-          if (unread.length) {
-            // Mark only the displayed notifications, not newer unseen arrivals.
-            forkJoin(unread.map(n => this.notificationService.markAsRead(n.id)))
-              .pipe(takeUntil(this.destroyed$)).subscribe({
-                next: () => {
-                  unread.forEach(n => n.read = true);
-                  this.checkStaff();
-      this.checarNotificacoes();
-                  this.cdr.markForCheck();
-                },
-                error: () => {
-                  this.notificationsError = 'Não foi possível marcar como lidas. Tente novamente.';
-                  this.cdr.markForCheck();
-                }
-              });
-          }
+          this.countRequest?.unsubscribe();
+          const unread=data.filter(n=>!n.read);
+          this.unreadCount=unread.length;
+          if(!unread.length)return;
+          const through=unread.reduce((max,n)=>Math.max(max,n.id),0);
+          this.notificationService.markAllAsRead(through).pipe(takeUntil(this.destroyed$)).subscribe({
+            next:()=>{
+              if(this.notifications!==data)return;
+              unread.forEach(n=>n.read=true);
+              this.unreadCount=0;
+              this.checarNotificacoes();
+              this.cdr.markForCheck();
+            },
+            error:()=>{
+              if(this.notifications!==data)return;
+              this.notificationsError='Não foi possível marcar como lidas. Tente novamente.';
+              this.cdr.markForCheck();
+            }
+          });
         },
         error: err => {
           this.notificationsLoading = false;
@@ -185,6 +189,7 @@ export class Navbar implements OnInit, OnDestroy {
   }
 
   resetNotifications() {
+    this.countRequest?.unsubscribe();
     this.notificationRequest?.unsubscribe();
     this.notificationsLoading = false;
     this.notificationsError = ''; 

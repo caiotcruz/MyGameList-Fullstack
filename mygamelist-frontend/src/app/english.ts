@@ -1,4 +1,5 @@
 export const english: Readonly<Record<string,string>> = {
+  "Não lidas": "Unread",
   "Publicar no feed": "Share to feed",
   "Lista publicada no feed.": "List shared to feed.",
   "A publicação abre a lista atual. Tornar a lista privada ou excluí-la remove a publicação.": "The post opens the current list. Making the list private or deleting it removes the post.",

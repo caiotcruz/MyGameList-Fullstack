@@ -30,9 +30,9 @@
     <div class="notification-container" #notificationsBox
          (keydown.escape)="showDropdown && toggleNotifications(); bell.focus()"
          (focusout)="$event.relatedTarget && !notificationsBox.contains($any($event.relatedTarget)) && showDropdown && toggleNotifications()">
-      <button #bell class="btn-sidebar-action" [class.open]="showDropdown" (click)="toggleNotifications()" aria-label="{{ tr('Notificações') }}" [attr.aria-expanded]="showDropdown">
+      <button #bell class="btn-sidebar-action" [class.open]="showDropdown" (click)="toggleNotifications()" [attr.aria-label]="tr('Notificações') + (unreadCount ? ' · ' + tr('Não lidas') + ': ' + (unreadCount>99?'99+ ('+unreadCount+')':unreadCount) : '')" [attr.aria-expanded]="showDropdown">
         <span class="icon fa-solid fa-bell"></span>
-        <span class="badge-dot" *ngIf="unreadCount > 0"></span>
+        <span class="notification-count" *ngIf="unreadCount > 0" aria-hidden="true">{{unreadCount>99?'99+':unreadCount}}</span>
       </button>
 
       <div class="dropdown-menu-glass" *ngIf="showDropdown">

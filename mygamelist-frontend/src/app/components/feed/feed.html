@@ -88,11 +88,15 @@
 
           <div class="review-text-container" *ngIf="!item.reviewSpoiler || item.showSpoilerText">
             @if(hasAction(item,'POST')){
-              <p class="post-body">{{item.expanded ? item.reviewText : (item.reviewText | slice:0:600)}}{{!item.expanded && item.reviewText.length>600?'…':''}}</p>
+              <p class="post-body" *ngIf="!item.customListTitle || item.reviewText!==item.customListTitle">{{item.expanded ? item.reviewText : (item.reviewText | slice:0:600)}}{{!item.expanded && item.reviewText.length>600?'…':''}}</p>
               @if(item.customListId){
                 <a class="shared-list" [routerLink]="['/lists',item.customListId]">
                   <i aria-hidden="true" class="fa-solid fa-layer-group"></i>
-                  {{tr('Abrir lista personalizada')}} <span aria-hidden="true">→</span>
+                  <div class="list-copy">
+                    @if(item.customListTitle){<strong>{{item.customListTitle}}</strong>}
+                    <small>{{tr('Abrir lista personalizada')}}</small>
+                  </div>
+                  <span aria-hidden="true">→</span>
                 </a>
               }
               @if(item.reviewText.length>600){

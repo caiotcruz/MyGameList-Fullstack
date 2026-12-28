@@ -37,12 +37,30 @@ public class ApiExceptionHandler {
  @ExceptionHandler(MethodArgumentNotValidException.class) public ResponseEntity<Map<String,String>> validation(MethodArgumentNotValidException e){String message=e.getBindingResult().getFieldErrors().stream().findFirst().map(f->Objects.requireNonNullElse(f.getDefaultMessage(),"Campo inválido.")).orElse("Confira os dados informados.");return response(HttpStatus.BAD_REQUEST,"VALIDATION_FAILED",message);}
  @ExceptionHandler(Exception.class)
  public ResponseEntity<Map<String,String>> unexpected(Exception e, jakarta.servlet.http.HttpServletResponse response){
+    var log=org.slf4j.LoggerFactory.getLogger(getClass());
     String id=response.getHeader("X-Request-ID");
+    if (e instanceof org.springframework.web.context.request.async.AsyncRequestNotUsableException
+        || org.springframework.web.util.DisconnectedClientHelper.isClientDisconnectedException(e)) {
+        log.debug("Request {}: connection unavailable ({})",id,e.getClass().getName());
+        return null;
+    }
+    // A committed response may already contain part of a JPEG. Never append JSON.
+    if (response.isCommitted()) {
+        log.error("Request {} failed after commit: {} (cause: {})",id,e.getClass().getName(),
+            org.springframework.core.NestedExceptionUtils.getMostSpecificCause(e).getClass().getName());
+        return null;
+    }
+    if (response.containsHeader(HttpHeaders.CONTENT_LENGTH) || response.containsHeader(HttpHeaders.CONTENT_DISPOSITION)) {
+        response.resetBuffer();
+        response.setContentLength(-1);
+        if(response.containsHeader(HttpHeaders.CONTENT_DISPOSITION))response.setHeader(HttpHeaders.CONTENT_DISPOSITION,"inline");
+    }
     if(id==null) {
         id=UUID.randomUUID().toString();
         response.setHeader("X-Request-ID",id);
     }
-    org.slf4j.LoggerFactory.getLogger(getClass()).error("Request {} failed: {}",id,e.getClass().getName());
-    return ResponseEntity.status(500).body(Map.of("code","INTERNAL_ERROR","message","Não foi possível concluir agora. Tente novamente.","requestId",id));
+    log.error("Request {} failed: {} (cause: {})",id,e.getClass().getName(),
+        org.springframework.core.NestedExceptionUtils.getMostSpecificCause(e).getClass().getName());
+    return ResponseEntity.status(500).contentType(MediaType.APPLICATION_JSON).body(Map.of("code","INTERNAL_ERROR","message","Não foi possível concluir agora. Tente novamente.","requestId",id));
  }
 }

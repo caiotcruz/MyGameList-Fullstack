@@ -106,16 +106,13 @@
   transform: scale(1.05);
 }
 
-.badge-dot {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 10px;
-  height: 10px;
-  background: var(--mgl-accent-strong);
-  border-radius: 50%;
-  border: 2px solid #121212;
-  box-shadow: 0 0 10px var(--mgl-accent-strong);
+.notification-container .btn-sidebar-action { position:relative; }
+.notification-count {
+  position:absolute; top:0; right:-2px; min-width:20px; height:20px;
+  display:grid; place-items:center; box-sizing:border-box; padding:0 4px;
+  border-radius:12px; background:var(--mgl-accent); color:#07121b;
+  border:2px solid #121212; font:800 11px/1 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; pointer-events:none;
 }
 
 .dropdown-menu-glass {

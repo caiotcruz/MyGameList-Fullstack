@@ -31,9 +31,13 @@ public class FeedService {
         boolean hasMore = candidates.size() > PAGE_SIZE;
         var selected = candidates.subList(0, Math.min(PAGE_SIZE, candidates.size()));
         var keys = selected.stream().map(ActivityRepository.FeedGroup::getGroupKey).toList();
+        var titles = new java.util.HashMap<Long,String>();
+        for(var group:selected) {
+            if(group.getListTitle()!=null) titles.put(group.getAnchorId(),group.getListTitle());
+        }
         var events = activities.findVisibleGroupEvents(user.getId(), keys);
         var hidden=safety.hiddenIds(user.getId());
-        var items = grouping.groupAndMap(events, user.getId()).stream().map(a -> new com.caiotcruz.mygamelist.dto.GroupedActivityDTO(a.id(),a.timestamp(),a.user(),a.game(),a.types(),a.statusDetail(),a.ratingValue(),a.reviewText(),a.reviewSpoiler(),a.likesCount(),a.likedByMe(),a.comments().stream().filter(c -> !hidden.contains(c.user().id())).toList(),a.platform(),a.sensitive(),a.customListId())).toList();
+        var items = grouping.groupAndMap(events, user.getId()).stream().map(a -> new com.caiotcruz.mygamelist.dto.GroupedActivityDTO(a.id(),a.timestamp(),a.user(),a.game(),a.types(),a.statusDetail(),a.ratingValue(),a.reviewText(),a.reviewSpoiler(),a.likesCount(),a.likedByMe(),a.comments().stream().filter(c -> !hidden.contains(c.user().id())).toList(),a.platform(),a.sensitive(),a.customListId(),titles.get(a.id()))).toList();
         Long nextCursor = hasMore ? selected.get(selected.size() - 1).getAnchorId() : null;
         return new FeedPageDTO(items, nextCursor, hasMore);
     }

@@ -1,6 +1,6 @@
 import { FeedbackHost } from './components/feedback-host';
 import { ThemeService } from './services/theme';
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { translate } from './i18n';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { computed, signal, effect } from '@angular/core';
@@ -32,6 +32,18 @@ export class App {
   readonly pageName = computed(() => translate(this.labels[this.route()] || 'MyGameList'));
 
   constructor() {
+    const pointer=()=>document.documentElement.setAttribute('data-pointer','');
+    const keyboard=(event:KeyboardEvent)=>{
+      if(event.key==='Tab'||event.key.startsWith('Arrow')||event.key==='Escape')
+        document.documentElement.removeAttribute('data-pointer');
+    };
+    document.addEventListener('pointerdown',pointer,true);
+    document.addEventListener('keydown',keyboard,true);
+    inject(DestroyRef).onDestroy(()=>{
+      document.removeEventListener('pointerdown',pointer,true);
+      document.removeEventListener('keydown',keyboard,true);
+      document.documentElement.removeAttribute('data-pointer');
+    });
     effect(() => {
       const title = this.pageName();
       document.title = title === 'MyGameList' ? title : title + ' · MyGameList';

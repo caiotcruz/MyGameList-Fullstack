@@ -18,12 +18,14 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
     interface FeedGroup {
         String getGroupKey();
         Long getAnchorId();
+        String getListTitle();
     }
 
     @Query(value = """
         SELECT COALESCE(a.group_id, 'legacy-' || CAST(a.id AS text)) AS "groupKey",
-               MAX(a.id) AS "anchorId"
+               MAX(a.id) AS "anchorId", MAX(shared.title) AS "listTitle"
         FROM tb_activities a
+        LEFT JOIN tb_custom_lists shared ON shared.id=a.custom_list_id AND shared.owner_id=a.user_id AND shared.published
         WHERE (a.user_id = :userId OR a.user_id IN (
             SELECT f.followed_id FROM tb_follows f WHERE f.follower_id = :userId
         ))

@@ -45,9 +45,8 @@ public class NotificationService {
         });
     }
     
-    public void markAllAsRead(User user) {
-        List<Notification> unread = notificationRepository.findByUserOrderByCreatedAtDesc(user);
-        unread.forEach(n -> n.setRead(true));
-        notificationRepository.saveAll(unread);
+    @org.springframework.transaction.annotation.Transactional
+    public void markAllAsRead(User user, Long through) {
+        notificationRepository.markReadThrough(user.getId(),through==null ? Long.MAX_VALUE : through);
     }
 }

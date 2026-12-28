@@ -20,7 +20,7 @@ export class NotificationService {
     return this.http.put(`${this.apiUrl}/notifications/${id}/read`, {});
   }
   
-  markAllAsRead() {
-    return this.http.put(`${this.apiUrl}/notifications/read-all`, {});
+  markAllAsRead(through:number) {
+    return this.http.put(`${this.apiUrl}/notifications/read-all`, {}, {params:{through}});
   }
 }

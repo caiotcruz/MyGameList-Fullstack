@@ -42,7 +42,7 @@ public class NotificationController {
     }
     
     @PutMapping("/read-all")
-    public void markAllAsRead() {
-        notificationService.markAllAsRead(getCurrentUser());
+    public void markAllAsRead(@RequestParam(required=false) Long through) {
+        notificationService.markAllAsRead(getCurrentUser(),through);
     }
 }

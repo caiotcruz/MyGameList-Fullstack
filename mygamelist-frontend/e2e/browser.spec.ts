@@ -43,7 +43,7 @@ class Scenario {
         case 'GET /messages/unread-count': return reply(0);
         case 'GET /notifications/unread-count': return reply(this.read?0:1);
         case 'GET /notifications': return reply([{id:8,actor:{id:2,name:'Bruno'},type:'FOLLOW',read:this.read,createdAt:'2026-12-22T14:00:00Z'}]);
-        case 'PUT /notifications/8/read': this.read=true;return reply({});
+        case 'PUT /notifications/read-all': this.read=true;return reply({});
         case 'GET /community/activities': return reply({items:[],hasMore:false,nextCursor:null});
         case 'GET /community/users/1/list': return reply(this.saved?[{game:{rawgId:42,title:'Lunar'}}]:[]);
         case 'GET /safety/blocks':
@@ -109,10 +109,12 @@ test('rota protegida, senha inválida, troca de idioma e logout',async({page})=>
 
 test('notificação visível na primeira abertura e marcada como lida',async({page,scenario})=>{
   await login(page);
+  await expect(page.locator('.notification-count')).toHaveText('1');
   await page.getByRole('button',{name:'Notificações'}).click();
   await expect(page.locator('.notif-item')).toContainText('Bruno começou a te seguir');
   await expect.poll(()=>scenario.read).toBe(true);
-  await expect(page.locator('.badge-dot')).toHaveCount(0);
+  await expect(page.locator('.notification-count')).toHaveCount(0);
+  expect(scenario.calls.filter(c=>c.path==='PUT /notifications/read-all').map(c=>c.params.get('through'))).toEqual(['8']);
 });
 
 test('preferência de mensagens persiste ao recarregar',async({page})=>{
@@ -350,14 +352,22 @@ test('Lista pública: publicação pelo teclado com spoiler e link no feed',asyn
   await expect(dialog).not.toBeVisible();
   expect(sent).toMatchObject({text:'Para o fim de semana',spoiler:true,revision:3});
   await page.route(api+'/community/activities**',route=>route.fulfill({json:{items:[{
-    id:22,customListId:7,user:{id:1,name:'Alice'},types:['POST'],reviewText:sent.text,
+    id:22,customListId:7,customListTitle:'Favoritos',user:{id:1,name:'Alice'},types:['POST'],reviewText:sent.text,
     reviewSpoiler:true,likesCount:0,comments:[],timestamp:'2026-12-23T01:00:00'
   }],hasMore:false}}));
   await page.goto('/home');
+  const box=page.locator('.composer textarea');
+  await box.click();
+  await expect(box).toHaveCSS('outline-style','none');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(box).toBeFocused();
+  await expect(box).toHaveCSS('outline-style','solid');
   const link=page.getByRole('link',{name:'Abrir lista personalizada'});
   await expect(link).toHaveCount(0);
   await page.getByRole('button',{name:/Clique para ver/}).press('Enter');
   await expect(link).toHaveAttribute('href','/lists/7');
+  await expect(link).toContainText('Favoritos');
 });
 
 test('Perfil: Steam é carregada sob demanda e Escape devolve o foco',async({page})=>{

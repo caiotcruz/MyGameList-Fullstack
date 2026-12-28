@@ -405,3 +405,7 @@ button:disabled { cursor:default; opacity:.58; }
 }
 
 .shared-list{display:flex;gap:.8rem;align-items:center;padding:1rem;margin:.8rem 0;border:1px solid #ffffff30;border-radius:14px;background:#080d12;color:var(--mgl-accent);font-weight:650;text-decoration:none}.shared-list span{margin-left:auto}.shared-list:hover{border-color:currentColor}
+
+.shared-list .list-copy{display:grid;gap:.3rem;min-width:0;overflow-wrap:anywhere}
+.shared-list strong{font-size:1rem;color:#f4f7fb;line-height:1.35}
+.shared-list small{font-size:.82rem;font-weight:600}

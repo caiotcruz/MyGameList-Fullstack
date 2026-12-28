@@ -8,6 +8,15 @@ import java.util.Optional;
 import static org.mockito.Mockito.*;
 
 class NotificationServiceTest {
+    @Test void bulkReadIsScopedToOwnerAndOpeningBoundary() {
+        NotificationRepository repo=mock(NotificationRepository.class);
+        User owner=new User();
+        owner.setId(2L);
+        new NotificationService(repo,mock(CommunitySafety.class)).markAllAsRead(owner,77L);
+        verify(repo).markReadThrough(2L,77L);
+        verifyNoMoreInteractions(repo);
+    }
+
     @Test void cannotMarkAnotherUsersNotificationRead() {
         NotificationRepository repo = mock(NotificationRepository.class);
         NotificationService service = new NotificationService(repo, mock(CommunitySafety.class));

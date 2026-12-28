@@ -20,5 +20,13 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
         """,nativeQuery=true)
     List<Notification> findVisibleByUser(@org.springframework.data.repository.query.Param("user") User user);
 
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query(value="""
+        UPDATE tb_notifications SET is_read=true
+        WHERE user_id=:owner AND NOT is_read AND id<=:through
+        """, nativeQuery=true)
+    int markReadThrough(@org.springframework.data.repository.query.Param("owner") Long owner,
+                        @org.springframework.data.repository.query.Param("through") Long through);
+
     long countByUserAndIsReadFalse(User user);
 }
