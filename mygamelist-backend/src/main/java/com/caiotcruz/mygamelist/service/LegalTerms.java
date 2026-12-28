@@ -7,7 +7,7 @@ import java.time.Instant;
 public final class LegalTerms {
     private LegalTerms() {}
     // One published edition pairs the Terms with its Privacy Notice.
-    public static final String VERSION = "2026-12-22";
+    public static final String VERSION = "2026-12-28";
 
     public static void accept(User user, String version) {
         if (!VERSION.equals(version))

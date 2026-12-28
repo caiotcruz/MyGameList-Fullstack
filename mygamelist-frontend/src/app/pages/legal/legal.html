@@ -10,7 +10,7 @@
   </nav>
   <h1 id="top" tabindex="-1">{{privacy?tr('Política de Privacidade'):tr('Termos de Uso')}}</h1>
   <p class="lead">{{privacy?tr('Quais dados usamos, o que os outros jogadores veem e como você pode mudar isso.'):tr('As regras para registrar seus jogos, compartilhar opiniões e participar da comunidade.')}}</p>
-  <small>{{ tr('Versão') }} <time [attr.datetime]="version">{{ tr('22 de dezembro de 2026') }}</time></small>
+  <small>{{ tr('Versão') }} <time [attr.datetime]="version">{{ tr('28 de dezembro de 2026') }}</time></small>
   <div class="layout">
     <aside aria-label="{{ tr('Nesta página') }}">
       <strong>{{ tr('Nesta página') }}</strong>
@@ -32,12 +32,16 @@
       <section>
         <h2 id="topic1" tabindex="-1">{{ tr('Quem vê o quê') }}</h2>
         <p>{{ tr('Outros jogadores podem ver seu nome, foto, bio, plataformas exibidas, conquistas e atividades públicas. Seu e-mail de acesso não aparece no perfil. Se você o publicar na bio ou em um post, ele ficará visível.') }}</p>
-        <p>{{ tr('Ao ocultar um jogo, a entrada e a avaliação deixam de aparecer na lista pública e a atividade vinculada sai do feed. Isso não apaga menções que você escreveu em publicações independentes ou mensagens. Confira também a visibilidade de cada lista personalizada.') }}</p>
+        <p>{{ tr('Ao enviar uma foto, o serviço processa a imagem e armazena uma versão JPEG. Você pode substituí-la ou removê-la no perfil. Não inclua dados de outras pessoas sem autorização.') }}</p>
+        <p>{{ tr('Ocultar um jogo retira a entrada e a avaliação da coleção pública e esconde as publicações vinculadas. Ao desocultá-lo, o site publica uma nova atividade com os dados atuais, sem reabrir os comentários antigos. Mensagens e menções independentes não são apagadas.') }}</p>
+        <p>{{ tr('Listas privadas são visíveis só para você. Em listas públicas, jogos ocultos não aparecem para outras pessoas. O título, a descrição e as legendas que você escreveu podem revelar o nome do jogo. Revise esses textos antes de compartilhar.') }}</p>
         <p>{{ tr('Mensagens são destinadas aos participantes da conversa. Se alguém denunciar uma mensagem, o trecho denunciado poderá ser analisado pela moderação. Nas configurações, você controla quem pode escrever para você, os bloqueios e o filtro de conteúdo explícito.') }}</p>
+        <p>{{ tr('O filtro de conteúdo explícito vem ativado. Ele considera a classificação dos jogos e as marcações dos posts. Pode falhar e não oculta automaticamente jogos de terror ou violência. Informe erros pelo canal de contato.') }}</p>
       </section>
       <section>
         <h2 id="topic2" tabindex="-1">{{ tr('Serviços externos') }}</h2>
         <p><b>Steam:</b> {{ tr('O vínculo é opcional. Guardamos o SteamID e, quando você sincroniza, consultamos sua biblioteca, tempo de jogo e conquistas. Buscamos os títulos na RAWG. Tempo e conquistas são privados por padrão. Você pode exibi-los a outros usuários nos detalhes de jogos públicos da coleção e desligar essa opção quando quiser. Novos jogos e status ficam públicos na coleção até você ocultá-los. Desvincular remove o vínculo e os dados privados, mas mantém a coleção.') }}</p>
+        <p>{{ tr('O compartilhamento do progresso Steam vale para todos os jogos públicos associados. Outros jogadores consultam horas e conquistas desbloqueadas nos detalhes de cada jogo, não a sua biblioteca Steam completa. Para interromper o compartilhamento, desative a opção na página Steam.') }}</p>
         <p>{{ tr('A RAWG recebe consultas de catálogo, como termos de busca, filtros e identificadores de jogos. O provedor de e-mail processa o endereço e o conteúdo das comunicações de acesso e segurança.') }}</p>
         <p>{{ tr('Seu navegador pode se conectar ao Google para exibir o botão de login e carregar fontes, ao cdnjs para carregar ícones e a servidores de imagens para mostrar capas ou avatares. Esses serviços podem receber IP, dados do navegador e informações da requisição, usar cookies próprios e processar dados fora do Brasil.') }}</p>
         <p>{{ tr('Consulte também as políticas do') }} <a href="https://policies.google.com/privacy?hl=pt-BR">Google</a> {{ tr('e da') }} <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>.</p>
@@ -46,8 +50,9 @@
       <section>
         <h2 id="topic3" tabindex="-1">{{ tr('Prazos e exclusão') }}</h2>
         <p>{{ tr('Os dados da conta permanecem enquanto ela existir ou até você remover o conteúdo correspondente. Códigos de acesso e confirmação têm validade limitada. A rotina de limpeza remove registros encerrados da fila de e-mail com mais de sete dias.') }}</p>
-        <p>{{ tr('Em') }} <b>{{ tr('Privacidade e segurança → Excluir minha conta') }}</b>{{ tr(', confirme o código enviado por e-mail e digite EXCLUIR. A operação remove da base ativa o perfil, jogos pessoais, listas, avaliações, publicações, comentários, vínculos e mensagens enviadas. Os interlocutores mantêm as próprias mensagens. A conta Google não é apagada.') }}</p>
+        <p>{{ tr('Em') }} <b>{{ tr('Privacidade e segurança → Excluir minha conta') }}</b>{{ tr(', confirme o código enviado por e-mail e digite EXCLUIR. A operação remove da base ativa o perfil, jogos pessoais, listas, avaliações, publicações, comentários, vínculos e mensagens enviadas. Os interlocutores mantêm as próprias mensagens. Suas contas Google e Steam continuam existindo.') }}</p>
         <p>{{ tr('Denúncias contra a conta excluída são removidas. Nas que você enviou, retiramos seu vínculo e a descrição, preservando a evidência sobre terceiros. Históricos de moderação podem conter identificadores antigos, notas e referências em texto livre. A exclusão não alcança cópias feitas por terceiros, e-mails já entregues ou cópias de segurança anteriores. Registros técnicos e de moderação podem permanecer para apuração de incidentes, defesa de direitos e cumprimento de obrigações.') }}</p>
+        <p>{{ tr('A rotina de backup, quando ativa, remove cópias com mais de 14 dias após criar uma nova cópia, preservando pelo menos as duas últimas. Uma cópia pode durar mais se a rotina parar. Essas cópias servem para recuperação em caso de falha.') }}</p>
       </section>
       <section>
         <h2 id="topic4" tabindex="-1">{{ tr('Seus direitos') }}</h2>
@@ -59,11 +64,13 @@
         <h2 id="topic0" tabindex="-1">{{ tr('Sua conta') }}</h2>
         <p>{{ tr('O MyGameList é uma plataforma para organizar sua biblioteca, descobrir jogos e conversar com outros jogadores. Ao criar uma conta, você aceita estas regras e confirma que tomou conhecimento da Política de Privacidade.') }}</p>
         <p>{{ tr('Use um e-mail a que tenha acesso e um nome que não se passe por outra pessoa. Proteja sua senha, códigos e sessão. Se suspeitar de acesso indevido, redefina a senha e avise o responsável pela plataforma.') }}</p>
-        <p>{{ tr('Se for menor de idade, use o serviço com a participação do responsável legal quando necessária. A opção de exibir conteúdo sexual explícito é exclusiva para maiores de 18 anos. A classificação automática pode falhar; denuncie erros.') }}</p>
+        <p>{{ tr('Vincule apenas contas que você controla. O login pelo Google e a conexão com a Steam são opcionais. Entre pelos canais oficiais desses serviços. Nunca envie senhas ou códigos em mensagens.') }}</p>
+        <p>{{ tr('Se você tem menos de 18 anos, respeite as restrições de idade e use o serviço com o acompanhamento do responsável legal, conforme a legislação aplicável. Conteúdo sexual explícito é restrito a adultos. Não contorne as proteções de acesso.') }}</p>
       </section>
       <section>
         <h2 id="topic1" tabindex="-1">{{ tr('Regras da comunidade') }}</h2>
-        <p>{{ tr('Discordar de uma avaliação faz parte da conversa. Critique a opinião sem atacar quem escreveu. Sinalize spoilers antes de revelar partes importantes da história.') }}</p>
+        <p>{{ tr('Estas regras valem para perfis, fotos, listas, avaliações, posts, comentários e mensagens. Critique a opinião sem atacar a pessoa. Marque spoilers em posts e avaliações. Onde não houver marcador, avise antes e dê à pessoa a chance de não ler.') }}</p>
+        <p>{{ tr('Respeite as preferências de contato. Não insista após uma recusa nem use outra conta para retomar contato. Marque publicações sensíveis. Um aviso de conteúdo não autoriza material proibido.') }}</p>
         <ul><li>{{ tr('Não pratique assédio, discriminação, ameaças, perseguição ou exposição de dados pessoais.') }}</li>
         <li>{{ tr('Não publique exploração sexual de menores, imagens íntimas sem consentimento ou material ilegal.') }}</li>
         <li>{{ tr('Não envie spam, golpes ou links maliciosos. Não manipule notas, denúncias ou interações com contas falsas.') }}</li>
@@ -72,12 +79,15 @@
       <section>
         <h2 id="topic2" tabindex="-1">{{ tr('Publicações e autoria') }}</h2>
         <p>{{ tr('Você mantém os direitos sobre suas criações. Ao publicar, permite que o MyGameList armazene, formate e exiba esse conteúdo, sem exclusividade ou cobrança, para operar a plataforma conforme a visibilidade escolhida.') }}</p>
+        <p>{{ tr('Ao compartilhar uma lista pública no feed, você cria uma publicação com um link para a versão atual da lista. Torná-la privada ou excluí-la retira essa publicação do feed. Apagar apenas a publicação não exclui a lista.') }}</p>
+        <p>{{ tr('Sincronizar a Steam é uma escolha manual. Jogos novos com correspondência confirmada entram na coleção pública como “Planejo jogar” ou “Platinado” se todas as conquistas forem confirmadas. A importação não cria posts nem substitui registros existentes. Revise a visibilidade dos jogos após importar.') }}</p>
+        <p>{{ tr('Os dados importados podem estar incompletos ou desatualizados. A sincronização pode reutilizar dados recentes. Use a sincronização completa para solicitar uma nova consulta. O status no MyGameList não modifica sua conta Steam.') }}</p>
         <p>{{ tr('Essa permissão termina ao remover o conteúdo, ressalvados os registros necessários de moderação e as situações descritas na Política. Publique apenas materiais que você tenha o direito de usar. Se identificar uma violação, envie o link e uma descrição ao contato abaixo.') }}</p>
         <p>{{ tr('O catálogo utiliza dados da') }} <a href="https://rawg.io/">RAWG</a>{{ tr('. Capas, marcas e nomes pertencem aos respectivos titulares. Datas de lançamento e plataformas podem mudar ou conter erros.') }}</p>
       </section>
       <section>
         <h2 id="topic3" tabindex="-1">{{ tr('Denúncias e sanções') }}</h2>
-        <p>{{ tr('Use o menu de denúncia do conteúdo ou da mensagem para informar o motivo. O bloqueio limita interações; a denúncia encaminha o caso para análise. Uma denúncia não gera punição automática.') }}</p>
+        <p>{{ tr('Para denunciar, abra o menu do conteúdo ou da mensagem e escolha um motivo, como “Spoiler sem aviso”. A equipe pode analisar uma cópia do trecho denunciado mesmo após sua edição ou remoção. Denunciar não gera punição automática. Bloquear limita o contato e não substitui a denúncia.') }}</p>
         <p>{{ tr('A equipe pode descartar ou resolver o caso e, conforme gravidade, contexto e reincidência, suspender temporariamente ou banir uma conta. Violações graves podem levar a banimento direto. Resolver um caso não significa que a publicação foi removida.') }}</p>
         <p>{{ tr('Para contestar uma decisão, informe o nome de usuário, a data aproximada e o motivo do recurso por e-mail. Não envie sua senha nem códigos de verificação.') }}</p>
       </section>
